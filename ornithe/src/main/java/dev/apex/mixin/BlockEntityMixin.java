@@ -1,0 +1,55 @@
+package dev.apex.mixin;
+
+import dev.apex.cull.Cullable;
+import net.minecraft.block.entity.BlockEntity;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+
+@Mixin(BlockEntity.class)
+public abstract class BlockEntityMixin implements Cullable, dev.apex.cull.BeLight {
+    @Unique
+    private volatile boolean apex$culled;
+    @Unique
+    private int apex$hidden;
+
+    @Override
+    public boolean apex$isCulled() {
+        return this.apex$culled;
+    }
+
+    @Override
+    public void apex$setCulled(boolean culled) {
+        this.apex$culled = culled;
+    }
+
+    @Override
+    public int apex$hiddenPasses() {
+        return this.apex$hidden;
+    }
+
+    @Override
+    public void apex$setHiddenPasses(int n) {
+        this.apex$hidden = n;
+    }
+
+    @Unique
+    private int apex$lightStamp = -1;
+    @Unique
+    private int apex$lightValue;
+
+    @Override
+    public int apex$lightStamp() {
+        return this.apex$lightStamp;
+    }
+
+    @Override
+    public int apex$lightValue() {
+        return this.apex$lightValue;
+    }
+
+    @Override
+    public void apex$setLight(int stamp, int value) {
+        this.apex$lightStamp = stamp;
+        this.apex$lightValue = value;
+    }
+}

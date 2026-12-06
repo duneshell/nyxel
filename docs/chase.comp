@@ -1,0 +1,89 @@
+#version 460
+#extension GL_EXT_shader_realtime_clock : require
+#extension GL_ARB_gpu_shader_int64 : require
+// nyxel_236 (C3): the GPU-side chaser. mode 1: write the device clock (calibration). mode 2: one invocation waits on the GPU until
+// this band's deadline. mode 0: the band's rows, the newest full picture turned to the newest mouse, HUD and hand kept still.
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) uniform writeonly image2D outImg;
+layout(set = 0, binding = 1, std430) coherent readonly buffer Pics { uint px[]; };
+layout(set = 0, binding = 2, std430) coherent volatile buffer Host { uint h[]; };
+layout(push_constant) uniform PC { uint band; uint y0; uint y1; uint mode; } pc;
+
+void main() {
+  if (pc.mode == 1u) {
+    if (gl_GlobalInvocationID.x == 0u) { uvec2 c = clockRealtime2x32EXT(); h[26] = c.x; h[27] = c.y; }
+    return;
+  }
+  if (pc.mode == 2u) {
+    if (gl_GlobalInvocationID.x == 0u) {
+      uint64_t dl = packUint2x32(uvec2(h[32u + pc.band * 2u], h[33u + pc.band * 2u]));
+      uint64_t lim = dl;
+      uint64_t now = packUint2x32(clockRealtime2x32EXT());
+      // never longer than about 40 ms of waiting, whatever the clock or the deadline say
+      uint n = 0u;
+      while (now < dl && n < 4000000u) {
+        now = packUint2x32(clockRealtime2x32EXT());
+        n++;
+        if ((n & 4095u) == 0u && h[0] != 0u) break;
+      }
+      if (now > dl + 2000ul) atomicAdd(h[25], 1u);
+    }
+    return;
+  }
+  uint k = 0u, bw = 1u, bh = 1u, w = 1u, hh = 1u, slotW = 0u, capA = 0u;
+  mat3 M = mat3(1.0);
+  vec2 tanH = vec2(1.0), off = vec2(0.0);
+  vec4 vr = vec4(0.0);
+  for (int t = 0; t < 64; t++) {
+    uint s1 = h[1];
+    k = h[2];
+    M = mat3(uintBitsToFloat(h[3]), uintBitsToFloat(h[4]), uintBitsToFloat(h[5]),
+             uintBitsToFloat(h[6]), uintBitsToFloat(h[7]), uintBitsToFloat(h[8]),
+             uintBitsToFloat(h[9]), uintBitsToFloat(h[10]), uintBitsToFloat(h[11]));
+    tanH = vec2(uintBitsToFloat(h[12]), uintBitsToFloat(h[13]));
+    bw = h[14]; bh = h[15];
+    off = vec2(uintBitsToFloat(h[16]), uintBitsToFloat(h[17]));
+    vr = vec4(uintBitsToFloat(h[18]), uintBitsToFloat(h[19]), uintBitsToFloat(h[20]), uintBitsToFloat(h[21]));
+    w = h[22]; hh = h[23];
+    slotW = h[28]; capA = h[29];
+    memoryBarrierBuffer();
+    if ((s1 & 1u) == 0u && h[1] == s1) break;
+  }
+  if (pc.y1 > hh || w == 0u || bw == 0u) return;
+  uint rows = pc.y1 - pc.y0;
+  uint total = w * rows;
+  uint stride = gl_NumWorkGroups.x * 256u;
+  uint baseA = k * slotW, baseC = baseA + capA;
+  vec2 bs = vec2(float(bw), float(bh));
+  for (uint i = gl_GlobalInvocationID.x; i < total; i += stride) {
+    uint x = i % w;
+    uint yt = pc.y0 + i / w;
+    uint gy = hh - 1u - yt;
+    uint c = px[baseC + gy * w + x];
+    ivec2 q = clamp(ivec2(int(x), int(gy)) + ivec2(off), ivec2(0), ivec2(int(bw) - 1, int(bh) - 1));
+    uint a = px[baseA + uint(q.y) * bw + uint(q.x)];
+    uint col = c;
+    if ((c & 0xFFFFFFu) == (a & 0xFFFFFFu)) {
+      vec2 qf = vec2(float(x), float(gy)) + 0.5 + off;
+      vec2 ndc = qf / bs * 2.0 - 1.0;
+      vec3 d0 = M * vec3(ndc * tanH, -1.0);
+      if (d0.z > -1e-4) {
+        col = 0xFF000000u;
+      } else {
+        vec2 p = ((d0.xy / -d0.z) / tanH * 0.5 + 0.5) * bs;
+        vec2 d = p - qf;
+        vec2 e = vec2(d.x < 0.0 ? qf.x - vr.x : vr.z - qf.x, d.y < 0.0 ? qf.y - vr.y : vr.w - qf.y);
+        vec2 ww = clamp(e / max(2.0 * abs(d), vec2(1.0)), 0.0, 1.0);
+        p = qf + d * ww;
+        ivec2 tp = ivec2(clamp(p, vr.xy, vr.zw - 1.0));
+        col = px[baseA + uint(tp.y) * bw + uint(tp.x)];
+      }
+    }
+    imageStore(outImg, ivec2(int(x), int(yt)), vec4(unpackUnorm4x8(col).rgb, 1.0));
+  }
+  if (gl_GlobalInvocationID.x == 0u) {
+    uvec2 c = clockRealtime2x32EXT();
+    h[600u + pc.band * 2u] = c.x;
+    h[601u + pc.band * 2u] = c.y;
+  }
+}

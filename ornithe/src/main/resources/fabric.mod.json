@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "nyxel",
+  "name": "Nyxel",
+  "version": "${mod_version}",
+  "environment": "*",
+  "description": "Next-generation performance engine for Minecraft 1.8.9: GPU-driven terrain with GPU meshing, distant terrain, instanced entities, fast GUI and text, and frame pacing. Vanilla look.",
+  "license": "GPL-3.0-or-later",
+  "authors": [
+    "Nyxel"
+  ],
+  "entrypoints": {
+    "preLaunch": [
+      "dev.apex.Overdrive"
+    ],
+    "client": [
+      "dev.apex.Apex"
+    ]
+  },
+  "depends": {
+    "java": ">=25",
+    "pylon": ">=0.2.7"
+  },
+  "mixins": [
+    "apex.mixins.json"
+  ],
+  "custom": {}
+}
