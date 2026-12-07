@@ -1,0 +1,53 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(docs/RULES.md)",
+      "Write(docs/RULES.md)",
+      "Edit(docs/RULES-ENFORCED.md)",
+      "Write(docs/RULES-ENFORCED.md)",
+      "Edit(tools/**)",
+      "Write(tools/**)",
+      "Edit(.github/**)",
+      "Write(.github/**)",
+      "Edit(.githooks/**)",
+      "Write(.githooks/**)",
+      "Edit(.claude/**)",
+      "Write(.claude/**)",
+      "Edit(analysis/**)",
+      "Write(analysis/**)",
+      "Edit(CODEOWNERS)",
+      "Write(CODEOWNERS)",
+      "Bash(git commit --no-verify*)",
+      "Bash(git commit * --no-verify*)",
+      "Bash(git push --force*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * main)",
+      "Bash(git config core.hooksPath*)",
+      "Bash(git reset --hard*)",
+      "Bash(rm -rf .git*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "tools/gate.sh fast 1>&2 || exit 2"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "tools/gate.sh full 1>&2 || exit 2"
+          }
+        ]
+      }
+    ]
+  }
+}
