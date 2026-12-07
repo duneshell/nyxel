@@ -1,0 +1,14 @@
+# id<TAB>perl regex, scanned over ornithe/src *.java and *.json. Counts may only fall (analysis/banned-baseline.txt).
+R6-overwrite	@Overwrite
+R6-require0	\brequire\s*=\s*0\b
+R6-defaultRequire0	defaultRequire["\s:=]*0\b
+R6-empty-catch	catch\s*\([^)]*\)\s*\{\s*(//[^\n]*\n\s*|/\*.*?\*/\s*)*\}
+R6-catch-throwable	catch\s*\(\s*(final\s+)?Throwable\b
+R5-block-literal	"minecraft:|Block\{
+R5-hypixel	(?i)hypixel
+R5-tostring-cmp	\.toString\(\)\s*\.\s*(equals|contains|startsWith|endsWith|equalsIgnoreCase)\b
+R5-block-identity	[=!]=\s*Blocks\.
+R7-thread	\bnew\s+Thread\s*\(|\bExecutors\.|\bnew\s+ThreadPoolExecutor
+G-disabled	@Disabled
+G-assume	\bassume(True|False|That|NotNull)\b
+G-nosonar	NOSONAR
