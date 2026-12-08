@@ -58,7 +58,7 @@ final class OpacityCache {
 
     private boolean load(int x, int y, int z) {
         try {
-            WorldChunk chunk = this.world.getChunkAt(x >> 4, z >> 4);
+            WorldChunk chunk = ChunkIndex.LOADED.get(x >> 4, z >> 4);
             if (chunk == null) {
                 return false;
             }

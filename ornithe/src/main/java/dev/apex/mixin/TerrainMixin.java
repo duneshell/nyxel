@@ -50,6 +50,7 @@ public abstract class TerrainMixin {
     @Inject(method = "setWorld", at = @At("HEAD"))
     private void apex$beginSetWorld(@Coerce World w, CallbackInfo ci) {
         this.apex$inSetWorld = true;
+        dev.apex.cull.ChunkIndex.LOADED.clear();
     }
 
     @Inject(method = "setWorld", at = @At("RETURN"))

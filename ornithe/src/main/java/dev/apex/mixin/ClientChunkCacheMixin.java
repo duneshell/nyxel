@@ -55,11 +55,17 @@ public abstract class ClientChunkCacheMixin {
 
     @Inject(method = "unloadChunk(II)V", at = @At("HEAD"), require = 0)
     private void apex$clearOnUnload(int x, int z, CallbackInfo ci) {
+        dev.apex.cull.ChunkIndex.LOADED.remove(x, z);
         java.util.Arrays.fill(this.apex$chunks, null);
     }
 
     @Inject(method = "generateChunk(II)Lnet/minecraft/world/chunk/WorldChunk;", at = @At("HEAD"), require = 0)
     private void apex$clearOnLoad(int x, int z, CallbackInfoReturnable<WorldChunk> cir) {
         java.util.Arrays.fill(this.apex$chunks, null);
+    }
+
+    @Inject(method = "generateChunk(II)Lnet/minecraft/world/chunk/WorldChunk;", at = @At("RETURN"))
+    private void apex$index(int x, int z, CallbackInfoReturnable<WorldChunk> cir) {
+        dev.apex.cull.ChunkIndex.LOADED.put(x, z, cir.getReturnValue());
     }
 }
