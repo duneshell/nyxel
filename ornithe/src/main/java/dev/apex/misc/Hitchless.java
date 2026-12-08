@@ -1,5 +1,13 @@
 package dev.apex.misc;
 
+import org.lwjgl.opengl.GL11C;
+import org.lwjgl.opengl.GL13C;
+import org.lwjgl.opengl.GL15C;
+import org.lwjgl.opengl.GL20C;
+import org.lwjgl.opengl.GL30C;
+import org.lwjgl.opengl.GL32C;
+import org.lwjgl.opengl.GL44C;
+import org.lwjgl.opengl.GL45C;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import dev.apex.Apex;
 import dev.apex.ApexConfig;
@@ -22,57 +30,21 @@ public final class Hitchless {
     private static volatile int vsyncWanted = -1;
 
     private static MethodHandle copyImage, texSubImage;
-    private static MethodHandle fenceSync, clientWait, deleteSync, flush, createFbs, fbTexture, blit, createTex, texStorage, texParam, bindFb, viewport, disable, enable, blendFunc, useProgram, bindVao, genVao, drawArrays, activeTexture, bindTexture, createShader, shaderSource, compileShader, getShaderi, shaderLog, createProgram, attachShader, linkProgram, getProgrami, programLog, uniformLoc, uniform1i, uniform2f, uniformMat3, getError, fbStatus, clearTexSub, getTexSub, bindBuffer, createBufs, bufStorage, mapRange, clear, depthFunc, depthMask, uniformMat4, uniform3f, uniform1f, createRbs, rbStorage, fbRb, fbAttachParam, rbParam, texLevelParam, deleteRbs, deleteFbs, uniform3fv, readPixels;
+    private static MethodHandle blit, clear, depthMask;
 
     private static MethodHandle h(String cls, String name, Class<?> ret, Class<?>... args) throws Exception {
         return MethodHandles.publicLookup().findStatic(Class.forName("org.lwjgl.opengl." + cls), name, MethodType.methodType(ret, args));
     }
 
+    private static void bindFb(int target, int fb) {
+        dev.apex.gl.LazyState.fbForget();
+        GL30C.glBindFramebuffer(target, fb);
+    }
+
     private static void link() throws Exception {
         final Class<?> V = void.class, I = int.class, J = long.class, Z = boolean.class, F = float.class, S = CharSequence.class;
-        fenceSync = h("GL32C", "glFenceSync", J, I, I);
         h("GL32C", "glWaitSync", V, J, I, J);
-        clientWait = h("GL32C", "glClientWaitSync", I, J, I, J);
-        deleteSync = h("GL32C", "glDeleteSync", V, J);
-        flush = h("GL11C", "glFlush", V);
-        createFbs = h("GL45C", "glCreateFramebuffers", I);
-        fbTexture = h("GL45C", "glNamedFramebufferTexture", V, I, I, I, I);
         blit = h("GL45C", "glBlitNamedFramebuffer", V, I, I, I, I, I, I, I, I, I, I, I, I);
-        createTex = h("GL45C", "glCreateTextures", I, I);
-        texStorage = h("GL45C", "glTextureStorage2D", V, I, I, I, I, I);
-        texParam = h("GL45C", "glTextureParameteri", V, I, I, I);
-        try {
-            bindFb = java.lang.invoke.MethodHandles.foldArguments(h("GL30C", "glBindFramebuffer", V, I, I), java.lang.invoke.MethodHandles.lookup()
-                    .findStatic(dev.apex.gl.LazyState.class, "fbForget", java.lang.invoke.MethodType.methodType(void.class)));
-        } catch (ReflectiveOperationException e) {
-            bindFb = h("GL30C", "glBindFramebuffer", V, I, I);
-        }
-        viewport = h("GL11C", "glViewport", V, I, I, I, I);
-        disable = h("GL11C", "glDisable", V, I);
-        enable = h("GL11C", "glEnable", V, I);
-        blendFunc = h("GL11C", "glBlendFunc", V, I, I);
-        useProgram = h("GL20C", "glUseProgram", V, I);
-        bindVao = h("GL30C", "glBindVertexArray", V, I);
-        genVao = h("GL30C", "glGenVertexArrays", I);
-        drawArrays = h("GL11C", "glDrawArrays", V, I, I, I);
-        activeTexture = h("GL13C", "glActiveTexture", V, I);
-        bindTexture = h("GL11C", "glBindTexture", V, I, I);
-        createShader = h("GL20C", "glCreateShader", I, I);
-        shaderSource = h("GL20C", "glShaderSource", V, I, S);
-        compileShader = h("GL20C", "glCompileShader", V, I);
-        getShaderi = h("GL20C", "glGetShaderi", I, I, I);
-        shaderLog = h("GL20C", "glGetShaderInfoLog", String.class, I);
-        createProgram = h("GL20C", "glCreateProgram", I);
-        attachShader = h("GL20C", "glAttachShader", V, I, I);
-        linkProgram = h("GL20C", "glLinkProgram", V, I);
-        getProgrami = h("GL20C", "glGetProgrami", I, I, I);
-        programLog = h("GL20C", "glGetProgramInfoLog", String.class, I);
-        uniformLoc = h("GL20C", "glGetUniformLocation", I, I, S);
-        uniform1i = h("GL20C", "glUniform1i", V, I, I);
-        uniform2f = h("GL20C", "glUniform2f", V, I, F, F);
-        uniformMat3 = h("GL20C", "glUniformMatrix3fv", V, I, Z, float[].class);
-        getError = h("GL11C", "glGetError", I);
-        fbStatus = h("GL45C", "glCheckNamedFramebufferStatus", I, I, I);
         try {
             copyImage = h("GL43C", "glCopyImageSubData", V, I, I, I, I, I, I, I, I, I, I, I, I, I, I, I);
             texSubImage = h("GL45C", "glTextureSubImage2D", V, I, I, I, I, I, I, I, I, java.nio.ByteBuffer.class);
@@ -80,28 +52,8 @@ public final class Hitchless {
             copyImage = null;
             texSubImage = null;
         }
-        clearTexSub = h("GL44C", "glClearTexSubImage", V, I, I, I, I, I, I, I, I, I, I, java.nio.ByteBuffer.class);
-        getTexSub = h("GL45C", "glGetTextureSubImage", V, I, I, I, I, I, I, I, I, I, I, I, J);
-        bindBuffer = h("GL15C", "glBindBuffer", V, I, I);
-        createBufs = h("GL45C", "glCreateBuffers", I);
-        bufStorage = h("GL45C", "glNamedBufferStorage", V, I, J, I);
-        mapRange = h("GL45C", "glMapNamedBufferRange", java.nio.ByteBuffer.class, I, J, J, I);
         clear = h("GL11C", "glClear", V, I);
-        depthFunc = h("GL11C", "glDepthFunc", V, I);
         depthMask = h("GL11C", "glDepthMask", V, Z);
-        uniformMat4 = h("GL20C", "glUniformMatrix4fv", V, I, Z, float[].class);
-        uniform3f = h("GL20C", "glUniform3f", V, I, F, F, F);
-        uniform1f = h("GL20C", "glUniform1f", V, I, F);
-        createRbs = h("GL45C", "glCreateRenderbuffers", I);
-        rbStorage = h("GL45C", "glNamedRenderbufferStorage", V, I, I, I, I);
-        fbRb = h("GL45C", "glNamedFramebufferRenderbuffer", V, I, I, I, I);
-        fbAttachParam = h("GL45C", "glGetNamedFramebufferAttachmentParameteri", I, I, I, I);
-        rbParam = h("GL45C", "glGetNamedRenderbufferParameteri", I, I, I);
-        texLevelParam = h("GL45C", "glGetTextureLevelParameteri", I, I, I, I);
-        deleteRbs = h("GL30C", "glDeleteRenderbuffers", V, I);
-        deleteFbs = h("GL30C", "glDeleteFramebuffers", V, I);
-        uniform3fv = h("GL20C", "glUniform3fv", V, I, float[].class);
-        readPixels = h("GL11C", "glReadPixels", V, I, I, I, I, I, I, java.nio.ByteBuffer.class);
     }
 
     private static final int GL_TEXTURE_2D = 3553, GL_RGBA8 = 32856, GL_COLOR_ATTACHMENT0 = 36064, GL_COLOR_BUFFER_BIT = 16384, GL_NEAREST = 9728, GL_SYNC_GPU_COMMANDS_COMPLETE = 37143, GL_FRAMEBUFFER = 36160, GL_BLEND = 3042, GL_DEPTH_TEST = 2929, GL_CULL_FACE = 2884, GL_SCISSOR_TEST = 3089, GL_TRIANGLES = 4, GL_TEXTURE0 = 33984, GL_FRAGMENT_SHADER = 35632, GL_VERTEX_SHADER = 35633, GL_COMPILE_STATUS = 35713, GL_LINK_STATUS = 35714, GL_TEXTURE_MIN_FILTER = 10241, GL_TEXTURE_MAG_FILTER = 10240, GL_TEXTURE_WRAP_S = 10242, GL_TEXTURE_WRAP_T = 10243, GL_CLAMP_TO_EDGE = 33071, GL_DEPTH_BUFFER_BIT = 256, GL_LESS = 513, GL_DEPTH_ATTACHMENT = 36096, GL_DEPTH_STENCIL_ATTACHMENT = 33306, GL_RENDERBUFFER = 36161, GL_DEPTH_COMPONENT24 = 33190;
@@ -230,7 +182,7 @@ public final class Hitchless {
     private static void dropSlot(Slot x) {
         if (x.fence != 0L) {
             try {
-                deleteSync.invoke(x.fence);
+                GL32C.glDeleteSync(x.fence);
             } catch (Throwable ignored) {
             }
             x.fence = 0L;
@@ -568,15 +520,15 @@ public final class Hitchless {
                     if (s.lyFbo[j] != 0) {
                         dev.apex.gl.Del.texture(s.lyColor[j]);
                         dev.apex.gl.Del.texture(s.lyDepth[j]);
-                        deleteFbs.invoke(s.lyFbo[j]);
+                        GL30C.glDeleteFramebuffers(s.lyFbo[j]);
                     }
                     if (s.handLayFbo[j] != 0) {
                         dev.apex.gl.Del.texture(s.handLay[j]);
-                        deleteFbs.invoke(s.handLayFbo[j]);
+                        GL30C.glDeleteFramebuffers(s.handLayFbo[j]);
                     }
                 }
                 if (s.handLayDepth != 0) {
-                    deleteRbs.invoke(s.handLayDepth);
+                    GL30C.glDeleteRenderbuffers(s.handLayDepth);
                 }
                 for (int t : new int[] {s.rainColor, s.rainDepth, s.handTex}) {
                     if (t != 0) {
@@ -585,7 +537,7 @@ public final class Hitchless {
                 }
                 for (int f : new int[] {s.rainFbo, s.handFbo}) {
                     if (f != 0) {
-                        deleteFbs.invoke(f);
+                        GL30C.glDeleteFramebuffers(f);
                     }
                 }
                 RING[i] = null;
@@ -600,14 +552,14 @@ public final class Hitchless {
         ringM = Overscan.margin(ringH);
         findDepth(rt.frameBufferId);
         if (sigBuf == 0) {
-            sigBuf = (int) createBufs.invoke();
-            bufStorage.invoke(sigBuf, N * 4L, 0x1 | 0x40 | 0x80);
-            sigMap = ((java.nio.ByteBuffer) mapRange.invoke(sigBuf, 0L, N * 4L, 0x1 | 0x40 | 0x80)).order(java.nio.ByteOrder.nativeOrder());
+            sigBuf = (int) GL45C.glCreateBuffers();
+            GL45C.glNamedBufferStorage(sigBuf, N * 4L, 0x1 | 0x40 | 0x80);
+            sigMap = ((java.nio.ByteBuffer) GL45C.glMapNamedBufferRange(sigBuf, 0L, N * 4L, 0x1 | 0x40 | 0x80)).order(java.nio.ByteOrder.nativeOrder());
         }
         if (numTex == 0 && copyImage != null && texSubImage != null) {
             try {
-                final int t = (int) createTex.invoke(3553);
-                texStorage.invoke(t, 1, GL_RGBA8, 64, 64);
+                final int t = (int) GL45C.glCreateTextures(3553);
+                GL45C.glTextureStorage2D(t, 1, GL_RGBA8, 64, 64);
                 final java.nio.ByteBuffer nums = java.nio.ByteBuffer.allocateDirect(64 * 64 * 4).order(java.nio.ByteOrder.nativeOrder());
                 for (int i = 0; i < 4096; i++) {
                     nums.putInt(i * 4, i + 1);
@@ -631,9 +583,9 @@ public final class Hitchless {
             s.worldFbo = fboOf(s.worldTex, 0);
             if (depthFmt != 0 && !depthBroken) {
                 s.depthTex = newTex(depthFmt, s.bw, s.bh);
-                texParam.invoke(s.depthTex, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-                texParam.invoke(s.depthTex, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-                fbTexture.invoke(s.worldFbo, depthAttach, s.depthTex, 0);
+                GL45C.glTextureParameteri(s.depthTex, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+                GL45C.glTextureParameteri(s.depthTex, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+                GL45C.glNamedFramebufferTexture(s.worldFbo, depthAttach, s.depthTex, 0);
             }
             s.w = ringW;
             s.h = ringH;
@@ -655,13 +607,13 @@ public final class Hitchless {
     private static void findDepth(int fbo) {
         depthFmt = 0;
         try {
-            final int type = (int) fbAttachParam.invoke(fbo, GL_DEPTH_ATTACHMENT, 0x8CD0);
-            final int name = (int) fbAttachParam.invoke(fbo, GL_DEPTH_ATTACHMENT, 0x8CD1);
+            final int type = (int) GL45C.glGetNamedFramebufferAttachmentParameteri(fbo, GL_DEPTH_ATTACHMENT, 0x8CD0);
+            final int name = (int) GL45C.glGetNamedFramebufferAttachmentParameteri(fbo, GL_DEPTH_ATTACHMENT, 0x8CD1);
             int fmt = 0;
             if (type == GL_RENDERBUFFER) {
-                fmt = (int) rbParam.invoke(name, 0x8D44);
+                fmt = (int) GL45C.glGetNamedRenderbufferParameteri(name, 0x8D44);
             } else if (type == GL_TEXTURE_2D || type == 0x1702) {
-                fmt = (int) texLevelParam.invoke(name, 0, 0x1003);
+                fmt = (int) GL45C.glGetTextureLevelParameteri(name, 0, 0x1003);
             }
             if (fmt == 0x1902) {
                 fmt = GL_DEPTH_COMPONENT24;
@@ -672,7 +624,7 @@ public final class Hitchless {
                 depthFmt = fmt;
                 depthAttach = fmt == 0x88F0 || fmt == 0x8CAD ? GL_DEPTH_STENCIL_ATTACHMENT : GL_DEPTH_ATTACHMENT;
             }
-            getError.invoke();
+            GL11C.glGetError();
         } catch (Throwable t) {
         }
     }
@@ -681,15 +633,15 @@ public final class Hitchless {
 
     private static int tex(int height) throws Throwable {
         final int t = newTex(GL_RGBA8, ringW, height);
-        texParam.invoke(t, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        texParam.invoke(t, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        GL45C.glTextureParameteri(t, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        GL45C.glTextureParameteri(t, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
         return t;
     }
 
     private static int errorsLogged;
 
     private static void check(String where) throws Throwable {
-        final int e = (int) getError.invoke();
+        final int e = (int) GL11C.glGetError();
         if (e != 0 && errorsLogged < 20) {
             errorsLogged++;
             Apex.LOG.warn("Hitchless: GL error 0x{} at {} ({})", Integer.toHexString(e), where, Thread.currentThread().getName());
@@ -697,7 +649,7 @@ public final class Hitchless {
     }
 
     private static void checkFb(String what, int fbo) throws Throwable {
-        final int st = (int) fbStatus.invoke(fbo, GL_FRAMEBUFFER);
+        final int st = (int) GL45C.glCheckNamedFramebufferStatus(fbo, GL_FRAMEBUFFER);
         if (st != 36053 && errorsLogged < 20) {
             errorsLogged++;
             Apex.LOG.warn("Hitchless: {} framebuffer incomplete (0x{}) on {}", what, Integer.toHexString(st), Thread.currentThread().getName());
@@ -1117,12 +1069,12 @@ public final class Hitchless {
                 s.depthValid = true;
             } else if (beforeHand && depthFmt != 0 && !depthBroken && s.depthTex != 0) {
                 if (depthChecks < 3) {
-                    getError.invoke();
+                    GL11C.glGetError();
                 }
                 blit.invoke(srcFbo, s.worldFbo, 0, 0, sw, sh, dx0, dy0, dx0 + sw, dy0 + sh, GL_DEPTH_BUFFER_BIT, GL_NEAREST);
                 if (depthChecks < 3) {
                     depthChecks++;
-                    final int e = (int) getError.invoke();
+                    final int e = (int) GL11C.glGetError();
                     if (e != 0) {
                         depthBroken = true;
                     }
@@ -1368,11 +1320,11 @@ public final class Hitchless {
                 }
                 s.seq = seq;
                 SEQ.putInt(0, seq);
-                clearTexSub.invoke(s.tex, 0, 0, s.h, 0, 1, 1, 1, 6408, 5121, SEQ);
+                GL44C.glClearTexSubImage(s.tex, 0, 0, s.h, 0, 1, 1, 1, 6408, 5121, SEQ);
             }
-            bindBuffer.invoke(35051, sigBuf);
-            getTexSub.invoke(s.tex, 0, 0, s.h, 0, 1, 1, 1, 6408, 5121, 4, (long) (s.idx * 4));
-            bindBuffer.invoke(35051, 0);
+            GL15C.glBindBuffer(35051, sigBuf);
+            GL45C.glGetTextureSubImage(s.tex, 0, 0, s.h, 0, 1, 1, 1, 6408, 5121, 4, (long) (s.idx * 4));
+            GL15C.glBindBuffer(35051, 0);
             s.fence = 0L;
             for (int h = 0; h < 4; h++) {
                 histIdx[h] = histIdx[h + 1];
@@ -1540,7 +1492,7 @@ public final class Hitchless {
         if (unflushed) {
             unflushed = false;
             try {
-                flush.invoke();
+                GL11C.glFlush();
                 lastFlushNs = System.nanoTime();
             } catch (Throwable ignored) {
             }
@@ -1569,7 +1521,7 @@ public final class Hitchless {
                 lastFlushNs = fn;
                 unflushed = false;
             } else if (fn - lastFlushNs >= pickupGapNs || fn + (long) (frameIntervalNs * 1.25) >= pickupDueNs) {
-                flush.invoke();
+                GL11C.glFlush();
                 lastFlushNs = fn;
                 unflushed = false;
             } else {
@@ -1729,11 +1681,11 @@ public final class Hitchless {
             + "  else color = vec4(c.rgb, 1.0); }\n";
 
     private static int shader(int type, String src) throws Throwable {
-        final int s = (int) createShader.invoke(type);
-        shaderSource.invoke(s, (CharSequence) src);
-        compileShader.invoke(s);
-        if ((int) getShaderi.invoke(s, GL_COMPILE_STATUS) == 0) {
-            throw new IllegalStateException("shader: " + shaderLog.invoke(s));
+        final int s = (int) GL20C.glCreateShader(type);
+        GL20C.glShaderSource(s, (CharSequence) src);
+        GL20C.glCompileShader(s);
+        if ((int) GL20C.glGetShaderi(s, GL_COMPILE_STATUS) == 0) {
+            throw new IllegalStateException("shader: " + GL20C.glGetShaderInfoLog(s));
         }
         return s;
     }
@@ -1743,15 +1695,15 @@ public final class Hitchless {
     }
 
     private static int program(String vs, String gs, String fs) throws Throwable {
-        final int p = (int) createProgram.invoke();
-        attachShader.invoke(p, shader(GL_VERTEX_SHADER, vs));
+        final int p = (int) GL20C.glCreateProgram();
+        GL20C.glAttachShader(p, shader(GL_VERTEX_SHADER, vs));
         if (gs != null) {
-            attachShader.invoke(p, shader(0x8DD9, gs));
+            GL20C.glAttachShader(p, shader(0x8DD9, gs));
         }
-        attachShader.invoke(p, shader(GL_FRAGMENT_SHADER, fs));
-        linkProgram.invoke(p);
-        if ((int) getProgrami.invoke(p, GL_LINK_STATUS) == 0) {
-            throw new IllegalStateException("program: " + programLog.invoke(p));
+        GL20C.glAttachShader(p, shader(GL_FRAGMENT_SHADER, fs));
+        GL20C.glLinkProgram(p);
+        if ((int) GL20C.glGetProgrami(p, GL_LINK_STATUS) == 0) {
+            throw new IllegalStateException("program: " + GL20C.glGetProgramInfoLog(p));
         }
         return p;
     }
@@ -1765,62 +1717,62 @@ public final class Hitchless {
                 return false;
             }
             progLate = program(VS, FS);
-            useProgram.invoke(progLate);
-            uniform1i.invoke((int) uniformLoc.invoke(progLate, (CharSequence) "frame"), 0);
-            uniform1i.invoke((int) uniformLoc.invoke(progLate, (CharSequence) "world"), 1);
-            uniform1i.invoke((int) uniformLoc.invoke(progLate, (CharSequence) "warped"), 2);
-            uLM = (int) uniformLoc.invoke(progLate, (CharSequence) "M");
-            uLTan = (int) uniformLoc.invoke(progLate, (CharSequence) "tanHalf");
-            uLSize = (int) uniformLoc.invoke(progLate, (CharSequence) "size");
-            uLMode = (int) uniformLoc.invoke(progLate, (CharSequence) "mode");
-            uLShift = (int) uniformLoc.invoke(progLate, (CharSequence) "shiftPx");
-            uLEase = (int) uniformLoc.invoke(progLate, (CharSequence) "ease");
-            uLBsize = (int) uniformLoc.invoke(progLate, (CharSequence) "bsize");
-            uLOff = (int) uniformLoc.invoke(progLate, (CharSequence) "off");
-            uLVrect = (int) uniformLoc.invoke(progLate, (CharSequence) "vrect");
-            uniform1i.invoke((int) uniformLoc.invoke(progLate, (CharSequence) "handT"), 4);
-            uLHandOn = (int) uniformLoc.invoke(progLate, (CharSequence) "handOn");
-            uniform1i.invoke((int) uniformLoc.invoke(progLate, (CharSequence) "handL"), 5);
-            uLHandLOn = (int) uniformLoc.invoke(progLate, (CharSequence) "handLOn");
-            uLHandShift = (int) uniformLoc.invoke(progLate, (CharSequence) "handShift");
-            uLChatRect = (int) uniformLoc.invoke(progLate, (CharSequence) "chatRect");
-            uLChatShift = (int) uniformLoc.invoke(progLate, (CharSequence) "chatShift");
-            uLErase0 = (int) uniformLoc.invoke(progLate, (CharSequence) "erase0");
-            uLErase1 = (int) uniformLoc.invoke(progLate, (CharSequence) "erase1");
-            uLCenter = (int) uniformLoc.invoke(progLate, (CharSequence) "center");
-            uLKeepR = (int) uniformLoc.invoke(progLate, (CharSequence) "keepR");
-            useProgram.invoke(0);
+            GL20C.glUseProgram(progLate);
+            GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progLate, (CharSequence) "frame"), 0);
+            GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progLate, (CharSequence) "world"), 1);
+            GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progLate, (CharSequence) "warped"), 2);
+            uLM = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "M");
+            uLTan = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "tanHalf");
+            uLSize = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "size");
+            uLMode = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "mode");
+            uLShift = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "shiftPx");
+            uLEase = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "ease");
+            uLBsize = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "bsize");
+            uLOff = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "off");
+            uLVrect = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "vrect");
+            GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progLate, (CharSequence) "handT"), 4);
+            uLHandOn = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "handOn");
+            GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progLate, (CharSequence) "handL"), 5);
+            uLHandLOn = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "handLOn");
+            uLHandShift = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "handShift");
+            uLChatRect = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "chatRect");
+            uLChatShift = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "chatShift");
+            uLErase0 = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "erase0");
+            uLErase1 = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "erase1");
+            uLCenter = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "center");
+            uLKeepR = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "keepR");
+            GL20C.glUseProgram(0);
             try {
                 progMesh = program(VS_MESH, GS_MESH, FS_MESH);
-                useProgram.invoke(progMesh);
-                uniform1i.invoke((int) uniformLoc.invoke(progMesh, (CharSequence) "depthT"), 3);
-                uniform1i.invoke((int) uniformLoc.invoke(progMesh, (CharSequence) "world"), 1);
-                uMIvp = (int) uniformLoc.invoke(progMesh, (CharSequence) "IVP");
-                uMW = (int) uniformLoc.invoke(progMesh, (CharSequence) "W");
-                uMDelta = (int) uniformLoc.invoke(progMesh, (CharSequence) "delta");
-                uMGridW = (int) uniformLoc.invoke(progMesh, (CharSequence) "gridW");
-                uMStep = (int) uniformLoc.invoke(progMesh, (CharSequence) "stepPx");
-                uMSize = (int) uniformLoc.invoke(progMesh, (CharSequence) "size");
-                uMEntCount = (int) uniformLoc.invoke(progMesh, (CharSequence) "entCount");
-                uMEntMin = (int) uniformLoc.invoke(progMesh, (CharSequence) "entMin");
-                uMEntMax = (int) uniformLoc.invoke(progMesh, (CharSequence) "entMax");
-                uMEntVel = (int) uniformLoc.invoke(progMesh, (CharSequence) "entVel");
-                uMTSec = (int) uniformLoc.invoke(progMesh, (CharSequence) "tSec");
-                uMEntCtr = (int) uniformLoc.invoke(progMesh, (CharSequence) "entCtr");
-                uMEntRot = (int) uniformLoc.invoke(progMesh, (CharSequence) "entRot");
-                uMMv0 = (int) uniformLoc.invoke(progMesh, (CharSequence) "MV0");
-                uMLayer = (int) uniformLoc.invoke(progMesh, (CharSequence) "layer");
-                uMDilate = (int) uniformLoc.invoke(progMesh, (CharSequence) "dilatePx");
-                uMVrect = (int) uniformLoc.invoke(progMesh, (CharSequence) "vrect");
-                uMRainFall = (int) uniformLoc.invoke(progMesh, (CharSequence) "rainFall");
-                uMPj11 = (int) uniformLoc.invoke(progMesh, (CharSequence) "pj11");
-                uniform1i.invoke((int) uniformLoc.invoke(progMesh, (CharSequence) "flowT"), 5);
-                uMUseFlow = (int) uniformLoc.invoke(progMesh, (CharSequence) "useFlow");
-                uMFlowK = (int) uniformLoc.invoke(progMesh, (CharSequence) "flowK");
-                useProgram.invoke(0);
+                GL20C.glUseProgram(progMesh);
+                GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "depthT"), 3);
+                GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "world"), 1);
+                uMIvp = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "IVP");
+                uMW = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "W");
+                uMDelta = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "delta");
+                uMGridW = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "gridW");
+                uMStep = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "stepPx");
+                uMSize = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "size");
+                uMEntCount = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "entCount");
+                uMEntMin = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "entMin");
+                uMEntMax = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "entMax");
+                uMEntVel = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "entVel");
+                uMTSec = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "tSec");
+                uMEntCtr = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "entCtr");
+                uMEntRot = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "entRot");
+                uMMv0 = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "MV0");
+                uMLayer = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "layer");
+                uMDilate = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "dilatePx");
+                uMVrect = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "vrect");
+                uMRainFall = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "rainFall");
+                uMPj11 = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "pj11");
+                GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "flowT"), 5);
+                uMUseFlow = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "useFlow");
+                uMFlowK = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "flowK");
+                GL20C.glUseProgram(0);
                 meshOk = true;
             } catch (Throwable t) {
-                useProgram.invoke(0);
+                GL20C.glUseProgram(0);
             }
             vao = HitchVao.create();
             initGui();
@@ -1913,14 +1865,14 @@ public final class Hitchless {
                 }
                 gap(now);
                 if (s.presFbo == 0) {
-                    s.presFbo = (int) createFbs.invoke();
+                    s.presFbo = (int) GL45C.glCreateFramebuffers();
                 }
                 final long rf, swapAt;
                 final boolean canRebuild = (s.terrainValid && s.depthValid && s.mats && meshOk) && s.worldValid && (beamUse() || terrainTest == 1
                         && HitchTerrain.ready());
                 ReplayGame.rebuildable(canRebuild);
                 if (raceUsable(s) && race(s, true)) {
-                    rf = (long) fenceSync.invoke(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+                    rf = (long) GL32C.glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
                     swapAt = raceStart;
                     lastSwapAt = System.nanoTime();
                 } else {
@@ -1946,7 +1898,7 @@ public final class Hitchless {
                     if (s.panValid && Double.isNaN(panRate) && panTries < 10) {
                         panoramaMeasure(s);
                     }
-                    rf = (fenceTick++ & 3) == 0 ? (long) fenceSync.invoke(GL_SYNC_GPU_COMMANDS_COMPLETE, 0) : 0L;
+                    rf = (fenceTick++ & 3) == 0 ? (long) GL32C.glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0) : 0L;
                     swapAt = System.nanoTime();
                     swapOut();
                     lastSwapAt = System.nanoTime();
@@ -1968,8 +1920,8 @@ public final class Hitchless {
                     fenceBehind = rf;
                 }
                 if (wasFence != 0L) {
-                    clientWait.invoke(wasFence, 1, 100_000_000L);
-                    deleteSync.invoke(wasFence);
+                    GL32C.glClientWaitSync(wasFence, 1, 100_000_000L);
+                    GL32C.glDeleteSync(wasFence);
                 }
                 Slot prevHeld = held;
                 if (prevHeld != null && !inRing(prevHeld)) {
@@ -2115,9 +2067,9 @@ public final class Hitchless {
     }
 
     private static void fenceWait(long ns) throws Throwable {
-        final long f = (long) fenceSync.invoke(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
-        clientWait.invoke(f, 1, ns);
-        deleteSync.invoke(f);
+        final long f = (long) GL32C.glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+        GL32C.glClientWaitSync(f, 1, ns);
+        GL32C.glDeleteSync(f);
     }
 
     private static void release(Slot s) throws Throwable {
@@ -2216,23 +2168,23 @@ public final class Hitchless {
             return;
         }
         if (warpFbo != 0) {
-            deleteFbs.invoke(warpFbo);
+            GL30C.glDeleteFramebuffers(warpFbo);
             dev.apex.gl.Del.texture(warpTex);
             dev.apex.gl.Del.texture(warpDepth);
         }
         warpTex = newTex(GL_RGBA8, w, h);
         warpDepth = newTex(GL_DEPTH_COMPONENT24, w, h);
         warpFbo = fboOf(warpTex, 0);
-        fbTexture.invoke(warpFbo, GL_DEPTH_ATTACHMENT, warpDepth, 0);
+        GL45C.glNamedFramebufferTexture(warpFbo, GL_DEPTH_ATTACHMENT, warpDepth, 0);
         warpW = w;
         warpH = h;
         checkFb("moved picture", warpFbo);
     }
 
     private static void bindUnit(int unit, int tex) throws Throwable {
-        activeTexture.invoke(GL_TEXTURE0 + unit);
-        bindTexture.invoke(GL_TEXTURE_2D, 0);
-        bindTexture.invoke(GL_TEXTURE_2D, tex);
+        GL13C.glActiveTexture(GL_TEXTURE0 + unit);
+        GL11C.glBindTexture(GL_TEXTURE_2D, 0);
+        GL11C.glBindTexture(GL_TEXTURE_2D, tex);
     }
 
     private static boolean beamNow;
@@ -2267,32 +2219,32 @@ public final class Hitchless {
             ty = 1.0 / s.pj[5];
         }
         final boolean move = (!late && meshOk) && s.depthValid && s.mats;
-        disable.invoke(GL_BLEND);
-        disable.invoke(GL_DEPTH_TEST);
-        disable.invoke(GL_CULL_FACE);
-        disable.invoke(GL_SCISSOR_TEST);
+        GL11C.glDisable(GL_BLEND);
+        GL11C.glDisable(GL_DEPTH_TEST);
+        GL11C.glDisable(GL_CULL_FACE);
+        GL11C.glDisable(GL_SCISSOR_TEST);
         bindUnit(0, s.tex);
         bindUnit(1, s.worldTex);
-        useProgram.invoke(progLate);
+        GL20C.glUseProgram(progLate);
         hudUniforms(s, false);
-        uniformMat3.invoke(uLM, false, cm);
-        uniform2f.invoke(uLTan, (float) tx, (float) ty);
-        uniform2f.invoke(uLSize, (float) s.w, (float) s.h);
-        uniform1i.invoke(uLEase, late ? 1 : 0);
+        GL20C.glUniformMatrix3fv(uLM, false, cm);
+        GL20C.glUniform2f(uLTan, (float) tx, (float) ty);
+        GL20C.glUniform2f(uLSize, (float) s.w, (float) s.h);
+        GL20C.glUniform1i(uLEase, late ? 1 : 0);
         worldUniforms(s, true);
-        bindVao.invoke(vao);
+        GL30C.glBindVertexArray(vao);
         if (move) {
             ensureWarp(s.bw, s.bh);
-            bindFb.invoke(GL_FRAMEBUFFER, warpFbo);
-            viewport.invoke(0, 0, s.bw, s.bh);
+            GL30C.glBindFramebuffer(GL_FRAMEBUFFER, warpFbo);
+            GL11C.glViewport(0, 0, s.bw, s.bh);
             worldUniforms(s, false);
             bandCut(s.om, s.bw);
-            uniform1i.invoke(uLMode, 3);
-            drawArrays.invoke(GL_TRIANGLES, 0, 3);
+            GL20C.glUniform1i(uLMode, 3);
+            GL11C.glDrawArrays(GL_TRIANGLES, 0, 3);
             depthMask.invoke(true);
             clear.invoke(GL_DEPTH_BUFFER_BIT);
-            enable.invoke(GL_DEPTH_TEST);
-            depthFunc.invoke(GL_LESS);
+            GL11C.glEnable(GL_DEPTH_TEST);
+            GL11C.glDepthFunc(GL_LESS);
             long nowC = System.nanoTime();
             int li = -1;
             if (drawDue != 0L && s.shownAt != 0L && drawDue > s.shownAt) {
@@ -2378,63 +2330,63 @@ public final class Hitchless {
                         HitchWorld.drawBlocks(mul4(rd, mv), s.pj, s.camX + mX, s.camY + mY, s.camZ + mZ, s.fog, s.lightTex, s.atlasTex);
                     }
                 }
-                bindVao.invoke(vao);
-                enable.invoke(GL_DEPTH_TEST);
-                depthFunc.invoke(GL_LESS);
+                GL30C.glBindVertexArray(vao);
+                GL11C.glEnable(GL_DEPTH_TEST);
+                GL11C.glDepthFunc(GL_LESS);
                 depthMask.invoke(true);
-                disable.invoke(GL_CULL_FACE);
+                GL11C.glDisable(GL_CULL_FACE);
             }
             if (ivp != null) {
                 bindUnit(1, s.worldTex);
                 bindUnit(3, s.depthTex);
-                useProgram.invoke(progMesh);
-                uniformMat4.invoke(uMIvp, false, toF(ivp));
-                uniformMat4.invoke(uMW, false, toF(w));
-                uniform3f.invoke(uMDelta, (float) mX, (float) mY, (float) mZ);
-                uniformMat4.invoke(uMMv0, false, s.mv);
+                GL20C.glUseProgram(progMesh);
+                GL20C.glUniformMatrix4fv(uMIvp, false, toF(ivp));
+                GL20C.glUniformMatrix4fv(uMW, false, toF(w));
+                GL20C.glUniform3f(uMDelta, (float) mX, (float) mY, (float) mZ);
+                GL20C.glUniformMatrix4fv(uMMv0, false, s.mv);
                 final int step = Math.max(2, Math.round(s.h / 540.0F));
                 final int vw = s.vrect[2] - s.vrect[0], vh = s.vrect[3] - s.vrect[1];
                 final int gw = (vw + step - 1) / step, gh = (vh + step - 1) / step;
-                uniform1i.invoke(uMGridW, gw);
-                uniform1f.invoke(uMStep, (float) step);
-                uniform2f.invoke(uMSize, (float) s.bw, (float) s.bh);
+                GL20C.glUniform1i(uMGridW, gw);
+                GL20C.glUniform1f(uMStep, (float) step);
+                GL20C.glUniform2f(uMSize, (float) s.bw, (float) s.bh);
                 uniform4f(uMVrect, s.vrect[0], s.vrect[1], s.vrect[2], s.vrect[3]);
-                uniform1f.invoke(uMTSec, 1.0F);
-                uniform1i.invoke(uMEntCount, s.entCount);
+                GL20C.glUniform1f(uMTSec, 1.0F);
+                GL20C.glUniform1i(uMEntCount, s.entCount);
                 if (s.entCount > 0 && uMEntMin >= 0) {
-                    uniform3fv.invoke(uMEntMin, s.entMin);
-                    uniform3fv.invoke(uMEntMax, s.entMax);
-                    uniform3fv.invoke(uMEntVel, entMove);
+                    GL20C.glUniform3fv(uMEntMin, s.entMin);
+                    GL20C.glUniform3fv(uMEntMax, s.entMax);
+                    GL20C.glUniform3fv(uMEntVel, entMove);
                     if (uMEntCtr >= 0) {
-                        uniform3fv.invoke(uMEntCtr, s.entCtr);
-                        uniform3fv.invoke(uMEntRot, entRot);
+                        GL20C.glUniform3fv(uMEntCtr, s.entCtr);
+                        GL20C.glUniform3fv(uMEntRot, entRot);
                     }
                 }
-                uniform1f.invoke(uMDilate, (float) (step * 4));
+                GL20C.glUniform1f(uMDilate, (float) (step * 4));
                 final boolean flowOn = flowFor == s && flowDt > 0.0;
-                uniform1i.invoke(uMUseFlow, flowOn ? 1 : 0);
+                GL20C.glUniform1i(uMUseFlow, flowOn ? 1 : 0);
                 if (flowOn) {
                     bindUnit(5, flowFinal);
-                    uniform1f.invoke(uMFlowK, (float) Math.min(1.5, Math.max(0.0, (nowC - s.tf) / 1.0e9 / flowDt)));
+                    GL20C.glUniform1f(uMFlowK, (float) Math.min(1.5, Math.max(0.0, (nowC - s.tf) / 1.0e9 / flowDt)));
                 }
                 if (real && li >= 0) {
                     bindUnit(1, s.lyColor[li]);
                     bindUnit(3, s.lyDepth[li]);
-                    uniform3f.invoke(uMDelta, (float) (s.camX + mX - s.lyCam[li * 3]), (float) (s.camY + mY - s.lyCam[li * 3 + 1]),
+                    GL20C.glUniform3f(uMDelta, (float) (s.camX + mX - s.lyCam[li * 3]), (float) (s.camY + mY - s.lyCam[li * 3 + 1]),
                             (float) (s.camZ + mZ - s.lyCam[li * 3 + 2]));
-                    uniform1i.invoke(uMEntCount, 0);
-                    uniform1i.invoke(uMUseFlow, 0);
-                    enable.invoke(GL_BLEND);
-                    blendFunc.invoke(1, 0x0303);
-                    depthFunc.invoke(0x0203);
-                    uniform1i.invoke(uMLayer, 3);
-                    drawArrays.invoke(GL_TRIANGLES, 0, gw * gh * 6);
-                    disable.invoke(GL_BLEND);
-                    depthFunc.invoke(GL_LESS);
+                    GL20C.glUniform1i(uMEntCount, 0);
+                    GL20C.glUniform1i(uMUseFlow, 0);
+                    GL11C.glEnable(GL_BLEND);
+                    GL11C.glBlendFunc(1, 0x0303);
+                    GL11C.glDepthFunc(0x0203);
+                    GL20C.glUniform1i(uMLayer, 3);
+                    GL11C.glDrawArrays(GL_TRIANGLES, 0, gw * gh * 6);
+                    GL11C.glDisable(GL_BLEND);
+                    GL11C.glDepthFunc(GL_LESS);
                     HitchShadow.drawWorld(s.world, 0, shPos, null, mul4(rd, mv), s.pj, s.camX + mX, s.camY + mY, s.camZ + mZ, s.fog,
                             s.lightTex, s.atlasTex);
-                    bindVao.invoke(vao);
-                    useProgram.invoke(progMesh);
+                    GL30C.glBindVertexArray(vao);
+                    GL20C.glUseProgram(progMesh);
                 } else if (real) {
                     final double[] rdmv = mul4(rd, mv);
                     boolean anyGone = false;
@@ -2460,19 +2412,19 @@ public final class Hitchless {
                                 shMin[i * 3 + 1] = s.entMax[i * 3 + 1] - 0.58F;
                             }
                         }
-                        useProgram.invoke(progMesh);
-                        uniform3fv.invoke(uMEntMin, shMin);
-                        bindVao.invoke(vao);
+                        GL20C.glUseProgram(progMesh);
+                        GL20C.glUniform3fv(uMEntMin, shMin);
+                        GL30C.glBindVertexArray(vao);
                         bindUnit(1, s.worldTex);
                         bindUnit(3, s.depthTex);
-                        enable.invoke(GL_DEPTH_TEST);
-                        depthFunc.invoke(GL_LESS);
+                        GL11C.glEnable(GL_DEPTH_TEST);
+                        GL11C.glDepthFunc(GL_LESS);
                         depthMask.invoke(true);
-                        disable.invoke(GL_BLEND);
-                        disable.invoke(GL_CULL_FACE);
+                        GL11C.glDisable(GL_BLEND);
+                        GL11C.glDisable(GL_CULL_FACE);
                     }
-                    uniform1i.invoke(uMLayer, 2);
-                    drawArrays.invoke(GL_TRIANGLES, 0, gw * gh * 6);
+                    GL20C.glUniform1i(uMLayer, 2);
+                    GL11C.glDrawArrays(GL_TRIANGLES, 0, gw * gh * 6);
                     if (shadowed == 0) {
                         for (int i = 0; i < s.entCount; i++) {
                             shPos[i * 3] = s.entPos[i * 3] + entMove[i * 3];
@@ -2484,20 +2436,20 @@ public final class Hitchless {
                             s.lightTex, s.atlasTex);
                     HitchShadow.drawParticles(s.parts, rdmv, s.pj, mX, mY, mZ, Math.max(0.0, (nowC - s.tf) * 20.0e-9), s.fog,
                             s.lightTex, s.camX, s.camY, s.camZ);
-                    bindVao.invoke(vao);
-                    useProgram.invoke(progMesh);
+                    GL30C.glBindVertexArray(vao);
+                    GL20C.glUseProgram(progMesh);
                 } else {
-                    uniform1i.invoke(uMLayer, 1);
-                    drawArrays.invoke(GL_TRIANGLES, 0, gw * gh * 6);
-                    uniform1i.invoke(uMLayer, 0);
-                    drawArrays.invoke(GL_TRIANGLES, 0, gw * gh * 6);
+                    GL20C.glUniform1i(uMLayer, 1);
+                    GL11C.glDrawArrays(GL_TRIANGLES, 0, gw * gh * 6);
+                    GL20C.glUniform1i(uMLayer, 0);
+                    GL11C.glDrawArrays(GL_TRIANGLES, 0, gw * gh * 6);
                     if (s.entSkipped) {
-                        enable.invoke(GL_DEPTH_TEST);
-                        depthFunc.invoke(GL_LESS);
+                        GL11C.glEnable(GL_DEPTH_TEST);
+                        GL11C.glDepthFunc(GL_LESS);
                         depthMask.invoke(true);
                         shadowEntities(s, mul4(rd, mv), s.camX + mX, s.camY + mY, s.camZ + mZ, nowC, yaw1);
-                        bindVao.invoke(vao);
-                        useProgram.invoke(progMesh);
+                        GL30C.glBindVertexArray(vao);
+                        GL20C.glUseProgram(progMesh);
                     }
                 }
             }
@@ -2509,39 +2461,39 @@ public final class Hitchless {
                     bindUnit(1, s.lightTex);
                     HitchTerrain.draw(s.terrainSnap, tMv1, s.tPj, s.tx + mX, s.ty + mY, s.tz + mZ, true, hitchSerial);
                 }
-                bindVao.invoke(vao);
+                GL30C.glBindVertexArray(vao);
                 if (s.rainValid && rainLayerOk(s, nowC)) {
-                    enable.invoke(GL_DEPTH_TEST);
-                    depthFunc.invoke(0x0203);
+                    GL11C.glEnable(GL_DEPTH_TEST);
+                    GL11C.glDepthFunc(0x0203);
                     depthMask.invoke(false);
                     bindUnit(1, s.rainColor);
                     bindUnit(3, s.rainDepth);
-                    useProgram.invoke(progMesh);
-                    uniform3f.invoke(uMDelta, (float) mX, (float) mY, (float) mZ);
-                    uniform1i.invoke(uMEntCount, 0);
-                    uniform1i.invoke(uMUseFlow, 0);
-                    uniform1f.invoke(uMRainFall, (float) (Math.max(0.0, (nowC - s.tf) / 1.0e9) * (s.snow ? 1.0 : 8.0)));
-                    uniform1f.invoke(uMPj11, s.pj[5]);
-                    uniform1i.invoke(uMLayer, 4);
-                    enable.invoke(GL_BLEND);
-                    blendFunc.invoke(1, 0x0303);
+                    GL20C.glUseProgram(progMesh);
+                    GL20C.glUniform3f(uMDelta, (float) mX, (float) mY, (float) mZ);
+                    GL20C.glUniform1i(uMEntCount, 0);
+                    GL20C.glUniform1i(uMUseFlow, 0);
+                    GL20C.glUniform1f(uMRainFall, (float) (Math.max(0.0, (nowC - s.tf) / 1.0e9) * (s.snow ? 1.0 : 8.0)));
+                    GL20C.glUniform1f(uMPj11, s.pj[5]);
+                    GL20C.glUniform1i(uMLayer, 4);
+                    GL11C.glEnable(GL_BLEND);
+                    GL11C.glBlendFunc(1, 0x0303);
                     final int stepR = Math.max(2, Math.round(s.h / 540.0F));
                     final int gwR = (s.vrect[2] - s.vrect[0] + stepR - 1) / stepR, ghR = (s.vrect[3] - s.vrect[1] + stepR - 1) / stepR;
-                    drawArrays.invoke(GL_TRIANGLES, 0, gwR * ghR * 6);
-                    disable.invoke(GL_BLEND);
+                    GL11C.glDrawArrays(GL_TRIANGLES, 0, gwR * ghR * 6);
+                    GL11C.glDisable(GL_BLEND);
                     depthMask.invoke(true);
-                    depthFunc.invoke(GL_LESS);
+                    GL11C.glDepthFunc(GL_LESS);
                 }
             }
-            disable.invoke(GL_DEPTH_TEST);
-            disable.invoke(GL_BLEND);
-            bindFb.invoke(GL_FRAMEBUFFER, raceTarget);
-            viewport.invoke(0, 0, s.w, s.h);
+            GL11C.glDisable(GL_DEPTH_TEST);
+            GL11C.glDisable(GL_BLEND);
+            GL30C.glBindFramebuffer(GL_FRAMEBUFFER, raceTarget);
+            GL11C.glViewport(0, 0, s.w, s.h);
             bandCut(0, s.w);
             bindUnit(0, s.tex);
             bindUnit(1, s.worldTex);
             bindUnit(2, warpTex);
-            useProgram.invoke(progLate);
+            GL20C.glUseProgram(progLate);
             worldUniforms(s, true);
             if (s.handValid) {
                 bindUnit(4, s.handTex);
@@ -2552,18 +2504,18 @@ public final class Hitchless {
             }
             hudUniforms(s, drawDue != 0L);
             HitchTerrain.setHoles(null, 0);
-            uniform1i.invoke(uLMode, ivp != null ? 2 : 1);
-            drawArrays.invoke(GL_TRIANGLES, 0, 3);
+            GL20C.glUniform1i(uLMode, ivp != null ? 2 : 1);
+            GL11C.glDrawArrays(GL_TRIANGLES, 0, 3);
         } else {
-            bindFb.invoke(GL_FRAMEBUFFER, raceTarget);
-            viewport.invoke(0, 0, s.w, s.h);
+            GL30C.glBindFramebuffer(GL_FRAMEBUFFER, raceTarget);
+            GL11C.glViewport(0, 0, s.w, s.h);
             bandCut(0, s.w);
-            uniform1i.invoke(uLMode, 1);
-            drawArrays.invoke(GL_TRIANGLES, 0, 3);
+            GL20C.glUniform1i(uLMode, 1);
+            GL11C.glDrawArrays(GL_TRIANGLES, 0, 3);
         }
-        activeTexture.invoke(GL_TEXTURE0);
-        bindVao.invoke(0);
-        useProgram.invoke(0);
+        GL13C.glActiveTexture(GL_TEXTURE0);
+        GL30C.glBindVertexArray(0);
+        GL20C.glUseProgram(0);
         if (drawChecks < 3) {
             drawChecks++;
             check(late ? "late warp" : move ? "moved picture" : "turned picture");
@@ -2598,51 +2550,51 @@ public final class Hitchless {
         try {
             if (progTest == 0) {
                 progTest = program(VS, FS_TEST);
-                useProgram.invoke(progTest);
-                uniform1i.invoke((int) uniformLoc.invoke(progTest, (CharSequence) "realD"), 3);
-                uniform1i.invoke((int) uniformLoc.invoke(progTest, (CharSequence) "ourD"), 4);
-                uniform1i.invoke((int) uniformLoc.invoke(progTest, (CharSequence) "realC"), 1);
-                uniform1i.invoke((int) uniformLoc.invoke(progTest, (CharSequence) "ourC"), 2);
-                uTSize = (int) uniformLoc.invoke(progTest, (CharSequence) "size");
-                uTP = (int) uniformLoc.invoke(progTest, (CharSequence) "P");
-                uTVrect = (int) uniformLoc.invoke(progTest, (CharSequence) "vrect");
-                useProgram.invoke(0);
-                testTex = (int) createTex.invoke(GL_TEXTURE_2D);
-                texStorage.invoke(testTex, 1, GL_RGBA8, TW, TH);
+                GL20C.glUseProgram(progTest);
+                GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progTest, (CharSequence) "realD"), 3);
+                GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progTest, (CharSequence) "ourD"), 4);
+                GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progTest, (CharSequence) "realC"), 1);
+                GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progTest, (CharSequence) "ourC"), 2);
+                uTSize = (int) GL20C.glGetUniformLocation(progTest, (CharSequence) "size");
+                uTP = (int) GL20C.glGetUniformLocation(progTest, (CharSequence) "P");
+                uTVrect = (int) GL20C.glGetUniformLocation(progTest, (CharSequence) "vrect");
+                GL20C.glUseProgram(0);
+                testTex = (int) GL45C.glCreateTextures(GL_TEXTURE_2D);
+                GL45C.glTextureStorage2D(testTex, 1, GL_RGBA8, TW, TH);
                 testFbo = fboOf(testTex, 0);
                 testOut = java.nio.ByteBuffer.allocateDirect(TW * TH * 4).order(java.nio.ByteOrder.nativeOrder());
             }
             ensureWarp(s.bw, s.bh);
-            bindFb.invoke(GL_FRAMEBUFFER, warpFbo);
-            viewport.invoke(0, 0, s.bw, s.bh);
+            GL30C.glBindFramebuffer(GL_FRAMEBUFFER, warpFbo);
+            GL11C.glViewport(0, 0, s.bw, s.bh);
             depthMask.invoke(true);
             clear.invoke(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
             bindUnit(0, s.atlasTex);
             bindUnit(1, s.lightTex);
             final boolean drew = HitchTerrain.draw(s.terrainSnap, s.tMv, s.tPj, s.tx, s.ty, s.tz, false, -2L - testTries);
-            disable.invoke(GL_DEPTH_TEST);
-            disable.invoke(GL_BLEND);
+            GL11C.glDisable(GL_DEPTH_TEST);
+            GL11C.glDisable(GL_BLEND);
             if (!drew) {
                 retryTest();
                 return;
             }
-            bindFb.invoke(GL_FRAMEBUFFER, testFbo);
-            viewport.invoke(0, 0, TW, TH);
-            useProgram.invoke(progTest);
-            uniform2f.invoke(uTSize, (float) s.bw, (float) s.bh);
-            uniform2f.invoke(uTP, s.pj[10], s.pj[14]);
+            GL30C.glBindFramebuffer(GL_FRAMEBUFFER, testFbo);
+            GL11C.glViewport(0, 0, TW, TH);
+            GL20C.glUseProgram(progTest);
+            GL20C.glUniform2f(uTSize, (float) s.bw, (float) s.bh);
+            GL20C.glUniform2f(uTP, s.pj[10], s.pj[14]);
             uniform4f(uTVrect, s.vrect[0], s.vrect[1], s.vrect[2], s.vrect[3]);
             bindUnit(1, s.worldTex);
             bindUnit(2, warpTex);
             bindUnit(3, s.depthTex);
             bindUnit(4, warpDepth);
-            activeTexture.invoke(GL_TEXTURE0);
-            bindVao.invoke(vao);
-            drawArrays.invoke(GL_TRIANGLES, 0, 3);
-            bindVao.invoke(0);
-            useProgram.invoke(0);
-            readPixels.invoke(0, 0, TW, TH, 6408, 5121, testOut);
-            bindFb.invoke(GL_FRAMEBUFFER, 0);
+            GL13C.glActiveTexture(GL_TEXTURE0);
+            GL30C.glBindVertexArray(vao);
+            GL11C.glDrawArrays(GL_TRIANGLES, 0, 3);
+            GL30C.glBindVertexArray(0);
+            GL20C.glUseProgram(0);
+            GL11C.glReadPixels(0, 0, TW, TH, 6408, 5121, testOut);
+            GL30C.glBindFramebuffer(GL_FRAMEBUFFER, 0);
             int valid = 0, match = 0, front = 0, col = 0;
             for (int i = 0; i < TW * TH; i++) {
                 if ((testOut.get(i * 4) & 0xFF) > 127) {
@@ -2676,9 +2628,9 @@ public final class Hitchless {
 
     private static void resetGl() {
         try {
-            bindFb.invoke(GL_FRAMEBUFFER, 0);
-            useProgram.invoke(0);
-            bindVao.invoke(0);
+            GL30C.glBindFramebuffer(GL_FRAMEBUFFER, 0);
+            GL20C.glUseProgram(0);
+            GL30C.glBindVertexArray(0);
         } catch (Throwable ignored) {
         }
     }
@@ -2690,7 +2642,6 @@ public final class Hitchless {
 
     private static int vInd, vBricks, vMats, vTG, vTF, vTW, vCol, vDep, vColFbo, vDepFbo, vW, vH, progBeam, progVCmp, vMatsUp;
     private static int uBIvp, uBVp, uBCam, uBSize, uBMode, uBFogC, uBFogP, uBTint, uBMaxT, uBPix, uBAo, uCPv, uCSizeV, uCVrect;
-    private static MethodHandle texStorage3D, texSub3D, texSub2D;
     private static java.nio.ByteBuffer vBuf, vMatBuf, vIndBuf, vTintBuf;
     private static boolean voxBroken;
     private static VoxelWorld.Index vIdx;
@@ -2909,23 +2860,18 @@ public final class Hitchless {
             + "}\n";
 
     private static int uloc(int prog, String name) throws Throwable {
-        return (int) uniformLoc.invoke(prog, (CharSequence) name);
+        return (int) GL20C.glGetUniformLocation(prog, (CharSequence) name);
     }
 
     private static boolean beamInit() throws Throwable {
         if (progBeam != 0) {
             return true;
         }
-        texStorage3D = h("GL45C", "glTextureStorage3D", void.class, int.class, int.class, int.class, int.class, int.class, int.class);
-        texSub3D = h("GL45C", "glTextureSubImage3D", void.class, int.class, int.class, int.class, int.class, int.class, int.class,
-                int.class, int.class, int.class, int.class, java.nio.ByteBuffer.class);
-        texSub2D = h("GL45C", "glTextureSubImage2D", void.class, int.class, int.class, int.class, int.class, int.class, int.class,
-                int.class, int.class, java.nio.ByteBuffer.class);
         progBeam = program(VS, FS_BEAM);
-        useProgram.invoke(progBeam);
+        GL20C.glUseProgram(progBeam);
         final String[] samplers = {"ind", "bricks", "mats", "atlas", "lmap", "tG", "tF", "tW"};
         for (int i = 0; i < samplers.length; i++) {
-            uniform1i.invoke(uloc(progBeam, samplers[i]), i);
+            GL20C.glUniform1i(uloc(progBeam, samplers[i]), i);
         }
         uBIvp = uloc(progBeam, "IVP");
         uBVp = uloc(progBeam, "VP");
@@ -2939,41 +2885,41 @@ public final class Hitchless {
         uBPix = uloc(progBeam, "pixA");
         uBAo = uloc(progBeam, "aoOn");
         progVCmp = program(VS, FS_VCMP);
-        useProgram.invoke(progVCmp);
-        uniform1i.invoke(uloc(progVCmp, "realD"), 3);
-        uniform1i.invoke(uloc(progVCmp, "voxD"), 4);
-        uniform1i.invoke(uloc(progVCmp, "realC"), 1);
-        uniform1i.invoke(uloc(progVCmp, "voxC"), 2);
+        GL20C.glUseProgram(progVCmp);
+        GL20C.glUniform1i(uloc(progVCmp, "realD"), 3);
+        GL20C.glUniform1i(uloc(progVCmp, "voxD"), 4);
+        GL20C.glUniform1i(uloc(progVCmp, "realC"), 1);
+        GL20C.glUniform1i(uloc(progVCmp, "voxC"), 2);
         uCSizeV = uloc(progVCmp, "size");
         uCPv = uloc(progVCmp, "P");
         uCVrect = uloc(progVCmp, "vrect");
-        useProgram.invoke(0);
+        GL20C.glUseProgram(0);
         final int W = VoxelWorld.W, H = VoxelWorld.H;
-        vInd = (int) createTex.invoke(0x806F);
-        texStorage3D.invoke(vInd, 1, 0x8236, W, H, W);
-        vInd2 = (int) createTex.invoke(0x806F);
-        texStorage3D.invoke(vInd2, 1, 0x8236, W, H, W);
+        vInd = (int) GL45C.glCreateTextures(0x806F);
+        GL45C.glTextureStorage3D(vInd, 1, 0x8236, W, H, W);
+        vInd2 = (int) GL45C.glCreateTextures(0x806F);
+        GL45C.glTextureStorage3D(vInd2, 1, 0x8236, W, H, W);
         curInd = vInd;
-        vBricks = (int) createTex.invoke(0x806F);
-        texStorage3D.invoke(vBricks, 1, 0x8236, VoxelWorld.BX * 16, VoxelWorld.BY * 16, VoxelWorld.BZ * 16);
-        vMats = (int) createTex.invoke(GL_TEXTURE_2D);
-        texStorage.invoke(vMats, 1, 0x8814, VoxelWorld.MAT_TEXELS, VoxelWorld.MAT_MAX);
-        vTG = (int) createTex.invoke(GL_TEXTURE_2D);
-        texStorage.invoke(vTG, 1, GL_RGBA8, VoxelWorld.WB, VoxelWorld.WB);
-        vTF = (int) createTex.invoke(GL_TEXTURE_2D);
-        texStorage.invoke(vTF, 1, GL_RGBA8, VoxelWorld.WB, VoxelWorld.WB);
-        vTW = (int) createTex.invoke(GL_TEXTURE_2D);
-        texStorage.invoke(vTW, 1, GL_RGBA8, VoxelWorld.WB, VoxelWorld.WB);
+        vBricks = (int) GL45C.glCreateTextures(0x806F);
+        GL45C.glTextureStorage3D(vBricks, 1, 0x8236, VoxelWorld.BX * 16, VoxelWorld.BY * 16, VoxelWorld.BZ * 16);
+        vMats = (int) GL45C.glCreateTextures(GL_TEXTURE_2D);
+        GL45C.glTextureStorage2D(vMats, 1, 0x8814, VoxelWorld.MAT_TEXELS, VoxelWorld.MAT_MAX);
+        vTG = (int) GL45C.glCreateTextures(GL_TEXTURE_2D);
+        GL45C.glTextureStorage2D(vTG, 1, GL_RGBA8, VoxelWorld.WB, VoxelWorld.WB);
+        vTF = (int) GL45C.glCreateTextures(GL_TEXTURE_2D);
+        GL45C.glTextureStorage2D(vTF, 1, GL_RGBA8, VoxelWorld.WB, VoxelWorld.WB);
+        vTW = (int) GL45C.glCreateTextures(GL_TEXTURE_2D);
+        GL45C.glTextureStorage2D(vTW, 1, GL_RGBA8, VoxelWorld.WB, VoxelWorld.WB);
         for (int t : new int[] {vInd, vInd2, vBricks, vMats, vTG, vTF, vTW}) {
-            texParam.invoke(t, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-            texParam.invoke(t, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+            GL45C.glTextureParameteri(t, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+            GL45C.glTextureParameteri(t, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
         }
         vBuf = java.nio.ByteBuffer.allocateDirect(4096 * 4).order(java.nio.ByteOrder.nativeOrder());
         vTintBuf = java.nio.ByteBuffer.allocateDirect(256 * 4).order(java.nio.ByteOrder.nativeOrder());
         vIndBuf = java.nio.ByteBuffer.allocateDirect(W * H * W * 4).order(java.nio.ByteOrder.nativeOrder());
         vMatBuf = java.nio.ByteBuffer.allocateDirect(VoxelWorld.MAT_MAX * VoxelWorld.MAT_TEXELS * 16).order(java.nio.ByteOrder.nativeOrder());
-        cmpTex = (int) createTex.invoke(GL_TEXTURE_2D);
-        texStorage.invoke(cmpTex, 1, GL_RGBA8, CW, CH);
+        cmpTex = (int) GL45C.glCreateTextures(GL_TEXTURE_2D);
+        GL45C.glTextureStorage2D(cmpTex, 1, GL_RGBA8, CW, CH);
         cmpFbo = fboOf(cmpTex, 0);
         checkOut = java.nio.ByteBuffer.allocateDirect(CW * CH * 4).order(java.nio.ByteOrder.nativeOrder());
         return true;
@@ -2989,7 +2935,7 @@ public final class Hitchless {
                 return;
             }
             if (beamPending != null) {
-                final int st = (int) clientWait.invoke(beamPending.fence, 0, 0L);
+                final int st = (int) GL32C.glClientWaitSync(beamPending.fence, 0, 0L);
                 if (st != 0x911A && st != 0x911C) {
                     return;
                 }
@@ -3007,7 +2953,7 @@ public final class Hitchless {
                 vBuf.asIntBuffer().put(b.cells);
                 vBuf.limit(4096 * 4);
                 final int bx = b.slot % VoxelWorld.BX, by = b.slot / VoxelWorld.BX % VoxelWorld.BY, bz = b.slot / (VoxelWorld.BX * VoxelWorld.BY);
-                texSub3D.invoke(vBricks, 0, bx * 16, by * 16, bz * 16, 16, 16, 16, 0x8D94, 0x1405, vBuf);
+                GL45C.glTextureSubImage3D(vBricks, 0, bx * 16, by * 16, bz * 16, 16, 16, 16, 0x8D94, 0x1405, vBuf);
                 gpuBrickSeq = b.seq;
             }
             for (int n = 0; n < 64; n++) {
@@ -3023,7 +2969,7 @@ public final class Hitchless {
                     vTintBuf.clear();
                     vTintBuf.asIntBuffer().put(all[k]);
                     vTintBuf.limit(256 * 4);
-                    texSub2D.invoke(tex[k], 0, xo, zo, 16, 16, 0x1908, 0x1401, vTintBuf);
+                    GL45C.glTextureSubImage2D(tex[k], 0, xo, zo, 16, 16, 0x1908, 0x1401, vTintBuf);
                 }
             }
             final int mc = VoxelWorld.matCount;
@@ -3031,7 +2977,7 @@ public final class Hitchless {
                 vMatBuf.clear();
                 vMatBuf.asFloatBuffer().put(VoxelWorld.mats, 0, mc * VoxelWorld.MAT_TEXELS * 4);
                 vMatBuf.limit(mc * VoxelWorld.MAT_TEXELS * 16);
-                texSub2D.invoke(vMats, 0, 0, 0, VoxelWorld.MAT_TEXELS, mc, 0x1908, 0x1406, vMatBuf);
+                GL45C.glTextureSubImage2D(vMats, 0, 0, 0, VoxelWorld.MAT_TEXELS, mc, 0x1908, 0x1406, vMatBuf);
                 vMatsUp = mc;
                 up = true;
             }
@@ -3045,20 +2991,20 @@ public final class Hitchless {
                 vIndBuf.asIntBuffer().put(idx.ind);
                 vIndBuf.limit(idx.ind.length * 4);
                 final int next = curInd == vInd ? vInd2 : vInd;
-                texSub3D.invoke(next, 0, 0, 0, 0, VoxelWorld.W, VoxelWorld.H, VoxelWorld.W, 0x8D94, 0x1405, vIndBuf);
+                GL45C.glTextureSubImage3D(next, 0, 0, 0, 0, VoxelWorld.W, VoxelWorld.H, VoxelWorld.W, 0x8D94, 0x1405, vIndBuf);
                 curInd = next;
                 vIdx = idx;
                 VoxelWorld.gpuIndexVersion = idx.version;
                 up = true;
             }
             if (up && vIdx != null) {
-                final long fence = (long) fenceSync.invoke(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
-                flush.invoke();
+                final long fence = (long) GL32C.glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+                GL11C.glFlush();
                 final BeamGpu g = new BeamGpu(curInd, vBricks, vMats, vTG, vTF, vTW, VoxelWorld.originX(vIdx), VoxelWorld.originZ(vIdx), fence);
                 beamPending = g;
                 OLD_FENCES.add(fence);
                 while (OLD_FENCES.size() > 16) {
-                    deleteSync.invoke((long) OLD_FENCES.poll());
+                    GL32C.glDeleteSync((long) OLD_FENCES.poll());
                 }
             }
         } catch (Throwable t) {
@@ -3084,55 +3030,55 @@ public final class Hitchless {
         }
         final int ox = VoxelWorld.originX(idx), oz = VoxelWorld.originZ(idx);
         final net.minecraft.client.options.GameOptions o = net.minecraft.client.Minecraft.getInstance().options;
-        useProgram.invoke(progBeam);
-        uniformMat4.invoke(uBIvp, false, toF(ivp));
-        uniformMat4.invoke(uBVp, false, toF(vp));
-        uniform3f.invoke(uBCam, (float) (cx - ox), (float) cy, (float) (cz - oz));
-        uniform2f.invoke(uBSize, (float) w, (float) h);
-        uniform1i.invoke(uBMode, mode);
+        GL20C.glUseProgram(progBeam);
+        GL20C.glUniformMatrix4fv(uBIvp, false, toF(ivp));
+        GL20C.glUniformMatrix4fv(uBVp, false, toF(vp));
+        GL20C.glUniform3f(uBCam, (float) (cx - ox), (float) cy, (float) (cz - oz));
+        GL20C.glUniform2f(uBSize, (float) w, (float) h);
+        GL20C.glUniform1i(uBMode, mode);
         uniform4f(uBFogC, s.fog.r, s.fog.g, s.fog.b, 1.0F);
-        uniform3f.invoke(uBFogP, s.fog.on && s.fog.mode == 9729 ? 1.0F : 0.0F, s.fog.start, s.fog.end);
-        uniform2f.invoke(uBTint, (float) Math.floorMod(ox, VoxelWorld.WB), (float) Math.floorMod(oz, VoxelWorld.WB));
-        uniform1f.invoke(uBMaxT, (float) (Math.max(2, o.viewDistance) * 16 + 8));
-        uniform1f.invoke(uBPix, (float) (2.0 / (Math.abs(pj[5]) * h)));
-        uniform1i.invoke(uBAo, o.ambientOcclusion > 0 ? 1 : 0);
-        activeTexture.invoke(GL_TEXTURE0);
-        bindTexture.invoke(0x806F, curInd);
-        activeTexture.invoke(GL_TEXTURE0 + 1);
-        bindTexture.invoke(0x806F, vBricks);
+        GL20C.glUniform3f(uBFogP, s.fog.on && s.fog.mode == 9729 ? 1.0F : 0.0F, s.fog.start, s.fog.end);
+        GL20C.glUniform2f(uBTint, (float) Math.floorMod(ox, VoxelWorld.WB), (float) Math.floorMod(oz, VoxelWorld.WB));
+        GL20C.glUniform1f(uBMaxT, (float) (Math.max(2, o.viewDistance) * 16 + 8));
+        GL20C.glUniform1f(uBPix, (float) (2.0 / (Math.abs(pj[5]) * h)));
+        GL20C.glUniform1i(uBAo, o.ambientOcclusion > 0 ? 1 : 0);
+        GL13C.glActiveTexture(GL_TEXTURE0);
+        GL11C.glBindTexture(0x806F, curInd);
+        GL13C.glActiveTexture(GL_TEXTURE0 + 1);
+        GL11C.glBindTexture(0x806F, vBricks);
         bindUnit(2, vMats);
         bindUnit(3, s.atlasTex);
         bindUnit(4, s.lightTex);
         bindUnit(5, vTG);
         bindUnit(6, vTF);
         bindUnit(7, vTW);
-        bindVao.invoke(vao);
-        drawArrays.invoke(GL_TRIANGLES, 0, 3);
-        activeTexture.invoke(GL_TEXTURE0);
-        bindTexture.invoke(0x806F, 0);
-        activeTexture.invoke(GL_TEXTURE0 + 1);
-        bindTexture.invoke(0x806F, 0);
-        activeTexture.invoke(GL_TEXTURE0);
+        GL30C.glBindVertexArray(vao);
+        GL11C.glDrawArrays(GL_TRIANGLES, 0, 3);
+        GL13C.glActiveTexture(GL_TEXTURE0);
+        GL11C.glBindTexture(0x806F, 0);
+        GL13C.glActiveTexture(GL_TEXTURE0 + 1);
+        GL11C.glBindTexture(0x806F, 0);
+        GL13C.glActiveTexture(GL_TEXTURE0);
         return true;
     }
 
     private static boolean beamDraw(Slot s, float[] mv, float[] pj, double cx, double cy, double cz, int mode) throws Throwable {
-        disable.invoke(GL_CULL_FACE);
-        enable.invoke(GL_DEPTH_TEST);
+        GL11C.glDisable(GL_CULL_FACE);
+        GL11C.glEnable(GL_DEPTH_TEST);
         if (mode == 2) {
-            depthFunc.invoke(0x0203);
+            GL11C.glDepthFunc(0x0203);
             depthMask.invoke(false);
-            enable.invoke(GL_BLEND);
-            blendFunc.invoke(0x0302, 0x0303);
+            GL11C.glEnable(GL_BLEND);
+            GL11C.glBlendFunc(0x0302, 0x0303);
         } else {
-            depthFunc.invoke(GL_LESS);
+            GL11C.glDepthFunc(GL_LESS);
             depthMask.invoke(true);
-            disable.invoke(GL_BLEND);
+            GL11C.glDisable(GL_BLEND);
         }
         final boolean ok = beamPass(s, mv, pj, cx, cy, cz, mode, s.bw, s.bh);
-        disable.invoke(GL_BLEND);
+        GL11C.glDisable(GL_BLEND);
         depthMask.invoke(true);
-        depthFunc.invoke(GL_LESS);
+        GL11C.glDepthFunc(GL_LESS);
         return ok;
     }
 
@@ -3142,59 +3088,59 @@ public final class Hitchless {
         }
         try {
             if (vColFbo == 0 || vW != s.bw || vH != s.bh) {
-                vCol = (int) createTex.invoke(GL_TEXTURE_2D);
-                texStorage.invoke(vCol, 1, GL_RGBA8, s.bw, s.bh);
-                vDep = (int) createTex.invoke(GL_TEXTURE_2D);
-                texStorage.invoke(vDep, 1, 0x822E, s.bw, s.bh);
+                vCol = (int) GL45C.glCreateTextures(GL_TEXTURE_2D);
+                GL45C.glTextureStorage2D(vCol, 1, GL_RGBA8, s.bw, s.bh);
+                vDep = (int) GL45C.glCreateTextures(GL_TEXTURE_2D);
+                GL45C.glTextureStorage2D(vDep, 1, 0x822E, s.bw, s.bh);
                 for (int t : new int[] {vCol, vDep}) {
-                    texParam.invoke(t, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-                    texParam.invoke(t, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+                    GL45C.glTextureParameteri(t, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+                    GL45C.glTextureParameteri(t, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
                 }
                 vColFbo = fboOf(vCol, 0);
                 vDepFbo = fboOf(vDep, 0);
                 vW = s.bw;
                 vH = s.bh;
             }
-            disable.invoke(GL_DEPTH_TEST);
-            disable.invoke(GL_BLEND);
-            disable.invoke(GL_CULL_FACE);
+            GL11C.glDisable(GL_DEPTH_TEST);
+            GL11C.glDisable(GL_BLEND);
+            GL11C.glDisable(GL_CULL_FACE);
             for (int pass = 0; pass < 2; pass++) {
-                bindFb.invoke(GL_FRAMEBUFFER, pass == 0 ? vColFbo : vDepFbo);
-                viewport.invoke(0, 0, s.bw, s.bh);
+                GL30C.glBindFramebuffer(GL_FRAMEBUFFER, pass == 0 ? vColFbo : vDepFbo);
+                GL11C.glViewport(0, 0, s.bw, s.bh);
                 final float[] clr = {pass == 0 ? 0.0F : 1.0F, 0.0F, 0.0F, 0.0F};
                 if (clearBufferfv == null) {
                     clearBufferfv = h("GL30C", "glClearBufferfv", void.class, int.class, int.class, float[].class);
                 }
                 clearBufferfv.invoke(0x1800, 0, clr);
                 if (!beamPass(s, s.tMv, s.tPj, s.tx, s.ty, s.tz, pass, s.bw, s.bh)) {
-                    bindFb.invoke(GL_FRAMEBUFFER, 0);
+                    GL30C.glBindFramebuffer(GL_FRAMEBUFFER, 0);
                     return;
                 }
                 if (pass == 0) {
-                    enable.invoke(GL_BLEND);
-                    blendFunc.invoke(0x0302, 0x0303);
+                    GL11C.glEnable(GL_BLEND);
+                    GL11C.glBlendFunc(0x0302, 0x0303);
                     beamPass(s, s.tMv, s.tPj, s.tx, s.ty, s.tz, 2, s.bw, s.bh);
-                    disable.invoke(GL_BLEND);
+                    GL11C.glDisable(GL_BLEND);
                 }
             }
-            bindFb.invoke(GL_FRAMEBUFFER, cmpFbo);
-            viewport.invoke(0, 0, CW, CH);
-            useProgram.invoke(progVCmp);
-            uniform2f.invoke(uCSizeV, (float) s.bw, (float) s.bh);
-            uniform2f.invoke(uCPv, s.pj[10], s.pj[14]);
+            GL30C.glBindFramebuffer(GL_FRAMEBUFFER, cmpFbo);
+            GL11C.glViewport(0, 0, CW, CH);
+            GL20C.glUseProgram(progVCmp);
+            GL20C.glUniform2f(uCSizeV, (float) s.bw, (float) s.bh);
+            GL20C.glUniform2f(uCPv, s.pj[10], s.pj[14]);
             uniform4f(uCVrect, s.vrect[0], s.vrect[1], s.vrect[2], s.vrect[3]);
             bindUnit(1, s.worldTex);
             bindUnit(2, vCol);
             bindUnit(3, s.depthTex);
             bindUnit(4, vDep);
-            activeTexture.invoke(GL_TEXTURE0);
-            bindVao.invoke(vao);
-            drawArrays.invoke(GL_TRIANGLES, 0, 3);
-            bindVao.invoke(0);
-            useProgram.invoke(0);
+            GL13C.glActiveTexture(GL_TEXTURE0);
+            GL30C.glBindVertexArray(vao);
+            GL11C.glDrawArrays(GL_TRIANGLES, 0, 3);
+            GL30C.glBindVertexArray(0);
+            GL20C.glUseProgram(0);
             checkOut.clear();
-            readPixels.invoke(0, 0, CW, CH, 6408, 5121, checkOut);
-            bindFb.invoke(GL_FRAMEBUFFER, 0);
+            GL11C.glReadPixels(0, 0, CW, CH, 6408, 5121, checkOut);
+            GL30C.glBindFramebuffer(GL_FRAMEBUFFER, 0);
             int hit = 0, same = 0, near = 0, col = 0;
             for (int i = 0; i < CW * CH; i++) {
                 if ((checkOut.get(i * 4) & 0xFF) > 127) {
@@ -3316,8 +3262,8 @@ public final class Hitchless {
         boolean done = false;
         if (vk) {
             if (vkFbo == 0 || vkW != ringW || vkH != ringH) {
-                vkTex = (int) createTex.invoke(GL_TEXTURE_2D);
-                texStorage.invoke(vkTex, 1, GL_RGBA8, ringW, ringH);
+                vkTex = (int) GL45C.glCreateTextures(GL_TEXTURE_2D);
+                GL45C.glTextureStorage2D(vkTex, 1, GL_RGBA8, ringW, ringH);
                 vkFbo = fboOf(vkTex, 0);
                 vkW = ringW;
                 vkH = ringH;
@@ -3350,7 +3296,7 @@ public final class Hitchless {
         if (scissorH == null) {
             scissorH = h("GL11C", "glScissor", void.class, int.class, int.class, int.class, int.class);
         }
-        enable.invoke(GL_SCISSOR_TEST);
+        GL11C.glEnable(GL_SCISSOR_TEST);
         scissorH.invoke(0, bandY0 + shift - 1, width, bandY1 - bandY0 + 2);
     }
 
@@ -3387,8 +3333,8 @@ public final class Hitchless {
             namedDrawBuffer = h("GL45C", "glNamedFramebufferDrawBuffer", void.class, int.class, int.class);
         }
         if (raceFbo == 0 || raceW != s.w || raceH != s.h) {
-            raceTex = (int) createTex.invoke(GL_TEXTURE_2D);
-            texStorage.invoke(raceTex, 1, GL_RGBA8, s.w, s.h);
+            raceTex = (int) GL45C.glCreateTextures(GL_TEXTURE_2D);
+            GL45C.glTextureStorage2D(raceTex, 1, GL_RGBA8, s.w, s.h);
             raceFbo = fboOf(raceTex, 0);
             raceW = s.w;
             raceH = s.h;
@@ -3465,12 +3411,12 @@ public final class Hitchless {
                 drawDue = 0L;
                 raceTarget = 0;
                 bandY0 = -1;
-                disable.invoke(GL_SCISSOR_TEST);
+                GL11C.glDisable(GL_SCISSOR_TEST);
             }
             final long od = System.nanoTime();
             if (out == OUT_FRONT) {
                 blit.invoke(raceFbo, 0, 0, hgt - y1, s.w, hgt - y0, 0, hgt - y1, s.w, hgt - y0, GL_COLOR_BUFFER_BIT, GL_NEAREST);
-                flush.invoke();
+                GL11C.glFlush();
                 fenceWait(50_000_000L);
             } else if (out == OUT_SWAP) {
                 blit.invoke(raceFbo, 0, 0, 0, s.w, s.h, 0, 0, s.w, s.h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
@@ -3613,12 +3559,12 @@ public final class Hitchless {
             int got = -1;
             for (int k = 0; k < 2; k++) {
                 namedDrawBuffer.invoke(0, 0x0404);
-                bindFb.invoke(GL_FRAMEBUFFER, 0);
-                enable.invoke(GL_SCISSOR_TEST);
+                GL30C.glBindFramebuffer(GL_FRAMEBUFFER, 0);
+                GL11C.glEnable(GL_SCISSOR_TEST);
                 scissorH.invoke(0, s.h - 16, 16, 16);
                 clearBufferfv.invoke(0x1800, 0, cols[k]);
-                disable.invoke(GL_SCISSOR_TEST);
-                flush.invoke();
+                GL11C.glDisable(GL_SCISSOR_TEST);
+                GL11C.glFlush();
                 namedDrawBuffer.invoke(0, 0x0405);
                 fenceWait(50_000_000L);
                 final long t0 = System.nanoTime();
@@ -3770,10 +3716,10 @@ public final class Hitchless {
     }
 
     private static int newTex(int fmt, int w, int h) throws Throwable {
-        final int t = (int) createTex.invoke(GL_TEXTURE_2D);
-        texStorage.invoke(t, 1, fmt, w, h);
-        texParam.invoke(t, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        texParam.invoke(t, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        final int t = (int) GL45C.glCreateTextures(GL_TEXTURE_2D);
+        GL45C.glTextureStorage2D(t, 1, fmt, w, h);
+        GL45C.glTextureParameteri(t, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        GL45C.glTextureParameteri(t, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
         return t;
     }
 
@@ -3783,22 +3729,22 @@ public final class Hitchless {
         final net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         final int sc = guiScale, w = mc.width, hh = mc.height;
         if (offFbo == 0) {
-            offFbo = (int) createFbs.invoke();
+            offFbo = (int) GL45C.glCreateFramebuffers();
         }
         if (clearBufferfv == null) {
             clearBufferfv = h("GL30C", "glClearBufferfv", void.class, int.class, int.class, float[].class);
         }
-        fbTexture.invoke(offFbo, GL_COLOR_ATTACHMENT0, tex, 0);
-        bindFb.invoke(GL_FRAMEBUFFER, offFbo);
-        viewport.invoke(-gx * sc, -(hh - (gy + gh) * sc), w, hh);
+        GL45C.glNamedFramebufferTexture(offFbo, GL_COLOR_ATTACHMENT0, tex, 0);
+        GL30C.glBindFramebuffer(GL_FRAMEBUFFER, offFbo);
+        GL11C.glViewport(-gx * sc, -(hh - (gy + gh) * sc), w, hh);
         clearBufferfv.invoke(0x1800, 0, new float[] {0.0F, 0.0F, 0.0F, 0.0F});
         offscreen = true;
         try {
             draw.run();
         } finally {
             offscreen = false;
-            bindFb.invoke(GL_FRAMEBUFFER, mc.getRenderTarget().frameBufferId);
-            viewport.invoke(0, 0, w, hh);
+            GL30C.glBindFramebuffer(GL_FRAMEBUFFER, mc.getRenderTarget().frameBufferId);
+            GL11C.glViewport(0, 0, w, hh);
         }
     }
 
@@ -3924,31 +3870,31 @@ public final class Hitchless {
             final int size = 18 * scale;
             if (s.curFbo == 0 || s.curFboSize != size) {
                 if (s.curFbo != 0) {
-                    deleteFbs.invoke(s.curFbo);
+                    GL30C.glDeleteFramebuffers(s.curFbo);
                     dev.apex.gl.Del.texture(s.curTex);
-                    deleteRbs.invoke(s.curDepth);
+                    GL30C.glDeleteRenderbuffers(s.curDepth);
                 }
                 s.curTex = newTex(GL_RGBA8, size, size);
-                s.curDepth = (int) createRbs.invoke();
-                rbStorage.invoke(s.curDepth, GL_DEPTH_COMPONENT24, size, size);
+                s.curDepth = (int) GL45C.glCreateRenderbuffers();
+                GL45C.glNamedRenderbufferStorage(s.curDepth, GL_DEPTH_COMPONENT24, size, size);
                 s.curFbo = fboOf(s.curTex, 0);
-                fbRb.invoke(s.curFbo, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, s.curDepth);
+                GL45C.glNamedFramebufferRenderbuffer(s.curFbo, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, s.curDepth);
                 s.curFboSize = size;
                 if (clearBufferfv == null) {
                     clearBufferfv = h("GL30C", "glClearBufferfv", void.class, int.class, int.class, float[].class);
                 }
             }
             final int ix = x + left, iy = y + top, px0 = ix * scale, py0 = iy * scale, w = mc.width, hh = mc.height;
-            bindFb.invoke(GL_FRAMEBUFFER, s.curFbo);
-            viewport.invoke(-px0, -(hh - py0 - size), w, hh);
+            GL30C.glBindFramebuffer(GL_FRAMEBUFFER, s.curFbo);
+            GL11C.glViewport(-px0, -(hh - py0 - size), w, hh);
             com.mojang.blaze3d.platform.GlStateManager.depthMask(true);
             clearBufferfv.invoke(0x1800, 0, new float[] {0.0F, 0.0F, 0.0F, 0.0F});
             clearBufferfv.invoke(0x1801, 0, new float[] {1.0F});
             try {
                 draw.run();
             } finally {
-                bindFb.invoke(GL_FRAMEBUFFER, mc.getRenderTarget().frameBufferId);
-                viewport.invoke(0, 0, w, hh);
+                GL30C.glBindFramebuffer(GL_FRAMEBUFFER, mc.getRenderTarget().frameBufferId);
+                GL11C.glViewport(0, 0, w, hh);
             }
             guiCurOffX = ix - guiMouseX;
             guiCurOffY = iy - guiMouseY;
@@ -4125,14 +4071,14 @@ public final class Hitchless {
     private static void initGui() {
         try {
             progGui = program(VS_GUI, FS_GUI);
-            useProgram.invoke(progGui);
-            uniform1i.invoke((int) uniformLoc.invoke(progGui, (CharSequence) "tex"), 0);
-            uGRect = (int) uniformLoc.invoke(progGui, (CharSequence) "rect");
-            uGSize = (int) uniformLoc.invoke(progGui, (CharSequence) "size");
-            uGMode = (int) uniformLoc.invoke(progGui, (CharSequence) "mode");
-            uGCol = (int) uniformLoc.invoke(progGui, (CharSequence) "col");
-            uGUvr = (int) uniformLoc.invoke(progGui, (CharSequence) "uvr");
-            useProgram.invoke(0);
+            GL20C.glUseProgram(progGui);
+            GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progGui, (CharSequence) "tex"), 0);
+            uGRect = (int) GL20C.glGetUniformLocation(progGui, (CharSequence) "rect");
+            uGSize = (int) GL20C.glGetUniformLocation(progGui, (CharSequence) "size");
+            uGMode = (int) GL20C.glGetUniformLocation(progGui, (CharSequence) "mode");
+            uGCol = (int) GL20C.glGetUniformLocation(progGui, (CharSequence) "col");
+            uGUvr = (int) GL20C.glGetUniformLocation(progGui, (CharSequence) "uvr");
+            GL20C.glUseProgram(0);
         } catch (Throwable t) {
             progGui = 0;
         }
@@ -4140,11 +4086,11 @@ public final class Hitchless {
 
     private static void texQuad(int tex, float x0, float y0, float x1, float y1) throws Throwable {
         bindUnit(0, tex);
-        activeTexture.invoke(GL_TEXTURE0);
-        blendFunc.invoke(1, 771);
-        uniform1i.invoke(uGMode, 1);
+        GL13C.glActiveTexture(GL_TEXTURE0);
+        GL11C.glBlendFunc(1, 771);
+        GL20C.glUniform1i(uGMode, 1);
         uniform4f(uGRect, x0, y0, x1, y1);
-        drawArrays.invoke(5, 0, 4);
+        GL11C.glDrawArrays(5, 0, 4);
     }
 
     private static void guiOverlay(Slot s) throws Throwable {
@@ -4158,15 +4104,15 @@ public final class Hitchless {
             gy = Math.floorDiv(PTR[1], sc);
         }
         final int hh = s.h;
-        bindFb.invoke(GL_FRAMEBUFFER, 0);
-        viewport.invoke(0, 0, s.w, hh);
-        disable.invoke(GL_DEPTH_TEST);
-        disable.invoke(GL_CULL_FACE);
-        disable.invoke(GL_SCISSOR_TEST);
-        enable.invoke(GL_BLEND);
-        useProgram.invoke(progGui);
-        bindVao.invoke(vao);
-        uniform2f.invoke(uGSize, (float) s.w, (float) hh);
+        GL30C.glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        GL11C.glViewport(0, 0, s.w, hh);
+        GL11C.glDisable(GL_DEPTH_TEST);
+        GL11C.glDisable(GL_CULL_FACE);
+        GL11C.glDisable(GL_SCISSOR_TEST);
+        GL11C.glEnable(GL_BLEND);
+        GL20C.glUseProgram(progGui);
+        GL30C.glBindVertexArray(vao);
+        GL20C.glUniform2f(uGSize, (float) s.w, (float) hh);
         for (int i = 0; i < s.btnN; i++) {
             final int bx = s.btnRect[i * 4], by = s.btnRect[i * 4 + 1], bw = s.btnRect[i * 4 + 2], bh = s.btnRect[i * 4 + 3];
             if (gx >= bx && gy >= by && gx < bx + bw && gy < by + bh) {
@@ -4178,10 +4124,10 @@ public final class Hitchless {
         for (int i = 0; i < s.slotN; i++) {
             final int sx = s.slotXY[i * 2], sy = s.slotXY[i * 2 + 1];
             if (gx >= sx - 1 && gx < sx + 17 && gy >= sy - 1 && gy < sy + 17) {
-                blendFunc.invoke(770, 771);
-                uniform1i.invoke(uGMode, 0);
+                GL11C.glBlendFunc(770, 771);
+                GL20C.glUniform1i(uGMode, 0);
                 uniform4f(uGRect, sx * sc, hh - (sy + 16) * sc, (sx + 16) * sc, hh - sy * sc);
-                drawArrays.invoke(5, 0, 4);
+                GL11C.glDrawArrays(5, 0, 4);
                 under = i;
                 break;
             }
@@ -4225,9 +4171,9 @@ public final class Hitchless {
                 final float tw = Atlas.COLS * Atlas.CELL, th = rows * Atlas.CELL;
                 int px = x - 1;
                 bindUnit(0, a.tex);
-                activeTexture.invoke(GL_TEXTURE0);
-                blendFunc.invoke(1, 771);
-                uniform1i.invoke(uGMode, 3);
+                GL13C.glActiveTexture(GL_TEXTURE0);
+                GL11C.glBlendFunc(1, 771);
+                GL20C.glUniform1i(uGMode, 3);
                 for (int i = 0; i < typed.length(); i++) {
                     final int idx = Atlas.CHARS.indexOf(typed.charAt(i));
                     if (idx < 0 || px + a.adv[idx] > s.fieldLimit) {
@@ -4237,7 +4183,7 @@ public final class Hitchless {
                     final float u0 = cx / tw, u1 = (cx + Atlas.CELL) / tw, v1 = 1.0F - cy / th, v0 = 1.0F - (cy + Atlas.CELL) / th;
                     uniform4f(uGUvr, u0, v0, u1, v1);
                     uniform4f(uGRect, px * sc, hh - (s.fieldY + Atlas.CELL) * sc, (px + Atlas.CELL) * sc, hh - s.fieldY * sc);
-                    drawArrays.invoke(5, 0, 4);
+                    GL11C.glDrawArrays(5, 0, 4);
                     px += a.adv[idx];
                     echoW += a.adv[idx];
                 }
@@ -4245,23 +4191,23 @@ public final class Hitchless {
             if ((System.nanoTime() / 300_000_000L) % 2L == 0L) {
                 x += echoW;
                 if (s.fieldBar) {
-                    uniform1i.invoke(uGMode, 2);
-                    blendFunc.invoke(770, 771);
+                    GL20C.glUniform1i(uGMode, 2);
+                    GL11C.glBlendFunc(770, 771);
                     uniform4f(uGCol, 0xD0 / 255.0F, 0xD0 / 255.0F, 0xD0 / 255.0F, 1.0F);
                     uniform4f(uGRect, x * sc, hh - (s.fieldY + 1 + s.fieldFont) * sc, (x + 1) * sc, hh - (s.fieldY - 1) * sc);
-                    drawArrays.invoke(5, 0, 4);
+                    GL11C.glDrawArrays(5, 0, 4);
                 } else {
                     final int idx = Atlas.CHARS.indexOf('_');
                     final int rows = (Atlas.CHARS.length() + Atlas.COLS - 1) / Atlas.COLS;
                     final float tw = Atlas.COLS * Atlas.CELL, th = rows * Atlas.CELL;
                     final int cx = (idx % Atlas.COLS) * Atlas.CELL, cy = (idx / Atlas.COLS) * Atlas.CELL;
                     bindUnit(0, a.tex);
-                    activeTexture.invoke(GL_TEXTURE0);
-                    blendFunc.invoke(1, 771);
-                    uniform1i.invoke(uGMode, 3);
+                    GL13C.glActiveTexture(GL_TEXTURE0);
+                    GL11C.glBlendFunc(1, 771);
+                    GL20C.glUniform1i(uGMode, 3);
                     uniform4f(uGUvr, cx / tw, 1.0F - (cy + Atlas.CELL) / th, (cx + Atlas.CELL) / tw, 1.0F - cy / th);
                     uniform4f(uGRect, x * sc, hh - (s.fieldY + Atlas.CELL) * sc, (x + Atlas.CELL) * sc, hh - s.fieldY * sc);
-                    drawArrays.invoke(5, 0, 4);
+                    GL11C.glDrawArrays(5, 0, 4);
                 }
             }
         }
@@ -4277,17 +4223,17 @@ public final class Hitchless {
             final int x0 = (l1 - 4) * sc, y0 = (i2 - 4) * sc, w = (iw + 8) * sc, h = (ih + 8) * sc;
             texQuad(s.tipTex[under], x0, hh - y0 - h, x0 + w, hh - y0);
         }
-        disable.invoke(GL_BLEND);
-        bindVao.invoke(0);
-        useProgram.invoke(0);
+        GL11C.glDisable(GL_BLEND);
+        GL30C.glBindVertexArray(0);
+        GL20C.glUseProgram(0);
     }
 
     private static void blitFrame(Slot s) throws Throwable {
         if (s.presFbo == 0) {
-            s.presFbo = (int) createFbs.invoke();
+            s.presFbo = (int) GL45C.glCreateFramebuffers();
         }
-        fbTexture.invoke(s.presFbo, GL_COLOR_ATTACHMENT0, 0, 0);
-        fbTexture.invoke(s.presFbo, GL_COLOR_ATTACHMENT0, s.tex, 0);
+        GL45C.glNamedFramebufferTexture(s.presFbo, GL_COLOR_ATTACHMENT0, 0, 0);
+        GL45C.glNamedFramebufferTexture(s.presFbo, GL_COLOR_ATTACHMENT0, s.tex, 0);
         s.presFboTex = s.tex;
         blit.invoke(s.presFbo, 0, 0, 0, s.w, s.h, 0, 0, s.w, s.h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
     }
@@ -4315,34 +4261,34 @@ public final class Hitchless {
         try {
             if (progSad == 0) {
                 progSad = program(VS, FS_SAD);
-                useProgram.invoke(progSad);
-                uniform1i.invoke((int) uniformLoc.invoke(progSad, (CharSequence) "ref"), 1);
-                uniform1i.invoke((int) uniformLoc.invoke(progSad, (CharSequence) "cur"), 2);
-                uSSize = (int) uniformLoc.invoke(progSad, (CharSequence) "size");
-                uSOff = (int) uniformLoc.invoke(progSad, (CharSequence) "off");
-                uSVrect = (int) uniformLoc.invoke(progSad, (CharSequence) "vrect");
-                useProgram.invoke(0);
-                sadTex = (int) createTex.invoke(GL_TEXTURE_2D);
-                texStorage.invoke(sadTex, 1, 0x8814, SAD_N, 1);
+                GL20C.glUseProgram(progSad);
+                GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progSad, (CharSequence) "ref"), 1);
+                GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progSad, (CharSequence) "cur"), 2);
+                uSSize = (int) GL20C.glGetUniformLocation(progSad, (CharSequence) "size");
+                uSOff = (int) GL20C.glGetUniformLocation(progSad, (CharSequence) "off");
+                uSVrect = (int) GL20C.glGetUniformLocation(progSad, (CharSequence) "vrect");
+                GL20C.glUseProgram(0);
+                sadTex = (int) GL45C.glCreateTextures(GL_TEXTURE_2D);
+                GL45C.glTextureStorage2D(sadTex, 1, 0x8814, SAD_N, 1);
                 sadFbo = fboOf(sadTex, 0);
                 sadOut = java.nio.ByteBuffer.allocateDirect(SAD_N * 16).order(java.nio.ByteOrder.nativeOrder());
-                panSrcFbo = (int) createFbs.invoke();
+                panSrcFbo = (int) GL45C.glCreateFramebuffers();
             }
             if (panRef == 0 || panW != s.bw || panH != s.bh) {
                 if (panRef != 0) {
                     dev.apex.gl.Del.texture(panRef);
-                    deleteFbs.invoke(panRefFbo);
+                    GL30C.glDeleteFramebuffers(panRefFbo);
                 }
-                panRef = (int) createTex.invoke(GL_TEXTURE_2D);
-                texStorage.invoke(panRef, 1, GL_RGBA8, s.bw, s.bh);
+                panRef = (int) GL45C.glCreateTextures(GL_TEXTURE_2D);
+                GL45C.glTextureStorage2D(panRef, 1, GL_RGBA8, s.bw, s.bh);
                 panRefFbo = fboOf(panRef, 0);
                 panW = s.bw;
                 panH = s.bh;
                 panRefAt = 0L;
             }
             if (panRefAt == 0L) {
-                fbTexture.invoke(panSrcFbo, GL_COLOR_ATTACHMENT0, 0, 0);
-                fbTexture.invoke(panSrcFbo, GL_COLOR_ATTACHMENT0, s.worldTex, 0);
+                GL45C.glNamedFramebufferTexture(panSrcFbo, GL_COLOR_ATTACHMENT0, 0, 0);
+                GL45C.glNamedFramebufferTexture(panSrcFbo, GL_COLOR_ATTACHMENT0, s.worldTex, 0);
                 blit.invoke(panSrcFbo, panRefFbo, 0, 0, s.bw, s.bh, 0, 0, s.bw, s.bh, GL_COLOR_BUFFER_BIT, GL_NEAREST);
                 panRefAt = s.t0;
                 return;
@@ -4351,22 +4297,22 @@ public final class Hitchless {
             if (dt < 1.0) {
                 return;
             }
-            disable.invoke(GL_BLEND);
-            bindFb.invoke(GL_FRAMEBUFFER, sadFbo);
-            viewport.invoke(0, 0, SAD_N, 1);
-            useProgram.invoke(progSad);
-            uniform2f.invoke(uSSize, (float) s.w, (float) s.h);
-            uniform2f.invoke(uSOff, (float) s.om, (float) s.om);
+            GL11C.glDisable(GL_BLEND);
+            GL30C.glBindFramebuffer(GL_FRAMEBUFFER, sadFbo);
+            GL11C.glViewport(0, 0, SAD_N, 1);
+            GL20C.glUseProgram(progSad);
+            GL20C.glUniform2f(uSSize, (float) s.w, (float) s.h);
+            GL20C.glUniform2f(uSOff, (float) s.om, (float) s.om);
             uniform4f(uSVrect, s.vrect[0], s.vrect[1], s.vrect[2], s.vrect[3]);
             bindUnit(1, panRef);
             bindUnit(2, s.worldTex);
-            activeTexture.invoke(GL_TEXTURE0);
-            bindVao.invoke(vao);
-            drawArrays.invoke(GL_TRIANGLES, 0, 3);
-            bindVao.invoke(0);
-            useProgram.invoke(0);
-            readPixels.invoke(0, 0, SAD_N, 1, 6408, 0x1406, sadOut);
-            bindFb.invoke(GL_FRAMEBUFFER, 0);
+            GL13C.glActiveTexture(GL_TEXTURE0);
+            GL30C.glBindVertexArray(vao);
+            GL11C.glDrawArrays(GL_TRIANGLES, 0, 3);
+            GL30C.glBindVertexArray(0);
+            GL20C.glUseProgram(0);
+            GL11C.glReadPixels(0, 0, SAD_N, 1, 6408, 0x1406, sadOut);
+            GL30C.glBindFramebuffer(GL_FRAMEBUFFER, 0);
             final float[] v = new float[SAD_N];
             int best = 0;
             for (int i = 0; i < SAD_N; i++) {
@@ -4390,23 +4336,23 @@ public final class Hitchless {
     }
 
     private static void drawPanorama(Slot s) throws Throwable {
-        bindFb.invoke(GL_FRAMEBUFFER, 0);
-        viewport.invoke(0, 0, s.w, s.h);
-        disable.invoke(GL_BLEND);
-        disable.invoke(GL_DEPTH_TEST);
-        disable.invoke(GL_SCISSOR_TEST);
+        GL30C.glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        GL11C.glViewport(0, 0, s.w, s.h);
+        GL11C.glDisable(GL_BLEND);
+        GL11C.glDisable(GL_DEPTH_TEST);
+        GL11C.glDisable(GL_SCISSOR_TEST);
         bindUnit(0, s.tex);
         bindUnit(1, s.worldTex);
-        activeTexture.invoke(GL_TEXTURE0);
-        useProgram.invoke(progLate);
-        uniform2f.invoke(uLSize, (float) s.w, (float) s.h);
+        GL13C.glActiveTexture(GL_TEXTURE0);
+        GL20C.glUseProgram(progLate);
+        GL20C.glUniform2f(uLSize, (float) s.w, (float) s.h);
         worldUniforms(s, true);
-        uniform1i.invoke(uLMode, 5);
-        uniform1f.invoke(uLShift, (float) (panRate * Math.min(3.0, (System.nanoTime() - s.t0) / 1.0e9)));
-        bindVao.invoke(vao);
-        drawArrays.invoke(GL_TRIANGLES, 0, 3);
-        bindVao.invoke(0);
-        useProgram.invoke(0);
+        GL20C.glUniform1i(uLMode, 5);
+        GL20C.glUniform1f(uLShift, (float) (panRate * Math.min(3.0, (System.nanoTime() - s.t0) / 1.0e9)));
+        GL30C.glBindVertexArray(vao);
+        GL11C.glDrawArrays(GL_TRIANGLES, 0, 3);
+        GL30C.glBindVertexArray(0);
+        GL20C.glUseProgram(0);
     }
 
     private static MethodHandle uniform4fH;
@@ -4419,8 +4365,8 @@ public final class Hitchless {
     }
 
     private static void worldUniforms(Slot s, boolean onScreen) throws Throwable {
-        uniform2f.invoke(uLBsize, (float) s.bw, (float) s.bh);
-        uniform2f.invoke(uLOff, onScreen ? (float) s.om : 0.0F, onScreen ? (float) s.om : 0.0F);
+        GL20C.glUniform2f(uLBsize, (float) s.bw, (float) s.bh);
+        GL20C.glUniform2f(uLOff, onScreen ? (float) s.om : 0.0F, onScreen ? (float) s.om : 0.0F);
         uniform4f(uLVrect, s.vrect[0], s.vrect[1], s.vrect[2], s.vrect[3]);
     }
 
@@ -4503,7 +4449,6 @@ public final class Hitchless {
     private static volatile Slot flowFor;
     private static double flowDt;
     private static boolean flowBroken;
-    private static MethodHandle genMipmap, uniform2i;
 
     private static final String FS_LUMA = "#version 150\n"
             + "uniform sampler2D src; uniform ivec2 srcSize; out vec4 o;\n"
@@ -4550,41 +4495,39 @@ public final class Hitchless {
     }
 
     private static int texF(int fmt, int w, int h, int levels) throws Throwable {
-        final int t = (int) createTex.invoke(GL_TEXTURE_2D);
-        texStorage.invoke(t, levels, fmt, w, h);
-        texParam.invoke(t, GL_TEXTURE_MIN_FILTER, levels > 1 ? 9984 : GL_NEAREST);
-        texParam.invoke(t, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        final int t = (int) GL45C.glCreateTextures(GL_TEXTURE_2D);
+        GL45C.glTextureStorage2D(t, levels, fmt, w, h);
+        GL45C.glTextureParameteri(t, GL_TEXTURE_MIN_FILTER, levels > 1 ? 9984 : GL_NEAREST);
+        GL45C.glTextureParameteri(t, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
         return t;
     }
 
     private static int fboOf(int tex, int level) throws Throwable {
-        final int f = (int) createFbs.invoke();
-        fbTexture.invoke(f, GL_COLOR_ATTACHMENT0, tex, level);
+        final int f = (int) GL45C.glCreateFramebuffers();
+        GL45C.glNamedFramebufferTexture(f, GL_COLOR_ATTACHMENT0, tex, level);
         return f;
     }
 
     private static void flowSetup(int bw, int bh) throws Throwable {
         if (progLuma == 0) {
-            genMipmap = h("GL45C", "glGenerateTextureMipmap", void.class, int.class);
-            uniform2i = h("GL20C", "glUniform2i", void.class, int.class, int.class, int.class);
             progLuma = program(VS, FS_LUMA);
-            useProgram.invoke(progLuma);
-            uniform1i.invoke((int) uniformLoc.invoke(progLuma, (CharSequence) "src"), 1);
-            uLuSize = (int) uniformLoc.invoke(progLuma, (CharSequence) "srcSize");
+            GL20C.glUseProgram(progLuma);
+            GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progLuma, (CharSequence) "src"), 1);
+            uLuSize = (int) GL20C.glGetUniformLocation(progLuma, (CharSequence) "srcSize");
             progFlow = program(VS, FS_FLOW);
-            useProgram.invoke(progFlow);
-            uniform1i.invoke((int) uniformLoc.invoke(progFlow, (CharSequence) "cur"), 1);
-            uniform1i.invoke((int) uniformLoc.invoke(progFlow, (CharSequence) "prv"), 2);
-            uniform1i.invoke((int) uniformLoc.invoke(progFlow, (CharSequence) "coarse"), 3);
-            uFlLvl = (int) uniformLoc.invoke(progFlow, (CharSequence) "lvl");
-            uFlTop = (int) uniformLoc.invoke(progFlow, (CharSequence) "top");
-            uFlRad = (int) uniformLoc.invoke(progFlow, (CharSequence) "radius");
-            uFlSize = (int) uniformLoc.invoke(progFlow, (CharSequence) "lsize");
+            GL20C.glUseProgram(progFlow);
+            GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progFlow, (CharSequence) "cur"), 1);
+            GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progFlow, (CharSequence) "prv"), 2);
+            GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progFlow, (CharSequence) "coarse"), 3);
+            uFlLvl = (int) GL20C.glGetUniformLocation(progFlow, (CharSequence) "lvl");
+            uFlTop = (int) GL20C.glGetUniformLocation(progFlow, (CharSequence) "top");
+            uFlRad = (int) GL20C.glGetUniformLocation(progFlow, (CharSequence) "radius");
+            uFlSize = (int) GL20C.glGetUniformLocation(progFlow, (CharSequence) "lsize");
             progMedian = program(VS, FS_MEDIAN);
-            useProgram.invoke(progMedian);
-            uniform1i.invoke((int) uniformLoc.invoke(progMedian, (CharSequence) "f"), 1);
-            uMdSize = (int) uniformLoc.invoke(progMedian, (CharSequence) "fsize");
-            useProgram.invoke(0);
+            GL20C.glUseProgram(progMedian);
+            GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progMedian, (CharSequence) "f"), 1);
+            uMdSize = (int) GL20C.glGetUniformLocation(progMedian, (CharSequence) "fsize");
+            GL20C.glUseProgram(0);
         }
         if (pwW == bw && pwH == bh && pwFbo != 0) {
             return;
@@ -4592,10 +4535,10 @@ public final class Hitchless {
         pwW = bw;
         pwH = bh;
         pwTex = texF(GL_RGBA8, bw, bh, 1);
-        pwDepth = (int) createRbs.invoke();
-        rbStorage.invoke(pwDepth, GL_DEPTH_COMPONENT24, bw, bh);
+        pwDepth = (int) GL45C.glCreateRenderbuffers();
+        GL45C.glNamedRenderbufferStorage(pwDepth, GL_DEPTH_COMPONENT24, bw, bh);
         pwFbo = fboOf(pwTex, 0);
-        fbRb.invoke(pwFbo, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, pwDepth);
+        GL45C.glNamedFramebufferRenderbuffer(pwFbo, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, pwDepth);
         lumaW = (bw + 1) / 2;
         lumaH = (bh + 1) / 2;
         lumaA = texF(0x822E, lumaW, lumaH, FLOW_LEVELS);
@@ -4615,51 +4558,51 @@ public final class Hitchless {
     private static void computeFlow(Slot p, Slot c) {
         try {
             flowSetup(c.bw, c.bh);
-            bindFb.invoke(GL_FRAMEBUFFER, pwFbo);
-            viewport.invoke(0, 0, c.bw, c.bh);
+            GL30C.glBindFramebuffer(GL_FRAMEBUFFER, pwFbo);
+            GL11C.glViewport(0, 0, c.bw, c.bh);
             depthMask.invoke(true);
             clear.invoke(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
             if (!moveFrame(p, c)) {
                 flowFor = null;
                 return;
             }
-            disable.invoke(GL_DEPTH_TEST);
-            disable.invoke(GL_BLEND);
-            bindVao.invoke(vao);
-            useProgram.invoke(progLuma);
-            uniform2i.invoke(uLuSize, c.bw, c.bh);
-            bindFb.invoke(GL_FRAMEBUFFER, lumaFboA);
-            viewport.invoke(0, 0, lumaW, lumaH);
+            GL11C.glDisable(GL_DEPTH_TEST);
+            GL11C.glDisable(GL_BLEND);
+            GL30C.glBindVertexArray(vao);
+            GL20C.glUseProgram(progLuma);
+            GL20C.glUniform2i(uLuSize, c.bw, c.bh);
+            GL30C.glBindFramebuffer(GL_FRAMEBUFFER, lumaFboA);
+            GL11C.glViewport(0, 0, lumaW, lumaH);
             bindUnit(1, pwTex);
-            drawArrays.invoke(GL_TRIANGLES, 0, 3);
-            bindFb.invoke(GL_FRAMEBUFFER, lumaFboB);
+            GL11C.glDrawArrays(GL_TRIANGLES, 0, 3);
+            GL30C.glBindFramebuffer(GL_FRAMEBUFFER, lumaFboB);
             bindUnit(1, c.worldTex);
-            drawArrays.invoke(GL_TRIANGLES, 0, 3);
-            genMipmap.invoke(lumaA);
-            genMipmap.invoke(lumaB);
-            useProgram.invoke(progFlow);
+            GL11C.glDrawArrays(GL_TRIANGLES, 0, 3);
+            GL45C.glGenerateTextureMipmap(lumaA);
+            GL45C.glGenerateTextureMipmap(lumaB);
+            GL20C.glUseProgram(progFlow);
             bindUnit(1, lumaB);
             bindUnit(2, lumaA);
             for (int l = FLOW_LEVELS - 1; l >= 0; l--) {
-                bindFb.invoke(GL_FRAMEBUFFER, flowFbo[l]);
-                viewport.invoke(0, 0, flowW[l], flowH[l]);
-                uniform1i.invoke(uFlLvl, l);
-                uniform1i.invoke(uFlTop, l == FLOW_LEVELS - 1 ? 1 : 0);
-                uniform1i.invoke(uFlRad, l == FLOW_LEVELS - 1 ? 6 : 2);
-                uniform2i.invoke(uFlSize, Math.max(1, lumaW >> l), Math.max(1, lumaH >> l));
+                GL30C.glBindFramebuffer(GL_FRAMEBUFFER, flowFbo[l]);
+                GL11C.glViewport(0, 0, flowW[l], flowH[l]);
+                GL20C.glUniform1i(uFlLvl, l);
+                GL20C.glUniform1i(uFlTop, l == FLOW_LEVELS - 1 ? 1 : 0);
+                GL20C.glUniform1i(uFlRad, l == FLOW_LEVELS - 1 ? 6 : 2);
+                GL20C.glUniform2i(uFlSize, Math.max(1, lumaW >> l), Math.max(1, lumaH >> l));
                 bindUnit(3, l == FLOW_LEVELS - 1 ? flowTex[l] : flowTex[l + 1]);
-                drawArrays.invoke(GL_TRIANGLES, 0, 3);
+                GL11C.glDrawArrays(GL_TRIANGLES, 0, 3);
             }
-            useProgram.invoke(progMedian);
-            uniform2i.invoke(uMdSize, flowW[0], flowH[0]);
-            bindFb.invoke(GL_FRAMEBUFFER, flowFinalFbo);
-            viewport.invoke(0, 0, flowW[0], flowH[0]);
+            GL20C.glUseProgram(progMedian);
+            GL20C.glUniform2i(uMdSize, flowW[0], flowH[0]);
+            GL30C.glBindFramebuffer(GL_FRAMEBUFFER, flowFinalFbo);
+            GL11C.glViewport(0, 0, flowW[0], flowH[0]);
             bindUnit(1, flowTex[0]);
-            drawArrays.invoke(GL_TRIANGLES, 0, 3);
-            activeTexture.invoke(GL_TEXTURE0);
-            bindVao.invoke(0);
-            useProgram.invoke(0);
-            bindFb.invoke(GL_FRAMEBUFFER, 0);
+            GL11C.glDrawArrays(GL_TRIANGLES, 0, 3);
+            GL13C.glActiveTexture(GL_TEXTURE0);
+            GL30C.glBindVertexArray(0);
+            GL20C.glUseProgram(0);
+            GL30C.glBindFramebuffer(GL_FRAMEBUFFER, 0);
             flowDt = (c.tf - p.tf) / 1.0e9;
             flowFor = c;
         } catch (Throwable t) {
@@ -4698,42 +4641,42 @@ public final class Hitchless {
                 }
             }
         }
-        enable.invoke(GL_DEPTH_TEST);
-        depthFunc.invoke(GL_LESS);
-        disable.invoke(GL_BLEND);
-        disable.invoke(GL_CULL_FACE);
+        GL11C.glEnable(GL_DEPTH_TEST);
+        GL11C.glDepthFunc(GL_LESS);
+        GL11C.glDisable(GL_BLEND);
+        GL11C.glDisable(GL_CULL_FACE);
         bindUnit(1, p.worldTex);
         bindUnit(3, p.depthTex);
-        useProgram.invoke(progMesh);
-        uniformMat4.invoke(uMIvp, false, toF(ivp));
-        uniformMat4.invoke(uMW, false, toF(mul4(pj, mul4(rd, mv))));
-        uniform3f.invoke(uMDelta, (float) (c.camX - p.camX), (float) (c.camY - p.camY), (float) (c.camZ - p.camZ));
-        uniformMat4.invoke(uMMv0, false, p.mv);
+        GL20C.glUseProgram(progMesh);
+        GL20C.glUniformMatrix4fv(uMIvp, false, toF(ivp));
+        GL20C.glUniformMatrix4fv(uMW, false, toF(mul4(pj, mul4(rd, mv))));
+        GL20C.glUniform3f(uMDelta, (float) (c.camX - p.camX), (float) (c.camY - p.camY), (float) (c.camZ - p.camZ));
+        GL20C.glUniformMatrix4fv(uMMv0, false, p.mv);
         final int step = Math.max(2, Math.round(p.h / 540.0F));
         final int vw = p.vrect[2] - p.vrect[0], vh = p.vrect[3] - p.vrect[1];
         final int gw = (vw + step - 1) / step, gh = (vh + step - 1) / step;
-        uniform1i.invoke(uMGridW, gw);
-        uniform1f.invoke(uMStep, (float) step);
-        uniform2f.invoke(uMSize, (float) p.bw, (float) p.bh);
+        GL20C.glUniform1i(uMGridW, gw);
+        GL20C.glUniform1f(uMStep, (float) step);
+        GL20C.glUniform2f(uMSize, (float) p.bw, (float) p.bh);
         uniform4f(uMVrect, p.vrect[0], p.vrect[1], p.vrect[2], p.vrect[3]);
-        uniform1f.invoke(uMTSec, 1.0F);
-        uniform1i.invoke(uMEntCount, p.entCount);
+        GL20C.glUniform1f(uMTSec, 1.0F);
+        GL20C.glUniform1i(uMEntCount, p.entCount);
         if (p.entCount > 0 && uMEntMin >= 0) {
-            uniform3fv.invoke(uMEntMin, p.entMin);
-            uniform3fv.invoke(uMEntMax, p.entMax);
-            uniform3fv.invoke(uMEntVel, entMove);
+            GL20C.glUniform3fv(uMEntMin, p.entMin);
+            GL20C.glUniform3fv(uMEntMax, p.entMax);
+            GL20C.glUniform3fv(uMEntVel, entMove);
             if (uMEntCtr >= 0) {
-                uniform3fv.invoke(uMEntCtr, p.entCtr);
-                uniform3fv.invoke(uMEntRot, entRot);
+                GL20C.glUniform3fv(uMEntCtr, p.entCtr);
+                GL20C.glUniform3fv(uMEntRot, entRot);
             }
         }
-        uniform1i.invoke(uMUseFlow, 0);
-        uniform1f.invoke(uMDilate, (float) (step * 4));
-        bindVao.invoke(vao);
-        uniform1i.invoke(uMLayer, 1);
-        drawArrays.invoke(GL_TRIANGLES, 0, gw * gh * 6);
-        uniform1i.invoke(uMLayer, 0);
-        drawArrays.invoke(GL_TRIANGLES, 0, gw * gh * 6);
+        GL20C.glUniform1i(uMUseFlow, 0);
+        GL20C.glUniform1f(uMDilate, (float) (step * 4));
+        GL30C.glBindVertexArray(vao);
+        GL20C.glUniform1i(uMLayer, 1);
+        GL11C.glDrawArrays(GL_TRIANGLES, 0, gw * gh * 6);
+        GL20C.glUniform1i(uMLayer, 0);
+        GL11C.glDrawArrays(GL_TRIANGLES, 0, gw * gh * 6);
         return true;
     }
 
@@ -4794,10 +4737,10 @@ public final class Hitchless {
                 if (s.lyFbo[n] == 0) {
                     s.lyColor[n] = newTex(GL_RGBA8, s.bw, s.bh);
                     s.lyDepth[n] = newTex(depthFmt, s.bw, s.bh);
-                    texParam.invoke(s.lyDepth[n], GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-                    texParam.invoke(s.lyDepth[n], GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+                    GL45C.glTextureParameteri(s.lyDepth[n], GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+                    GL45C.glTextureParameteri(s.lyDepth[n], GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
                     s.lyFbo[n] = fboOf(s.lyColor[n], 0);
-                    fbTexture.invoke(s.lyFbo[n], depthAttach, s.lyDepth[n], 0);
+                    GL45C.glNamedFramebufferTexture(s.lyFbo[n], depthAttach, s.lyDepth[n], 0);
                     if (clearNamedFb == null) {
                         clearNamedFb = h("GL45C", "glClearNamedFramebufferfv", void.class, int.class, int.class, int.class,
                                 java.nio.FloatBuffer.class);
@@ -4830,7 +4773,7 @@ public final class Hitchless {
                 blit.invoke(dev.apex.mc.FramePasses.worldFbo(), s.lyFbo[j], 0, 0, s.bw, s.bh, 0, 0, s.bw, s.bh, GL_DEPTH_BUFFER_BIT, GL_NEAREST);
                 clearNamedFb.invoke(s.lyFbo[j], 0x1800, 0, ZERO4);
             }
-            bindFb.invoke(GL_FRAMEBUFFER, s.lyFbo[j]);
+            GL30C.glBindFramebuffer(GL_FRAMEBUFFER, s.lyFbo[j]);
             lyBound = s.lyFbo[j];
             layerPass = true;
             return true;
@@ -4846,7 +4789,7 @@ public final class Hitchless {
         layerPass = false;
         lyBound = 0;
         try {
-            bindFb.invoke(GL_FRAMEBUFFER, dev.apex.mc.FramePasses.worldFbo());
+            GL30C.glBindFramebuffer(GL_FRAMEBUFFER, dev.apex.mc.FramePasses.worldFbo());
         } catch (Throwable t) {
             lyBroken = true;
         }
@@ -4865,16 +4808,16 @@ public final class Hitchless {
             return;
         }
         final boolean lay = on && s.handValid && handLayNow >= 0 && handLayNow < s.handLayN;
-        uniform1i.invoke(uLHandLOn, lay ? 1 : 0);
-        uniform1i.invoke(uLHandOn, on && !lay && handNow && s.handValid ? 1 : 0);
-        uniform2f.invoke(uLHandShift, handSX, handSY);
-        uniform1f.invoke(uLChatShift, on ? HitchWorld.chatShift : 0.0F);
+        GL20C.glUniform1i(uLHandLOn, lay ? 1 : 0);
+        GL20C.glUniform1i(uLHandOn, on && !lay && handNow && s.handValid ? 1 : 0);
+        GL20C.glUniform2f(uLHandShift, handSX, handSY);
+        GL20C.glUniform1f(uLChatShift, on ? HitchWorld.chatShift : 0.0F);
         uniform4f(uLChatRect, HitchWorld.chatRect[0], HitchWorld.chatRect[1], HitchWorld.chatRect[2], HitchWorld.chatRect[3]);
         final float[] e0 = on ? HitchWorld.erase0 : new float[4], e1 = on ? HitchWorld.erase1 : new float[4];
         uniform4f(uLErase0, e0[0], e0[1], e0[2], e0[3]);
         uniform4f(uLErase1, e1[0], e1[1], e1[2], e1[3]);
-        uniform2f.invoke(uLCenter, s.w / 2.0F, s.h / 2.0F);
-        uniform1f.invoke(uLKeepR, HitchWorld.keepR);
+        GL20C.glUniform2f(uLCenter, s.w / 2.0F, s.h / 2.0F);
+        GL20C.glUniform1f(uLKeepR, HitchWorld.keepR);
     }
 
     private static double[] bob(Slot s, double P) {
@@ -4949,14 +4892,14 @@ public final class Hitchless {
                 s.rainColor = newTex(GL_RGBA8, s.bw, s.bh);
                 s.rainDepth = newTex(depthFmt, s.bw, s.bh);
                 s.rainFbo = fboOf(s.rainColor, 0);
-                fbTexture.invoke(s.rainFbo, depthAttach, s.rainDepth, 0);
+                GL45C.glNamedFramebufferTexture(s.rainFbo, depthAttach, s.rainDepth, 0);
                 if (clearNamedFb == null) {
                     clearNamedFb = h("GL45C", "glClearNamedFramebufferfv", void.class, int.class, int.class, int.class, java.nio.FloatBuffer.class);
                 }
             }
             blit.invoke(dev.apex.mc.FramePasses.worldFbo(), s.rainFbo, 0, 0, s.bw, s.bh, 0, 0, s.bw, s.bh, GL_DEPTH_BUFFER_BIT, GL_NEAREST);
             clearNamedFb.invoke(s.rainFbo, 0x1800, 0, ZERO4);
-            bindFb.invoke(GL_FRAMEBUFFER, s.rainFbo);
+            GL30C.glBindFramebuffer(GL_FRAMEBUFFER, s.rainFbo);
             lyBound = s.rainFbo;
             layerPass = true;
             rainSlot = s;
@@ -4990,13 +4933,13 @@ public final class Hitchless {
                 return false;
             }
             if (s.handLayDepth == 0) {
-                s.handLayDepth = (int) createRbs.invoke();
-                rbStorage.invoke(s.handLayDepth, GL_DEPTH_COMPONENT24, s.w, s.h);
+                s.handLayDepth = (int) GL45C.glCreateRenderbuffers();
+                GL45C.glNamedRenderbufferStorage(s.handLayDepth, GL_DEPTH_COMPONENT24, s.w, s.h);
             }
             if (s.handLayFbo[j] == 0) {
                 s.handLay[j] = newTex(GL_RGBA8, s.w, s.h);
                 s.handLayFbo[j] = fboOf(s.handLay[j], 0);
-                fbRb.invoke(s.handLayFbo[j], GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, s.handLayDepth);
+                GL45C.glNamedFramebufferRenderbuffer(s.handLayFbo[j], GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, s.handLayDepth);
                 if (clearNamedFb == null) {
                     clearNamedFb = h("GL45C", "glClearNamedFramebufferfv", void.class, int.class, int.class, int.class, java.nio.FloatBuffer.class);
                 }
@@ -5004,7 +4947,7 @@ public final class Hitchless {
             clearNamedFb.invoke(s.handLayFbo[j], 0x1800, 0, ZERO4);
             clearNamedFb.invoke(s.handLayFbo[j], 0x1801, 0, ONE1);
             handLayPrev = rt.frameBufferId;
-            bindFb.invoke(GL_FRAMEBUFFER, s.handLayFbo[j]);
+            GL30C.glBindFramebuffer(GL_FRAMEBUFFER, s.handLayFbo[j]);
             layerPass = true;
             handLaySlot = s;
             return true;
@@ -5019,7 +4962,7 @@ public final class Hitchless {
         layerPass = false;
         handLayDone = Math.max(handLayDone, j + 1);
         try {
-            bindFb.invoke(GL_FRAMEBUFFER, handLayPrev);
+            GL30C.glBindFramebuffer(GL_FRAMEBUFFER, handLayPrev);
         } catch (Throwable t) {
             lyBroken = true;
         }

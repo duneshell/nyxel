@@ -1,5 +1,10 @@
 package dev.apex.misc;
 
+import org.lwjgl.opengl.GL11C;
+import org.lwjgl.opengl.GL13C;
+import org.lwjgl.opengl.GL15C;
+import org.lwjgl.opengl.GL20C;
+import org.lwjgl.opengl.GL30C;
 import dev.apex.Apex;
 
 import java.lang.invoke.MethodHandle;
@@ -661,9 +666,6 @@ public final class HitchWorld {
     private static int progT, vaoT, vboT, uScreen;
     private static boolean textTried, textOk;
     private static final ByteBuffer TB = ByteBuffer.allocateDirect(1 << 19).order(ByteOrder.nativeOrder());
-    private static MethodHandle useProgram, bindVao, genVao, genBuffer, bindBuffer, bufferData, bufferSubData, attribPtr, enableAttrib,
-            drawArrays, bindTexture, activeTexture, enable, disable, blendFunc, uniformLoc, uniform2f, uniform1i, createShader,
-            shaderSource, compileShader, createProgram, attachShader, linkProgram, getProgrami, bindFb, viewport;
 
     private static MethodHandle h(String cls, String name, Class<?> ret, Class<?>... args) throws Exception {
         return MethodHandles.publicLookup().findStatic(Class.forName("org.lwjgl.opengl." + cls), name, MethodType.methodType(ret, args));
@@ -676,70 +678,42 @@ public final class HitchWorld {
         textTried = true;
         try {
             final Class<?> V = void.class, I = int.class, J = long.class, Z = boolean.class, F = float.class, S = CharSequence.class;
-            useProgram = h("GL20C", "glUseProgram", V, I);
-            bindVao = h("GL30C", "glBindVertexArray", V, I);
-            genVao = h("GL30C", "glGenVertexArrays", I);
-            genBuffer = h("GL15C", "glGenBuffers", I);
-            bindBuffer = h("GL15C", "glBindBuffer", V, I, I);
-            bufferData = h("GL15C", "glBufferData", V, I, J, I);
-            bufferSubData = h("GL15C", "glBufferSubData", V, I, J, ByteBuffer.class);
-            attribPtr = h("GL20C", "glVertexAttribPointer", V, I, I, I, Z, I, J);
-            enableAttrib = h("GL20C", "glEnableVertexAttribArray", V, I);
-            drawArrays = h("GL11C", "glDrawArrays", V, I, I, I);
-            bindTexture = h("GL11C", "glBindTexture", V, I, I);
-            activeTexture = h("GL13C", "glActiveTexture", V, I);
-            enable = h("GL11C", "glEnable", V, I);
-            disable = h("GL11C", "glDisable", V, I);
-            blendFunc = h("GL11C", "glBlendFunc", V, I, I);
-            uniformLoc = h("GL20C", "glGetUniformLocation", I, I, S);
-            uniform2f = h("GL20C", "glUniform2f", V, I, F, F);
-            uniform1i = h("GL20C", "glUniform1i", V, I, I);
-            createShader = h("GL20C", "glCreateShader", I, I);
-            shaderSource = h("GL20C", "glShaderSource", V, I, S);
-            compileShader = h("GL20C", "glCompileShader", V, I);
-            createProgram = h("GL20C", "glCreateProgram", I);
-            attachShader = h("GL20C", "glAttachShader", V, I, I);
-            linkProgram = h("GL20C", "glLinkProgram", V, I);
-            getProgrami = h("GL20C", "glGetProgrami", I, I, I);
-            bindFb = h("GL30C", "glBindFramebuffer", V, I, I);
-            viewport = h("GL11C", "glViewport", V, I, I, I, I);
-            final int vs = (int) createShader.invoke(0x8B31), fs = (int) createShader.invoke(0x8B30);
-            shaderSource.invoke(vs, (CharSequence) ("#version 150\n"
+            final int vs = (int) GL20C.glCreateShader(0x8B31), fs = (int) GL20C.glCreateShader(0x8B30);
+            GL20C.glShaderSource(vs, (CharSequence) ("#version 150\n"
                     + "in vec2 aPos; in vec2 aUv; in vec4 aCol; uniform vec2 screen; out vec2 vUv; out vec4 vCol;\n"
                     + "void main() { gl_Position = vec4(aPos.x / screen.x * 2.0 - 1.0, 1.0 - aPos.y / screen.y * 2.0, 0.0, 1.0); vUv = aUv; vCol = aCol; }\n"));
-            shaderSource.invoke(fs, (CharSequence) ("#version 150\n"
+            GL20C.glShaderSource(fs, (CharSequence) ("#version 150\n"
                     + "uniform sampler2D font; uniform int solid; in vec2 vUv; in vec4 vCol; out vec4 o;\n"
                     + "void main() { vec4 c = solid != 0 ? vCol : texture(font, vUv) * vCol; if (c.a < 0.004) discard; o = c; }\n"));
-            compileShader.invoke(vs);
-            compileShader.invoke(fs);
-            progT = (int) createProgram.invoke();
-            attachShader.invoke(progT, vs);
-            attachShader.invoke(progT, fs);
-            final MethodHandle bindAttrib = h("GL20C", "glBindAttribLocation", V, I, I, S);
-            bindAttrib.invoke(progT, 0, (CharSequence) "aPos");
-            bindAttrib.invoke(progT, 1, (CharSequence) "aUv");
-            bindAttrib.invoke(progT, 2, (CharSequence) "aCol");
-            linkProgram.invoke(progT);
-            if ((int) getProgrami.invoke(progT, 0x8B82) == 0) {
+            GL20C.glCompileShader(vs);
+            GL20C.glCompileShader(fs);
+            progT = (int) GL20C.glCreateProgram();
+            GL20C.glAttachShader(progT, vs);
+            GL20C.glAttachShader(progT, fs);
+            GL20C.glBindAttribLocation(progT, 0, (CharSequence) "aPos");
+            GL20C.glBindAttribLocation(progT, 1, (CharSequence) "aUv");
+            GL20C.glBindAttribLocation(progT, 2, (CharSequence) "aCol");
+            GL20C.glLinkProgram(progT);
+            if ((int) GL20C.glGetProgrami(progT, 0x8B82) == 0) {
                 throw new IllegalStateException("text program did not link");
             }
-            useProgram.invoke(progT);
-            uniform1i.invoke((int) uniformLoc.invoke(progT, (CharSequence) "font"), 0);
-            uScreen = (int) uniformLoc.invoke(progT, (CharSequence) "screen");
-            useProgram.invoke(0);
-            vaoT = (int) genVao.invoke();
-            vboT = (int) genBuffer.invoke();
-            bindVao.invoke(vaoT);
-            bindBuffer.invoke(0x8892, vboT);
-            bufferData.invoke(0x8892, (long) TB.capacity(), 0x88E8);
-            attribPtr.invoke(0, 2, 0x1406, false, 24, 0L);
-            attribPtr.invoke(1, 2, 0x1406, false, 24, 8L);
-            attribPtr.invoke(2, 4, 0x1401, true, 24, 16L);
+            GL20C.glUseProgram(progT);
+            GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progT, (CharSequence) "font"), 0);
+            uScreen = (int) GL20C.glGetUniformLocation(progT, (CharSequence) "screen");
+            GL20C.glUseProgram(0);
+            vaoT = (int) GL30C.glGenVertexArrays();
+            vboT = (int) GL15C.glGenBuffers();
+            GL30C.glBindVertexArray(vaoT);
+            GL15C.glBindBuffer(0x8892, vboT);
+            GL15C.glBufferData(0x8892, (long) TB.capacity(), 0x88E8);
+            GL20C.glVertexAttribPointer(0, 2, 0x1406, false, 24, 0L);
+            GL20C.glVertexAttribPointer(1, 2, 0x1406, false, 24, 8L);
+            GL20C.glVertexAttribPointer(2, 4, 0x1401, true, 24, 16L);
             for (int a = 0; a < 3; a++) {
-                enableAttrib.invoke(a);
+                GL20C.glEnableVertexAttribArray(a);
             }
-            bindVao.invoke(0);
-            bindBuffer.invoke(0x8892, 0);
+            GL30C.glBindVertexArray(0);
+            GL15C.glBindBuffer(0x8892, 0);
             textOk = true;
         } catch (Throwable t) {
             Apex.LOG.warn("Hitchless: HUD text off", t);
@@ -846,31 +820,31 @@ public final class HitchWorld {
                 return;
             }
             TB.flip();
-            bindFb.invoke(0x8D40, Hitchless.raceTarget);
-            viewport.invoke(0, 0, scrW, scrH);
-            useProgram.invoke(progT);
-            uniform2f.invoke(uScreen, (float) scrW, (float) scrH);
-            final int uSolid = (int) uniformLoc.invoke(progT, (CharSequence) "solid");
-            bindVao.invoke(vaoT);
-            bindBuffer.invoke(0x8892, vboT);
-            bufferSubData.invoke(0x8892, 0L, TB);
+            GL30C.glBindFramebuffer(0x8D40, Hitchless.raceTarget);
+            GL11C.glViewport(0, 0, scrW, scrH);
+            GL20C.glUseProgram(progT);
+            GL20C.glUniform2f(uScreen, (float) scrW, (float) scrH);
+            final int uSolid = (int) GL20C.glGetUniformLocation(progT, (CharSequence) "solid");
+            GL30C.glBindVertexArray(vaoT);
+            GL15C.glBindBuffer(0x8892, vboT);
+            GL15C.glBufferSubData(0x8892, 0L, TB);
             TB.clear();
-            disable.invoke(0x0B71);
-            enable.invoke(0x0BE2);
-            blendFunc.invoke(0x0302, 0x0303);
-            activeTexture.invoke(0x84C0);
-            bindTexture.invoke(0x0DE1, fontTex);
+            GL11C.glDisable(0x0B71);
+            GL11C.glEnable(0x0BE2);
+            GL11C.glBlendFunc(0x0302, 0x0303);
+            GL13C.glActiveTexture(0x84C0);
+            GL11C.glBindTexture(0x0DE1, fontTex);
             if (solid > 0) {
-                uniform1i.invoke(uSolid, 1);
-                drawArrays.invoke(4, 0, solid);
+                GL20C.glUniform1i(uSolid, 1);
+                GL11C.glDrawArrays(4, 0, solid);
             }
-            uniform1i.invoke(uSolid, 0);
-            drawArrays.invoke(4, solid, verts - solid);
-            disable.invoke(0x0BE2);
-            bindTexture.invoke(0x0DE1, 0);
-            bindBuffer.invoke(0x8892, 0);
-            bindVao.invoke(0);
-            useProgram.invoke(0);
+            GL20C.glUniform1i(uSolid, 0);
+            GL11C.glDrawArrays(4, solid, verts - solid);
+            GL11C.glDisable(0x0BE2);
+            GL11C.glBindTexture(0x0DE1, 0);
+            GL15C.glBindBuffer(0x8892, 0);
+            GL30C.glBindVertexArray(0);
+            GL20C.glUseProgram(0);
         } catch (Throwable t) {
             textOk = false;
             Apex.LOG.warn("Hitchless: HUD text off after an error", t);

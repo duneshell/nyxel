@@ -43,6 +43,8 @@ ploceus {
     setIntermediaryGeneration(2)
 }
 
+val lwjgl3 by configurations.creating
+
 dependencies {
     minecraft("com.mojang:minecraft:${project.name}")
     mappings(files(rootProject.file("ornithe/feather28-gen2.jar")))
@@ -57,6 +59,9 @@ dependencies {
     testImplementation("net.jqwik:jqwik:1.9.3")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     // OpenGL comes from the game's own LWJGL 2 jars: the code is written against that API, and Pylon serves it on LWJGL 3 at run time.
+    // LWJGL 3 is compile-only, for the *C core classes (GL45C, ...) that LWJGL 2 does not have; the game supplies it at run time.
+    lwjgl3("org.lwjgl:lwjgl:3.4.1")
+    lwjgl3("org.lwjgl:lwjgl-opengl:3.4.1")
 }
 
 tasks.processResources {
@@ -68,6 +73,9 @@ tasks.processResources {
         expand(mapOf("mod_version" to modVersion))
     }
 }
+
+// After the game's LWJGL 2 jars: both define org.lwjgl.opengl.GL11 and the code uses the LWJGL 2 one.
+tasks.compileJava { classpath = classpath + lwjgl3 }
 
 tasks.test {
     useJUnitPlatform()

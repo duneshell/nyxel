@@ -1,5 +1,12 @@
 package dev.apex.misc;
 
+import org.lwjgl.opengl.GL11C;
+import org.lwjgl.opengl.GL13C;
+import org.lwjgl.opengl.GL15C;
+import org.lwjgl.opengl.GL20C;
+import org.lwjgl.opengl.GL30C;
+import org.lwjgl.opengl.GL33C;
+import org.lwjgl.opengl.GL43C;
 import dev.apex.Apex;
 
 import java.lang.invoke.MethodHandle;
@@ -683,7 +690,7 @@ public final class HitchShadow {
             texSub = h("GL11C", "glTexSubImage2D", void.class, int.class, int.class, int.class, int.class, int.class, int.class, int.class,
                     int.class, int[].class);
         }
-        bindTexture.invoke(0x0DE1, atlas);
+        GL11C.glBindTexture(0x0DE1, atlas);
         final int[][] data = n.frames.get(frame);
         for (int l = 0; l < data.length; l++) {
             final int w = Math.max(1, n.w >> l), h = Math.max(1, n.h >> l);
@@ -716,7 +723,7 @@ public final class HitchShadow {
                     animTouched = true;
                 }
             }
-            bindTexture.invoke(0x0DE1, 0);
+            GL11C.glBindTexture(0x0DE1, 0);
         } catch (Throwable t) {
             anims = new Anim[0];
         }
@@ -735,14 +742,13 @@ public final class HitchShadow {
                 }
                 n.shownFrame = f;
             }
-            bindTexture.invoke(0x0DE1, 0);
+            GL11C.glBindTexture(0x0DE1, 0);
         } catch (Throwable ignored) {
         }
     }
 
     private static final ByteBuffer WB = ByteBuffer.allocateDirect(1 << 20).order(ByteOrder.nativeOrder());
     private static int wVbo, vaoW;
-    private static MethodHandle lineWidth, polyOffset;
 
     private static void wv(double x, double y, double z, float u, float v, int rgba, int lm) {
         WB.putFloat((float) x).putFloat((float) y).putFloat((float) z).putFloat(u).putFloat(v).putInt(rgba);
@@ -756,14 +762,12 @@ public final class HitchShadow {
         }
         try {
             if (wVbo == 0) {
-                wVbo = (int) genBuffer.invoke();
-                vaoW = (int) genVao.invoke();
-                bindVao.invoke(vaoW);
-                bindBuffer.invoke(0x8892, wVbo);
-                bufferData.invoke(0x8892, (long) WB.capacity(), 0x88E8);
+                wVbo = (int) GL15C.glGenBuffers();
+                vaoW = (int) GL30C.glGenVertexArrays();
+                GL30C.glBindVertexArray(vaoW);
+                GL15C.glBindBuffer(0x8892, wVbo);
+                GL15C.glBufferData(0x8892, (long) WB.capacity(), 0x88E8);
                 layout(28);
-                lineWidth = h("GL11C", "glLineWidth", void.class, float.class);
-                polyOffset = h("GL11C", "glPolygonOffset", void.class, float.class, float.class);
             }
             WB.clear();
             final net.minecraft.client.world.ClientWorld world = net.minecraft.client.Minecraft.getInstance().world;
@@ -844,55 +848,55 @@ public final class HitchShadow {
                 return;
             }
             WB.flip();
-            bindBuffer.invoke(0x8892, wVbo);
-            bufferSubData.invoke(0x8892, 0L, WB);
+            GL15C.glBindBuffer(0x8892, wVbo);
+            GL15C.glBufferSubData(0x8892, 0L, WB);
             WB.clear();
-            useProgram.invoke(progP);
-            bindVao.invoke(vaoW);
-            uniformMat4.invoke(pMV, false, floats(mv));
-            uniformMat4.invoke(pP, false, pj);
+            GL20C.glUseProgram(progP);
+            GL30C.glBindVertexArray(vaoW);
+            GL20C.glUniformMatrix4fv(pMV, false, floats(mv));
+            GL20C.glUniformMatrix4fv(pP, false, pj);
             fogUniforms(pFog, pFogMode, pFogS, pFogE, pFogD, pFogC, fog);
-            activeTexture.invoke(0x84C1);
-            bindTexture.invoke(0x0DE1, lightTex);
-            activeTexture.invoke(0x84C0);
-            enable.invoke(0x0B71);
-            depthFunc.invoke(0x0203);
+            GL13C.glActiveTexture(0x84C1);
+            GL11C.glBindTexture(0x0DE1, lightTex);
+            GL13C.glActiveTexture(0x84C0);
+            GL11C.glEnable(0x0B71);
+            GL11C.glDepthFunc(0x0203);
             depthMask.invoke(false);
-            enable.invoke(0x0BE2);
+            GL11C.glEnable(0x0BE2);
             if (shCount > 0) {
-                blendFunc.invoke(0x0302, 0x0303);
-                bindTexture.invoke(0x0DE1, shadowTexId);
+                GL11C.glBlendFunc(0x0302, 0x0303);
+                GL11C.glBindTexture(0x0DE1, shadowTexId);
                 drawQuads(0, shCount);
             }
             if (crCount > 0) {
-                blendFunc.invoke(0x0306, 0x0300);
-                bindTexture.invoke(0x0DE1, atlasTex);
-                enable.invoke(0x8037);
-                polyOffset.invoke(-3.0F, -3.0F);
+                GL11C.glBlendFunc(0x0306, 0x0300);
+                GL11C.glBindTexture(0x0DE1, atlasTex);
+                GL11C.glEnable(0x8037);
+                GL11C.glPolygonOffset(-3.0F, -3.0F);
                 drawQuads(shCount, crCount);
-                polyOffset.invoke(0.0F, 0.0F);
-                disable.invoke(0x8037);
+                GL11C.glPolygonOffset(0.0F, 0.0F);
+                GL11C.glDisable(0x8037);
             }
             if (lnCount > 0) {
-                blendFunc.invoke(0x0302, 0x0303);
-                bindTexture.invoke(0x0DE1, whiteTex);
+                GL11C.glBlendFunc(0x0302, 0x0303);
+                GL11C.glBindTexture(0x0DE1, whiteTex);
                 try {
-                    lineWidth.invoke(2.0F);
+                    GL11C.glLineWidth(2.0F);
                 } catch (Throwable ignored) {
                 }
-                drawArrays.invoke(1, lnFirst, lnCount);
+                GL11C.glDrawArrays(1, lnFirst, lnCount);
                 try {
-                    lineWidth.invoke(1.0F);
+                    GL11C.glLineWidth(1.0F);
                 } catch (Throwable ignored) {
                 }
             }
-            disable.invoke(0x0BE2);
+            GL11C.glDisable(0x0BE2);
             depthMask.invoke(true);
-            depthFunc.invoke(0x0201);
-            bindTexture.invoke(0x0DE1, 0);
-            bindBuffer.invoke(0x8892, 0);
-            bindVao.invoke(0);
-            useProgram.invoke(0);
+            GL11C.glDepthFunc(0x0201);
+            GL11C.glBindTexture(0x0DE1, 0);
+            GL15C.glBindBuffer(0x8892, 0);
+            GL30C.glBindVertexArray(0);
+            GL20C.glUseProgram(0);
         } catch (Throwable t) {
             fail();
             Apex.LOG.warn("Hitchless shadow renderer off after an error", t);
@@ -906,39 +910,39 @@ public final class HitchShadow {
         }
         try {
             if (gVbo == 0) {
-                gVbo = (int) genBuffer.invoke();
-                vaoG = (int) genVao.invoke();
-                bindVao.invoke(vaoG);
-                bindBuffer.invoke(0x8892, gVbo);
-                bufferData.invoke(0x8892, 4L << 20, 0x88E8);
+                gVbo = (int) GL15C.glGenBuffers();
+                vaoG = (int) GL30C.glGenVertexArrays();
+                GL30C.glBindVertexArray(vaoG);
+                GL15C.glBindBuffer(0x8892, gVbo);
+                GL15C.glBufferData(0x8892, 4L << 20, 0x88E8);
                 layout(32);
             }
             if (bytes > 4 << 20) {
                 return;
             }
             data.position(0).limit(bytes);
-            bindBuffer.invoke(0x8892, gVbo);
-            bufferSubData.invoke(0x8892, 0L, data);
+            GL15C.glBindBuffer(0x8892, gVbo);
+            GL15C.glBufferSubData(0x8892, 0L, data);
             data.clear();
-            useProgram.invoke(progX);
-            bindVao.invoke(vaoG);
-            uniformMat4.invoke(xP, false, pj);
+            GL20C.glUseProgram(progX);
+            GL30C.glBindVertexArray(vaoG);
+            GL20C.glUniformMatrix4fv(xP, false, pj);
             lights(mv, xL0, xL1);
             fogUniforms(xFog, xFogMode, xFogS, xFogE, xFogD, xFogC, fog);
-            activeTexture.invoke(0x84C1);
-            bindTexture.invoke(0x0DE1, lightTex);
-            activeTexture.invoke(0x84C0);
-            enable.invoke(0x0B71);
-            depthFunc.invoke(0x0203);
-            disable.invoke(0x0B44);
+            GL13C.glActiveTexture(0x84C1);
+            GL11C.glBindTexture(0x0DE1, lightTex);
+            GL13C.glActiveTexture(0x84C0);
+            GL11C.glEnable(0x0B71);
+            GL11C.glDepthFunc(0x0203);
+            GL11C.glDisable(0x0B44);
             drawBatches(first, cnt, tex, mode, blend, src, dst, mask, n);
-            disable.invoke(0x0BE2);
+            GL11C.glDisable(0x0BE2);
             depthMask.invoke(true);
-            depthFunc.invoke(0x0201);
-            bindTexture.invoke(0x0DE1, 0);
-            bindBuffer.invoke(0x8892, 0);
-            bindVao.invoke(0);
-            useProgram.invoke(0);
+            GL11C.glDepthFunc(0x0201);
+            GL11C.glBindTexture(0x0DE1, 0);
+            GL15C.glBindBuffer(0x8892, 0);
+            GL30C.glBindVertexArray(0);
+            GL20C.glUseProgram(0);
         } catch (Throwable t) {
             fail();
             Apex.LOG.warn("Hitchless shadow renderer off after an error", t);
@@ -947,10 +951,7 @@ public final class HitchShadow {
 
     private static int gVbo, vaoG;
 
-    private static MethodHandle useProgram, bindVao, genVao, bindBuffer, bufferData, bufferSubData, bindBase, attribPtr, attribIPtr,
-            enableAttrib, divisor, multiDrawInd, drawArrays, activeTexture, bindTexture, enable, disable, blendFunc, depthFunc,
-            depthMask, uniformLoc, uniform1i, uniform1f, uniform3f, uniformMat4, genBuffer, createShader, shaderSource,
-            compileShader, getShaderi, shaderLog, createProgram, attachShader, linkProgram, getProgrami, programLog;
+    private static MethodHandle depthMask;
 
     private static MethodHandle h(String cls, String name, Class<?> ret, Class<?>... args) throws Exception {
         return MethodHandles.publicLookup().findStatic(Class.forName("org.lwjgl.opengl." + cls), name, MethodType.methodType(ret, args));
@@ -1046,28 +1047,28 @@ public final class HitchShadow {
             + "  if (c.a <= 0.003921569) discard; c.rgb = fog(c.rgb, vDist); o = c; }\n";
 
     private static int shader(int type, String src) throws Throwable {
-        final int s = (int) createShader.invoke(type);
-        shaderSource.invoke(s, (CharSequence) src);
-        compileShader.invoke(s);
-        if ((int) getShaderi.invoke(s, 0x8B81) == 0) {
-            throw new IllegalStateException("shadow shader: " + shaderLog.invoke(s));
+        final int s = (int) GL20C.glCreateShader(type);
+        GL20C.glShaderSource(s, (CharSequence) src);
+        GL20C.glCompileShader(s);
+        if ((int) GL20C.glGetShaderi(s, 0x8B81) == 0) {
+            throw new IllegalStateException("shadow shader: " + GL20C.glGetShaderInfoLog(s));
         }
         return s;
     }
 
     private static int program(String vs, String fs) throws Throwable {
-        final int p = (int) createProgram.invoke();
-        attachShader.invoke(p, shader(0x8B31, vs));
-        attachShader.invoke(p, shader(0x8B30, fs));
-        linkProgram.invoke(p);
-        if ((int) getProgrami.invoke(p, 0x8B82) == 0) {
-            throw new IllegalStateException("shadow program: " + programLog.invoke(p));
+        final int p = (int) GL20C.glCreateProgram();
+        GL20C.glAttachShader(p, shader(0x8B31, vs));
+        GL20C.glAttachShader(p, shader(0x8B30, fs));
+        GL20C.glLinkProgram(p);
+        if ((int) GL20C.glGetProgrami(p, 0x8B82) == 0) {
+            throw new IllegalStateException("shadow program: " + GL20C.glGetProgramInfoLog(p));
         }
         return p;
     }
 
     private static int loc(int p, String n) throws Throwable {
-        return (int) uniformLoc.invoke(p, (CharSequence) n);
+        return (int) GL20C.glGetUniformLocation(p, (CharSequence) n);
     }
 
     static boolean ready() {
@@ -1083,47 +1084,12 @@ public final class HitchShadow {
         tried = true;
         try {
             final Class<?> V = void.class, I = int.class, J = long.class, Z = boolean.class, F = float.class, S = CharSequence.class;
-            useProgram = h("GL20C", "glUseProgram", V, I);
-            bindVao = h("GL30C", "glBindVertexArray", V, I);
-            genVao = h("GL30C", "glGenVertexArrays", I);
-            genBuffer = h("GL15C", "glGenBuffers", I);
-            bindBuffer = h("GL15C", "glBindBuffer", V, I, I);
-            bufferData = h("GL15C", "glBufferData", V, I, J, I);
-            bufferSubData = h("GL15C", "glBufferSubData", V, I, J, ByteBuffer.class);
-            bindBase = h("GL30C", "glBindBufferBase", V, I, I, I);
-            attribPtr = h("GL20C", "glVertexAttribPointer", V, I, I, I, Z, I, J);
-            attribIPtr = h("GL30C", "glVertexAttribIPointer", V, I, I, I, I, J);
-            enableAttrib = h("GL20C", "glEnableVertexAttribArray", V, I);
-            divisor = h("GL33C", "glVertexAttribDivisor", V, I, I);
-            multiDrawInd = h("GL43C", "glMultiDrawElementsIndirect", V, I, I, J, I, I);
-            drawArrays = h("GL11C", "glDrawArrays", V, I, I, I);
-            activeTexture = h("GL13C", "glActiveTexture", V, I);
-            bindTexture = h("GL11C", "glBindTexture", V, I, I);
-            enable = h("GL11C", "glEnable", V, I);
-            disable = h("GL11C", "glDisable", V, I);
-            blendFunc = h("GL11C", "glBlendFunc", V, I, I);
-            depthFunc = h("GL11C", "glDepthFunc", V, I);
             depthMask = h("GL11C", "glDepthMask", V, Z);
-            uniformLoc = h("GL20C", "glGetUniformLocation", I, I, S);
-            uniform1i = h("GL20C", "glUniform1i", V, I, I);
-            uniform1f = h("GL20C", "glUniform1f", V, I, F);
-            uniform3f = h("GL20C", "glUniform3f", V, I, F, F, F);
-            uniformMat4 = h("GL20C", "glUniformMatrix4fv", V, I, Z, float[].class);
-            createShader = h("GL20C", "glCreateShader", I, I);
-            shaderSource = h("GL20C", "glShaderSource", V, I, S);
-            compileShader = h("GL20C", "glCompileShader", V, I);
-            getShaderi = h("GL20C", "glGetShaderi", I, I, I);
-            shaderLog = h("GL20C", "glGetShaderInfoLog", String.class, I);
-            createProgram = h("GL20C", "glCreateProgram", I);
-            attachShader = h("GL20C", "glAttachShader", V, I, I);
-            linkProgram = h("GL20C", "glLinkProgram", V, I);
-            getProgrami = h("GL20C", "glGetProgrami", I, I, I);
-            programLog = h("GL20C", "glGetProgramInfoLog", String.class, I);
 
             progE = program(VS_E, FS_E);
-            useProgram.invoke(progE);
-            uniform1i.invoke(loc(progE, "uTex"), 0);
-            uniform1i.invoke(loc(progE, "uLight"), 1);
+            GL20C.glUseProgram(progE);
+            GL20C.glUniform1i(loc(progE, "uTex"), 0);
+            GL20C.glUniform1i(loc(progE, "uLight"), 1);
             eP = loc(progE, "P");
             eL0 = loc(progE, "L0");
             eL1 = loc(progE, "L1");
@@ -1136,9 +1102,9 @@ public final class HitchShadow {
             eAlphaRef = loc(progE, "uAlphaRef");
             eGlint = loc(progE, "uGlint");
             progP = program(VS_P, FS_P);
-            useProgram.invoke(progP);
-            uniform1i.invoke(loc(progP, "uTex"), 0);
-            uniform1i.invoke(loc(progP, "uLight"), 1);
+            GL20C.glUseProgram(progP);
+            GL20C.glUniform1i(loc(progP, "uTex"), 0);
+            GL20C.glUniform1i(loc(progP, "uLight"), 1);
             pMV = loc(progP, "MV");
             pP = loc(progP, "P");
             pFog = loc(progP, "uFog");
@@ -1147,7 +1113,7 @@ public final class HitchShadow {
             pFogE = loc(progP, "fE");
             pFogD = loc(progP, "fD");
             pFogC = loc(progP, "fC");
-            useProgram.invoke(0);
+            GL20C.glUseProgram(0);
 
             recBytes = ByteBuffer.allocateDirect(REC_CAP * 4).order(ByteOrder.nativeOrder());
             recF = recBytes.asFloatBuffer();
@@ -1155,46 +1121,46 @@ public final class HitchShadow {
             instI = instBytes.asIntBuffer();
             cmdBytes = ByteBuffer.allocateDirect(CMD_CAP * 20).order(ByteOrder.nativeOrder());
             cmdI = cmdBytes.asIntBuffer();
-            ssbo = (int) genBuffer.invoke();
-            bindBuffer.invoke(0x90D2, ssbo);
-            bufferData.invoke(0x90D2, (long) REC_CAP * 4L, 0x88E8);
-            instBuf = (int) genBuffer.invoke();
-            bindBuffer.invoke(0x8892, instBuf);
-            bufferData.invoke(0x8892, (long) INST_CAP * 4L, 0x88E8);
-            cmdBuf = (int) genBuffer.invoke();
-            bindBuffer.invoke(0x8F3F, cmdBuf);
-            bufferData.invoke(0x8F3F, (long) CMD_CAP * 20L, 0x88E8);
-            bindBuffer.invoke(0x8F3F, 0);
-            bindBuffer.invoke(0x90D2, 0);
-            vaoE = (int) genVao.invoke();
-            bindVao.invoke(vaoE);
-            bindBuffer.invoke(0x8892, Legion.meshVbo());
-            attribPtr.invoke(0, 3, 0x1406, false, 32, 0L);
-            attribPtr.invoke(1, 2, 0x1406, false, 32, 12L);
-            attribPtr.invoke(2, 4, 0x8D9F, true, 32, 20L);
-            attribPtr.invoke(3, 1, 0x1401, false, 32, 24L);
-            bindBuffer.invoke(0x8893, Legion.ebo());
-            bindBuffer.invoke(0x8892, instBuf);
-            attribIPtr.invoke(4, 1, 0x1404, 0, 0L);
+            ssbo = (int) GL15C.glGenBuffers();
+            GL15C.glBindBuffer(0x90D2, ssbo);
+            GL15C.glBufferData(0x90D2, (long) REC_CAP * 4L, 0x88E8);
+            instBuf = (int) GL15C.glGenBuffers();
+            GL15C.glBindBuffer(0x8892, instBuf);
+            GL15C.glBufferData(0x8892, (long) INST_CAP * 4L, 0x88E8);
+            cmdBuf = (int) GL15C.glGenBuffers();
+            GL15C.glBindBuffer(0x8F3F, cmdBuf);
+            GL15C.glBufferData(0x8F3F, (long) CMD_CAP * 20L, 0x88E8);
+            GL15C.glBindBuffer(0x8F3F, 0);
+            GL15C.glBindBuffer(0x90D2, 0);
+            vaoE = (int) GL30C.glGenVertexArrays();
+            GL30C.glBindVertexArray(vaoE);
+            GL15C.glBindBuffer(0x8892, Legion.meshVbo());
+            GL20C.glVertexAttribPointer(0, 3, 0x1406, false, 32, 0L);
+            GL20C.glVertexAttribPointer(1, 2, 0x1406, false, 32, 12L);
+            GL20C.glVertexAttribPointer(2, 4, 0x8D9F, true, 32, 20L);
+            GL20C.glVertexAttribPointer(3, 1, 0x1401, false, 32, 24L);
+            GL15C.glBindBuffer(0x8893, Legion.ebo());
+            GL15C.glBindBuffer(0x8892, instBuf);
+            GL30C.glVertexAttribIPointer(4, 1, 0x1404, 0, 0L);
             for (int a = 0; a < 5; a++) {
-                enableAttrib.invoke(a);
+                GL20C.glEnableVertexAttribArray(a);
             }
-            divisor.invoke(4, 1);
-            pVbo = (int) genBuffer.invoke();
-            vaoP = (int) genVao.invoke();
-            bindVao.invoke(vaoP);
-            bindBuffer.invoke(0x8892, pVbo);
-            bufferData.invoke(0x8892, 4L << 20, 0x88E8);
+            GL33C.glVertexAttribDivisor(4, 1);
+            pVbo = (int) GL15C.glGenBuffers();
+            vaoP = (int) GL30C.glGenVertexArrays();
+            GL30C.glBindVertexArray(vaoP);
+            GL15C.glBindBuffer(0x8892, pVbo);
+            GL15C.glBufferData(0x8892, 4L << 20, 0x88E8);
             layout(28);
-            bindVao.invoke(0);
-            bindBuffer.invoke(0x8892, 0);
+            GL30C.glBindVertexArray(0);
+            GL15C.glBindBuffer(0x8892, 0);
             pBytes = ByteBuffer.allocateDirect(4 << 20).order(ByteOrder.nativeOrder());
             progX = program(VS_X, FS_X_HEAD + FOG + "in vec2 vUv; in vec4 vCol; in vec2 vLm; in float vDist; out vec4 o;\n"
                     + "void main() { vec4 c = texture(uTex, vUv) * vCol; c.rgb *= texture(uLight, (vLm + 8.0) / 256.0).rgb;\n"
                     + "  if (c.a <= uAlphaRef) discard; c.rgb = fog(c.rgb, vDist); o = c; }\n");
-            useProgram.invoke(progX);
-            uniform1i.invoke(loc(progX, "uTex"), 0);
-            uniform1i.invoke(loc(progX, "uLight"), 1);
+            GL20C.glUseProgram(progX);
+            GL20C.glUniform1i(loc(progX, "uTex"), 0);
+            GL20C.glUniform1i(loc(progX, "uLight"), 1);
             xP = loc(progX, "P");
             xL0 = loc(progX, "L0");
             xL1 = loc(progX, "L1");
@@ -1205,35 +1171,31 @@ public final class HitchShadow {
             xFogD = loc(progX, "fD");
             xFogC = loc(progX, "fC");
             xAlphaRef = loc(progX, "uAlphaRef");
-            useProgram.invoke(0);
-            xVbo = (int) genBuffer.invoke();
-            vaoX = (int) genVao.invoke();
-            bindVao.invoke(vaoX);
-            bindBuffer.invoke(0x8892, xVbo);
-            bufferData.invoke(0x8892, (long) XB.capacity(), 0x88E8);
+            GL20C.glUseProgram(0);
+            xVbo = (int) GL15C.glGenBuffers();
+            vaoX = (int) GL30C.glGenVertexArrays();
+            GL30C.glBindVertexArray(vaoX);
+            GL15C.glBindBuffer(0x8892, xVbo);
+            GL15C.glBufferData(0x8892, (long) XB.capacity(), 0x88E8);
             layout(32);
-            bindVao.invoke(0);
-            bindBuffer.invoke(0x8892, 0);
-            final MethodHandle genTex = h("GL11C", "glGenTextures", int.class);
-            final MethodHandle texImage = h("GL11C", "glTexImage2D", void.class, int.class, int.class, int.class, int.class, int.class,
-                    int.class, int.class, int.class, ByteBuffer.class);
-            final MethodHandle texPar = h("GL11C", "glTexParameteri", void.class, int.class, int.class, int.class);
-            whiteTex = (int) genTex.invoke();
-            bindTexture.invoke(0x0DE1, whiteTex);
+            GL30C.glBindVertexArray(0);
+            GL15C.glBindBuffer(0x8892, 0);
+            whiteTex = (int) GL11C.glGenTextures();
+            GL11C.glBindTexture(0x0DE1, whiteTex);
             final ByteBuffer wpx = ByteBuffer.allocateDirect(4);
             wpx.put((byte) -1).put((byte) -1).put((byte) -1).put((byte) -1).flip();
-            texImage.invoke(0x0DE1, 0, 0x8058, 1, 1, 0, 0x1908, 0x1401, wpx);
-            texPar.invoke(0x0DE1, 0x2801, 0x2600);
-            texPar.invoke(0x0DE1, 0x2800, 0x2600);
-            bindTexture.invoke(0x0DE1, 0);
-            fireVbo = (int) genBuffer.invoke();
-            vaoF = (int) genVao.invoke();
-            bindVao.invoke(vaoF);
-            bindBuffer.invoke(0x8892, fireVbo);
-            bufferData.invoke(0x8892, (long) FIRE.capacity(), 0x88E8);
+            GL11C.glTexImage2D(0x0DE1, 0, 0x8058, 1, 1, 0, 0x1908, 0x1401, wpx);
+            GL11C.glTexParameteri(0x0DE1, 0x2801, 0x2600);
+            GL11C.glTexParameteri(0x0DE1, 0x2800, 0x2600);
+            GL11C.glBindTexture(0x0DE1, 0);
+            fireVbo = (int) GL15C.glGenBuffers();
+            vaoF = (int) GL30C.glGenVertexArrays();
+            GL30C.glBindVertexArray(vaoF);
+            GL15C.glBindBuffer(0x8892, fireVbo);
+            GL15C.glBufferData(0x8892, (long) FIRE.capacity(), 0x88E8);
             layout(28);
-            bindVao.invoke(0);
-            bindBuffer.invoke(0x8892, 0);
+            GL30C.glBindVertexArray(0);
+            GL15C.glBindBuffer(0x8892, 0);
             ok = inited = true;
             return true;
         } catch (Throwable t) {
@@ -1252,7 +1214,7 @@ public final class HitchShadow {
             final double x = Lk[0] / l, y = Lk[1] / l, z = Lk[2] / l;
             final double ox = mv[0] * x + mv[4] * y + mv[8] * z, oy = mv[1] * x + mv[5] * y + mv[9] * z, oz = mv[2] * x + mv[6] * y + mv[10] * z;
             final double ol = Math.max(1.0e-9, Math.sqrt(ox * ox + oy * oy + oz * oz));
-            uniform3f.invoke(k == 0 ? l0 : l1, (float) (ox / ol), (float) (oy / ol), (float) (oz / ol));
+            GL20C.glUniform3f(k == 0 ? l0 : l1, (float) (ox / ol), (float) (oy / ol), (float) (oz / ol));
         }
     }
 
@@ -1267,44 +1229,44 @@ public final class HitchShadow {
     private static void drawBatches(int[] first, int[] cnt, int[] tex, int[] mode, boolean[] blend, int[] src, int[] dst, boolean[] mask,
                                     int n) throws Throwable {
         for (int b = 0; b < n; b++) {
-            bindTexture.invoke(0x0DE1, tex[b] != 0 ? tex[b] : whiteTex);
+            GL11C.glBindTexture(0x0DE1, tex[b] != 0 ? tex[b] : whiteTex);
             if (blend[b]) {
-                enable.invoke(0x0BE2);
-                blendFunc.invoke(src[b], dst[b]);
+                GL11C.glEnable(0x0BE2);
+                GL11C.glBlendFunc(src[b], dst[b]);
             } else {
-                disable.invoke(0x0BE2);
+                GL11C.glDisable(0x0BE2);
             }
             depthMask.invoke(mask[b]);
-            uniform1f.invoke(xAlphaRef, blend[b] ? 0.0039F : 0.1F);
+            GL20C.glUniform1f(xAlphaRef, blend[b] ? 0.0039F : 0.1F);
             if (mode[b] == 7) {
                 drawQuads(first[b], cnt[b]);
             } else {
-                drawArrays.invoke(4, first[b], cnt[b]);
+                GL11C.glDrawArrays(4, first[b], cnt[b]);
             }
         }
     }
 
     private static void layout(int stride) throws Throwable {
         final int n = stride == 32 ? 5 : 4;
-        attribPtr.invoke(0, 3, 0x1406, false, stride, 0L);
-        attribPtr.invoke(1, 2, 0x1406, false, stride, 12L);
-        attribPtr.invoke(2, 4, 0x1401, true, stride, 20L);
-        attribPtr.invoke(3, 2, 0x1402, false, stride, 24L);
+        GL20C.glVertexAttribPointer(0, 3, 0x1406, false, stride, 0L);
+        GL20C.glVertexAttribPointer(1, 2, 0x1406, false, stride, 12L);
+        GL20C.glVertexAttribPointer(2, 4, 0x1401, true, stride, 20L);
+        GL20C.glVertexAttribPointer(3, 2, 0x1402, false, stride, 24L);
         if (n == 5) {
-            attribPtr.invoke(4, 4, 0x1400, true, stride, 28L);
+            GL20C.glVertexAttribPointer(4, 4, 0x1400, true, stride, 28L);
         }
         for (int a = 0; a < n; a++) {
-            enableAttrib.invoke(a);
+            GL20C.glEnableVertexAttribArray(a);
         }
     }
 
     private static void fogUniforms(int f, int m, int s0, int e0, int d0, int c0, Hitchless.FogSnap fs) throws Throwable {
-        uniform1i.invoke(f, fs.on ? 1 : 0);
-        uniform1i.invoke(m, fs.mode);
-        uniform1f.invoke(s0, fs.start);
-        uniform1f.invoke(e0, fs.end);
-        uniform1f.invoke(d0, fs.density);
-        uniform3f.invoke(c0, fs.r, fs.g, fs.b);
+        GL20C.glUniform1i(f, fs.on ? 1 : 0);
+        GL20C.glUniform1i(m, fs.mode);
+        GL20C.glUniform1f(s0, fs.start);
+        GL20C.glUniform1f(e0, fs.end);
+        GL20C.glUniform1f(d0, fs.density);
+        GL20C.glUniform3f(c0, fs.r, fs.g, fs.b);
     }
 
     private static final float[] M12 = new float[12], OUT12 = new float[12];
@@ -1465,82 +1427,82 @@ public final class HitchShadow {
             recBytes.position(0).limit(recF.position() * 4);
             instBytes.position(0).limit(instI.position() * 4);
             cmdBytes.position(0).limit(cmdI.position() * 4);
-            bindBuffer.invoke(0x90D2, ssbo);
-            bufferSubData.invoke(0x90D2, 0L, recBytes);
-            bindBuffer.invoke(0x8892, instBuf);
-            bufferSubData.invoke(0x8892, 0L, instBytes);
-            bindBuffer.invoke(0x8F3F, cmdBuf);
-            bufferSubData.invoke(0x8F3F, 0L, cmdBytes);
+            GL15C.glBindBuffer(0x90D2, ssbo);
+            GL15C.glBufferSubData(0x90D2, 0L, recBytes);
+            GL15C.glBindBuffer(0x8892, instBuf);
+            GL15C.glBufferSubData(0x8892, 0L, instBytes);
+            GL15C.glBindBuffer(0x8F3F, cmdBuf);
+            GL15C.glBufferSubData(0x8F3F, 0L, cmdBytes);
             recBytes.clear();
             instBytes.clear();
             cmdBytes.clear();
-            bindBase.invoke(0x90D2, 0, ssbo);
-            useProgram.invoke(progE);
-            bindVao.invoke(vaoE);
-            uniformMat4.invoke(eP, false, pj);
+            GL30C.glBindBufferBase(0x90D2, 0, ssbo);
+            GL20C.glUseProgram(progE);
+            GL30C.glBindVertexArray(vaoE);
+            GL20C.glUniformMatrix4fv(eP, false, pj);
             lights(mv, eL0, eL1);
             fogUniforms(eFog, eFogMode, eFogS, eFogE, eFogD, eFogC, fog);
-            uniform1f.invoke(eAlphaRef, 0.1F);
-            activeTexture.invoke(0x84C1);
-            bindTexture.invoke(0x0DE1, lightTex);
-            activeTexture.invoke(0x84C0);
-            disable.invoke(0x0B44);
-            enable.invoke(0x0B71);
+            GL20C.glUniform1f(eAlphaRef, 0.1F);
+            GL13C.glActiveTexture(0x84C1);
+            GL11C.glBindTexture(0x0DE1, lightTex);
+            GL13C.glActiveTexture(0x84C0);
+            GL11C.glDisable(0x0B44);
+            GL11C.glEnable(0x0B71);
             for (int g = 0; g < groups; g++) {
                 if (gPass[g] == 0) {
-                    disable.invoke(0x0BE2);
-                    depthFunc.invoke(0x0203);
+                    GL11C.glDisable(0x0BE2);
+                    GL11C.glDepthFunc(0x0203);
                     depthMask.invoke(true);
-                    uniform1i.invoke(eGlint, 0);
+                    GL20C.glUniform1i(eGlint, 0);
                 } else {
-                    enable.invoke(0x0BE2);
-                    blendFunc.invoke(0x0300, 1);
-                    depthFunc.invoke(0x0202);
+                    GL11C.glEnable(0x0BE2);
+                    GL11C.glBlendFunc(0x0300, 1);
+                    GL11C.glDepthFunc(0x0202);
                     depthMask.invoke(false);
-                    uniform1i.invoke(eGlint, 1);
+                    GL20C.glUniform1i(eGlint, 1);
                 }
-                bindTexture.invoke(0x8C1A, Legion.clsTex(gCls[g]));
-                multiDrawInd.invoke(4, 0x1403, (long) gStart[g] * 20L, gNum[g], 0);
+                GL11C.glBindTexture(0x8C1A, Legion.clsTex(gCls[g]));
+                GL43C.glMultiDrawElementsIndirect(4, 0x1403, (long) gStart[g] * 20L, gNum[g], 0);
             }
-            bindTexture.invoke(0x8C1A, 0);
-            disable.invoke(0x0BE2);
-            depthFunc.invoke(0x0203);
+            GL11C.glBindTexture(0x8C1A, 0);
+            GL11C.glDisable(0x0BE2);
+            GL11C.glDepthFunc(0x0203);
             depthMask.invoke(true);
             if (xn > 0) {
                 XB.flip();
-                bindBuffer.invoke(0x8892, xVbo);
-                bufferSubData.invoke(0x8892, 0L, XB);
+                GL15C.glBindBuffer(0x8892, xVbo);
+                GL15C.glBufferSubData(0x8892, 0L, XB);
                 XB.clear();
-                useProgram.invoke(progX);
-                bindVao.invoke(vaoX);
-                uniformMat4.invoke(xP, false, pj);
+                GL20C.glUseProgram(progX);
+                GL30C.glBindVertexArray(vaoX);
+                GL20C.glUniformMatrix4fv(xP, false, pj);
                 lights(mv, xL0, xL1);
                 fogUniforms(xFog, xFogMode, xFogS, xFogE, xFogD, xFogC, fog);
                 drawBatches(xFirst, xCount, xTex, xMode, xBlend, xSrc, xDst, xMask, xn);
-                disable.invoke(0x0BE2);
+                GL11C.glDisable(0x0BE2);
                 depthMask.invoke(true);
-                bindTexture.invoke(0x0DE1, 0);
+                GL11C.glBindTexture(0x0DE1, 0);
             }
             if (FIRE.position() > 0) {
                 final int fb = FIRE.position();
                 FIRE.flip();
-                bindBuffer.invoke(0x8892, fireVbo);
-                bufferSubData.invoke(0x8892, 0L, FIRE);
+                GL15C.glBindBuffer(0x8892, fireVbo);
+                GL15C.glBufferSubData(0x8892, 0L, FIRE);
                 FIRE.clear();
-                useProgram.invoke(progP);
-                bindVao.invoke(vaoF);
-                uniformMat4.invoke(pMV, false, floats(mv));
-                uniformMat4.invoke(pP, false, pj);
+                GL20C.glUseProgram(progP);
+                GL30C.glBindVertexArray(vaoF);
+                GL20C.glUniformMatrix4fv(pMV, false, floats(mv));
+                GL20C.glUniformMatrix4fv(pP, false, pj);
                 fogUniforms(pFog, pFogMode, pFogS, pFogE, pFogD, pFogC, fog);
-                bindTexture.invoke(0x0DE1, atlasTex);
+                GL11C.glBindTexture(0x0DE1, atlasTex);
                 drawQuads(0, fb / 28);
-                bindTexture.invoke(0x0DE1, 0);
+                GL11C.glBindTexture(0x0DE1, 0);
             }
-            depthFunc.invoke(0x0201);
-            bindBuffer.invoke(0x8F3F, 0);
-            bindBuffer.invoke(0x8892, 0);
-            bindVao.invoke(0);
-            useProgram.invoke(0);
+            GL11C.glDepthFunc(0x0201);
+            GL15C.glBindBuffer(0x8F3F, 0);
+            GL15C.glBindBuffer(0x8892, 0);
+            GL30C.glBindVertexArray(0);
+            GL20C.glUseProgram(0);
             return drew;
         } catch (Throwable t) {
             fail();
@@ -1608,40 +1570,40 @@ public final class HitchShadow {
                 }
             }
             pBytes.position(0).limit(bytes + litBytes);
-            bindBuffer.invoke(0x8892, pVbo);
-            bufferSubData.invoke(0x8892, 0L, pBytes);
+            GL15C.glBindBuffer(0x8892, pVbo);
+            GL15C.glBufferSubData(0x8892, 0L, pBytes);
             pBytes.clear();
-            useProgram.invoke(progP);
-            bindVao.invoke(vaoP);
-            uniformMat4.invoke(pMV, false, floats(mv));
-            uniformMat4.invoke(pP, false, pj);
+            GL20C.glUseProgram(progP);
+            GL30C.glBindVertexArray(vaoP);
+            GL20C.glUniformMatrix4fv(pMV, false, floats(mv));
+            GL20C.glUniformMatrix4fv(pP, false, pj);
             fogUniforms(pFog, pFogMode, pFogS, pFogE, pFogD, pFogC, fog);
-            activeTexture.invoke(0x84C1);
-            bindTexture.invoke(0x0DE1, lightTex);
-            activeTexture.invoke(0x84C0);
-            enable.invoke(0x0BE2);
-            blendFunc.invoke(0x0302, 0x0303);
-            enable.invoke(0x0B71);
-            depthFunc.invoke(0x0203);
+            GL13C.glActiveTexture(0x84C1);
+            GL11C.glBindTexture(0x0DE1, lightTex);
+            GL13C.glActiveTexture(0x84C0);
+            GL11C.glEnable(0x0BE2);
+            GL11C.glBlendFunc(0x0302, 0x0303);
+            GL11C.glEnable(0x0B71);
+            GL11C.glDepthFunc(0x0203);
             for (int b = 0; b < p.batches; b++) {
-                bindTexture.invoke(0x0DE1, p.bTex[b]);
+                GL11C.glBindTexture(0x0DE1, p.bTex[b]);
                 depthMask.invoke(p.bMask[b]);
                 drawQuads(p.bFirst[b], p.bCount[b]);
             }
             if (litBytes > 0) {
                 for (int b = 0; b < p.lnb; b++) {
-                    bindTexture.invoke(0x0DE1, p.lTex[b]);
+                    GL11C.glBindTexture(0x0DE1, p.lTex[b]);
                     depthMask.invoke(p.lMask[b]);
                     drawQuads(p.vcount + p.lFirst[b], p.lCount[b]);
                 }
             }
             depthMask.invoke(true);
-            disable.invoke(0x0BE2);
-            depthFunc.invoke(0x0201);
-            bindTexture.invoke(0x0DE1, 0);
-            bindBuffer.invoke(0x8892, 0);
-            bindVao.invoke(0);
-            useProgram.invoke(0);
+            GL11C.glDisable(0x0BE2);
+            GL11C.glDepthFunc(0x0201);
+            GL11C.glBindTexture(0x0DE1, 0);
+            GL15C.glBindBuffer(0x8892, 0);
+            GL30C.glBindVertexArray(0);
+            GL20C.glUseProgram(0);
         } catch (Throwable t) {
             fail();
             Apex.LOG.warn("Hitchless shadow renderer off after an error", t);
@@ -1855,18 +1817,18 @@ public final class HitchShadow {
 
     private static void drawQuads(int first, int count) throws Throwable {
         if (quadEbo == 0) {
-            quadEbo = (int) genBuffer.invoke();
+            quadEbo = (int) GL15C.glGenBuffers();
             final ByteBuffer ix = ByteBuffer.allocateDirect(65536 / 4 * 6 * 4).order(ByteOrder.nativeOrder());
             for (int q = 0; q < 65536 / 4; q++) {
                 final int b0 = q * 4;
                 ix.putInt(b0).putInt(b0 + 1).putInt(b0 + 2).putInt(b0).putInt(b0 + 2).putInt(b0 + 3);
             }
             ix.flip();
-            bindBuffer.invoke(0x8893, quadEbo);
-            bufferData.invoke(0x8893, (long) ix.capacity(), 0x88E4);
-            bufferSubData.invoke(0x8893, 0L, ix);
+            GL15C.glBindBuffer(0x8893, quadEbo);
+            GL15C.glBufferData(0x8893, (long) ix.capacity(), 0x88E4);
+            GL15C.glBufferSubData(0x8893, 0L, ix);
         }
-        bindBuffer.invoke(0x8893, quadEbo);
+        GL15C.glBindBuffer(0x8893, quadEbo);
         if (drawElemBase == null) {
             drawElemBase = h("GL32C", "glDrawElementsBaseVertex", void.class, int.class, int.class, int.class, long.class, int.class);
         }
