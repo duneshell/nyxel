@@ -85,6 +85,12 @@ tasks.register<Test>("oracle") {
     testClassesDirs = oracleSet.output.classesDirs
     classpath = oracleSet.runtimeClasspath
     useJUnitPlatform()
+    testLogging {
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        showStandardStreams = true
+        quiet { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+    }
 }
 
 tasks.named("validateAccessWidener") {

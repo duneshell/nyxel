@@ -31,7 +31,17 @@ class PoseOracleTest {
      */
     private static final float MAX_ABS = Float.parseFloat(System.getProperty("oracle.abs", "2e-8"));
 
-    private static HumanoidModel model() throws ReflectiveOperationException {
+    private static HumanoidModel shared;
+
+    /** One model for the whole run: EntityEngine keeps every model it is given in a static map. */
+    private static synchronized HumanoidModel model() throws ReflectiveOperationException {
+        if (shared == null) {
+            shared = create();
+        }
+        return shared;
+    }
+
+    private static HumanoidModel create() throws ReflectiveOperationException {
         final Class<?> skelClass = Class.forName("dev.apex.misc.EntityEngine$Skel");
         final Constructor<?> c = skelClass.getDeclaredConstructor();
         c.setAccessible(true);
@@ -53,11 +63,22 @@ class PoseOracleTest {
         f.set(o, v);
     }
 
-    @Property(tries = 2000)
+    @Property(tries = 100000)
     void humanoidBonesEqualVanilla(@ForAll @FloatRange(min = -50F, max = 50F) float f, @ForAll @FloatRange(min = 0F, max = 1F) float g,
                                    @ForAll @FloatRange(min = 0F, max = 500F) float h, @ForAll @FloatRange(min = -180F, max = 180F) float i,
                                    @ForAll @FloatRange(min = -90F, max = 90F) float j, @ForAll @FloatRange(min = 0F, max = 1F) float swing,
                                    @ForAll @IntRange(min = 0, max = 3) int item, @ForAll boolean sneak, @ForAll boolean ride, @ForAll boolean aim)
+            throws ReflectiveOperationException {
+        check(f, g, h, i, j, swing, item, sneak, ride, aim);
+    }
+
+    /** The jqwik counterexample of the CI failure (seed from a 100000-try run): head pitch -29.68 with sneak, ride and aim. It failed by 2.4e-8 until the engine used vanilla's 57.295776f. */
+    @net.jqwik.api.Example
+    void pinnedCounterexample() throws ReflectiveOperationException {
+        check(0F, 0F, 6.6F, 0F, -29.68F, 0F, 0, true, true, true);
+    }
+
+    private static void check(float f, float g, float h, float i, float j, float swing, int item, boolean sneak, boolean ride, boolean aim)
             throws ReflectiveOperationException {
         Bootstrap.init();
         final float k = 0.0625F;
