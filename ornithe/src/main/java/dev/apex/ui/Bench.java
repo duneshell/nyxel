@@ -46,6 +46,12 @@ public final class Bench {
             }
             return true;
         }
+        if (s.equalsIgnoreCase("/nyxel status")) {
+            for (dev.apex.Feature f : dev.apex.Feature.values()) {
+                Apex.LOG.info(f.status());
+            }
+            return true;
+        }
         return Shot.command(s)
                 || Diff.command(s)
                 || Parity.command(s)

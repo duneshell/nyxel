@@ -100,6 +100,14 @@ public final class ApexConfig {
         }
     }
 
+    static {
+        hitchless &= Feature.HITCHLESS.live();
+        hitchlessFrameGen &= Feature.HITCHLESS.live();
+        gpuMesh &= Feature.TERRAIN.live();
+        entityLegion &= Feature.LEGION.live();
+        netLerp &= Feature.NET_LERP.live();
+    }
+
     private static void set(int i, boolean v) {
         try {
             ApexConfig.class.getField(KEYS[i]).setBoolean(null, v);
