@@ -57,6 +57,8 @@ public final class Legion {
     private static int uFog, uFogMode, uAlpha, uAlphaRef, uTex, uLight;
     private static final long MESH_CAP = 96L << 20;
     private static final int VERT = 32, MAXQUADS = 9216;
+    /** Mesh vertex attributes: index, components, GL type, normalized, byte offset. Every offset is a multiple of 4 (P0.7). Attribute 4 is the per-instance record index. */
+    static final int[][] MESH_ATTRIBS = {{0, 3, 5126, 0, 0}, {1, 2, 5126, 0, 12}, {2, 4, 36255, 1, 20}, {3, 4, 5121, 0, 24}, {5, 4, 5121, 1, 28}};
     private static int ebo;
 
     private static ByteBuffer mapped;
@@ -1978,10 +1980,9 @@ public final class Legion {
             + "layout(location = 0) in vec3 aPos;\n"
             + "layout(location = 1) in vec2 aUv;\n"
             + "layout(location = 2) in vec4 aN4;\n"
-            + "layout(location = 3) in float aBone;\n"
+            + "layout(location = 3) in vec4 aBL;\n"
             + "layout(location = 4) in int aRec;\n"
             + "layout(location = 5) in vec4 aCol;\n"
-            + "layout(location = 6) in vec2 aLm;\n"
             + "invariant gl_Position;\n"
             + "out vec3 vUv; out vec4 vCol; out vec2 vLm; out float vDist; out float vOv; out float vFlat; out vec3 vOvC;\n"
             + "void main() {\n"
@@ -1989,7 +1990,7 @@ public final class Legion {
             + "  vec3 aN = aN4.xyz;\n"
             + "  mat4 mv = mat4(d[b], d[b+1], d[b+2], 0.0, d[b+3], d[b+4], d[b+5], 0.0,\n"
             + "                 d[b+6], d[b+7], d[b+8], 0.0, d[b+9], d[b+10], d[b+11], 1.0);\n"
-            + "  int o = b + " + HEAD + " + int(aBone) * 12;\n"
+            + "  int o = b + " + HEAD + " + int(aBL.x) * 12;\n"
             + "  vec4 r0 = vec4(d[o], d[o+1], d[o+2], d[o+3]);\n"
             + "  vec4 r1 = vec4(d[o+4], d[o+5], d[o+6], d[o+7]);\n"
             + "  vec4 r2 = vec4(d[o+8], d[o+9], d[o+10], d[o+11]);\n"
@@ -2016,7 +2017,7 @@ public final class Legion {
             + "  }\n"
             + "  if (d[b+27] > 0.5) { vCol = aCol; }\n"
             + "  vUv = vec3(uv, d[b+14]);\n"
-            + "  vLm = d[b+27] > 1.5 ? aLm : vec2(d[b+12], d[b+13]);\n"
+            + "  vLm = d[b+27] > 1.5 ? aBL.yz : vec2(d[b+12], d[b+13]);\n"
             + "  vDist = abs(e.z);\n"
             + "  vOv = d[b+15] > 0.5 ? 0.0 : d[b+26];\n"
             + "  float pk = d[b+23]; vOvC = pk > 0.5 ? vec3(floor(pk / 65536.0), mod(floor(pk / 256.0), 256.0), mod(pk, 256.0)) / 255.0 : vec3(1.0, 0.0, 0.0);\n"
@@ -2084,12 +2085,9 @@ public final class Legion {
             GL30.glBindVertexArray(vao);
             GL15.glBindBuffer(34962, meshVbo);
             GL15.glBufferData(34962, MESH_CAP, 35044);
-            GL20.glVertexAttribPointer(0, 3, 5126, false, VERT, 0L);
-            GL20.glVertexAttribPointer(1, 2, 5126, false, VERT, 12L);
-            GL20.glVertexAttribPointer(2, 4, 36255, true, VERT, 20L);
-            GL20.glVertexAttribPointer(3, 1, 5121, false, VERT, 24L);
-            GL20.glVertexAttribPointer(5, 4, 5121, true, VERT, 28L);
-            GL20.glVertexAttribPointer(6, 2, 5121, false, VERT, 25L);
+            for (int[] a : MESH_ATTRIBS) {
+                GL20.glVertexAttribPointer(a[0], a[1], a[2], a[3] != 0, VERT, a[4]);
+            }
             ebo = GL15.glGenBuffers();
             GL15.glBindBuffer(34963, ebo);
             final java.nio.ShortBuffer ix = BufferUtils.createShortBuffer(MAXQUADS * 6 + 128);
@@ -2102,9 +2100,10 @@ public final class Legion {
             }
             ix.flip();
             GL15.glBufferData(34963, ix, 35044);
-            for (int a = 0; a < 7; a++) {
-                GL20.glEnableVertexAttribArray(a);
+            for (int[] a : MESH_ATTRIBS) {
+                GL20.glEnableVertexAttribArray(a[0]);
             }
+            GL20.glEnableVertexAttribArray(4);
             GL33.glVertexAttribDivisor(4, 1);
 
             final long total = (long) REGION * RING;
