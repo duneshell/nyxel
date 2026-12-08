@@ -7,18 +7,23 @@ Your job is not new features or new optimisations. It is to make the codebase **
 ## Order of work (overrides the stage numbers)
 
 Done: Stage 0b (gates, #2), Stage 0c (tests, #3), fix-list P0 (#4), ratchet baseline (#5), P1.1–P1.6 (#6; P1.1/P1.2 not reproduced), GPL-3.0-or-later relicense (#7). Then, in this order:
-1. Fix-list P1.22–P1.26 (picture changes on by default; P1.26 replaces the "never cull named entities" exemption from #6 with "cull the model, draw the tag").
-2. **Picture parity harness (the parity part of Stage 4b) before anything else that touches rendering.** Minimum: a test mod / dev launch that loads a fixed scenario with and without Nyxel, captures frames and fails on any real pixel difference (noise-floor rule below). Start with terrain, entities (incl. name tags behind walls), text and GUI. Wire it into `tools/gate.sh full` as a check as soon as it runs in CI on llvmpipe (owner commit for the gate line).
+1. Fix-list P1.22, P1.23, P1.25, P1.26 (new repo PR #2; P1.24 deferred, see Rule 2), then P1.27 and P1.28.
+2. **Proof tools before anything else that touches rendering: the vanilla oracle (the oracle part of Stage 5) and the picture parity harness (the parity part of Stage 4b).**
+   - Oracle: a test source set that loads vanilla 1.8.9 classes from the game jar headless (`Bootstrap.init`, no window or GL), runs vanilla's code and Nyxel's on the same inputs, and compares outputs exactly; jqwik generates the inputs. First targets: entity posing (bone matrices) for `Tableau`/Legion vs vanilla's model code, block meshing (vertices, colours, light), face culling, collision (`CollisionMixin`). Wire it into `tools/gate.sh full` as check `oracle` (owner commit for the gate line).
+   - Parity harness: a test mod / dev launch that loads a fixed scenario with and without Nyxel, captures frames and fails on any real pixel difference (noise-floor rule below). Start with terrain, entities (incl. name tags behind walls), text and GUI. Wire it into `tools/gate.sh full` as a check as soon as it runs in CI on llvmpipe (owner commit for the gate line).
 3. Performance regression items PR.1–PR.10, measured with the restored bench.
 4. Stages 1, 1b, 2, 2c, 2d, then 3 onward as numbered. The rest of Stage 4b (mp, bench) stays in its place.
 
-## Principle: vanilla is the oracle
+## Principle: vanilla is the reference
 
 Proposed text for `docs/RULES.md` (the owner adds it in his own commit; protected path):
 
-> **Rule 2: vanilla is the oracle.** Wherever possible, vanilla's own code computes what is drawn (poses, layers, lighting, positions, culling decisions vanilla makes) and Nyxel changes only *how* it is drawn (batching, caching of identical inputs, instancing, GPU paths). A Nyxel engine that replaces vanilla's computation is allowed only where a test proves its output equal to vanilla's for that input (oracle test or pixel parity), and it must fall back to vanilla's path per object whenever it cannot prove that (unknown class, another mod transforms the method, missing data). No distance or budget rule may drop or delay anything vanilla would draw.
+> **Rule 2: vanilla is the reference.** Nyxel may compute anything its own way and skip any work, as long as the result is identical to vanilla's for the same input. Identity is proven by oracle tests (vanilla's own code from the game jar vs Nyxel's, same inputs, outputs compared exactly, with randomised property tests) for computed data, and by the parity harness (pixel diff against vanilla) for the final picture, never by eye. Anything not yet proven stays as it is until it can be tested; anything that fails is fixed or removed. Where another mod changes vanilla's code for an object, Nyxel falls back to vanilla's path for that object.
 
-Until the owner adds it, treat it as binding anyway. After it lands, add its row to `docs/RULES-ENFORCED.md` (check: `parity`, plus oracle tests).
+Consequences for every session:
+- Do not remove a working speed feature only because it *might* differ from vanilla. Write the oracle test or parity scenario for it; keep it if it passes, fix or remove it if it fails, with the failing case in the commit.
+- Do not add a new shortcut without its oracle test or parity scenario in the same PR.
+- Until the owner adds Rule 2, treat it as binding anyway. After it lands, add its row to `docs/RULES-ENFORCED.md` (checks: `oracle`, `parity`).
 
 ## 0. Non-negotiable process (the reason this pass exists)
 
