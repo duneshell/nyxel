@@ -17,4 +17,5 @@ Branch `claude/p1-fixes`. Verified per commit: `./gradlew :ornithe:1.8.9:test` g
 - P1.6: the per-block-entity lookup in `WorldSnapshot` is still a linear scan; a section with thousands of block entities is slower than before (previously capped at 64). Not measured.
 - P1.3: removing SectionLod makes far sections mesh more blocks, so rebuild cost rises; not measured. The FIX-LIST says to measure and find a lossless saving if it matters.
 - Tests cover the extracted pure decisions, not the call sites.
+- The P1.6 commit alone raised the suppression count (one `@SuppressWarnings`); the next commit removes it. Gate is green at the branch head, not at that intermediate commit.
 - No new threads, GL passes or buffers.
