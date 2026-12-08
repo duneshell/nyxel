@@ -15,10 +15,12 @@ public abstract class MinecraftMixin {
     @Inject(method = "tick", at = @At("HEAD"), require = 0)
     private void apex$tickBegin(CallbackInfo ci) {
         dev.apex.misc.NetLerp.onTick();
+        dev.apex.misc.HitchLog.tickBegin();
     }
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void apex$tick(CallbackInfo ci) {
+        dev.apex.misc.HitchLog.tickEnd();
         dev.apex.Apex.tick++;
         dev.apex.Apex.clientThread = Thread.currentThread();
         CullEngine.I.onTick((Minecraft) (Object) this);
@@ -79,6 +81,7 @@ public abstract class MinecraftMixin {
 
     @Inject(method = "updateDisplay", at = @At("HEAD"), require = 0)
     private void nyxel$beforeSwap(CallbackInfo ci) {
+        dev.apex.ui.Bench.beforeSwap();
         dev.apex.gl.FrameFence.frameEnd();
         dev.apex.misc.SiteMemo.frameEnd();
         dev.apex.misc.Hitchless.flushAndPublish();
@@ -87,6 +90,10 @@ public abstract class MinecraftMixin {
     @Inject(method = "updateDisplay", at = @At("RETURN"), require = 0)
     private void apex$afterPresent(CallbackInfo ci) {
         dev.apex.misc.Hitchless.frameSkipped = false;
+        dev.apex.ui.Bench.frame();
+        dev.apex.terrain.TerrainStats.frame();
+        dev.apex.misc.HitchLog.frame();
+        dev.apex.misc.JoinProbe.frame();
         dev.apex.misc.QueryMirror.tick();
         if (dev.apex.gl.FrameFence.on()) {
             dev.apex.gl.FrameFence.limitQueue(100_000_000L, 128, 50_000_000L);

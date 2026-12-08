@@ -27,6 +27,7 @@
     "ChunkEntitiesAccessor",
     "GameAccess",
     "MinecraftMixin",
+    "BenchChatMixin",
     "TickTimerMixin",
     "MouseInputMixin",
     "GameRendererLookMixin",

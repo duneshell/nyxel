@@ -4,3 +4,4 @@ Every GPU pass (`glDraw*`, `glMultiDraw*`, `glDispatch*`), buffer allocation (`g
 
 | file | cost | measured cost | measured gain | how measured |
 |---|---|---|---|---|
+| ornithe/src/main/java/dev/apex/terrain/GpuTimer.java | one `glBufferStorage` of 768,000 bytes (persistently mapped) and 48 query objects, created on the first `/nyxelbench`; 2 timestamp queries per terrain layer draw and 2 query-buffer copies per frame, only while a bench runs. Nothing is created or issued while idle (`Terrain.timing` is false: one boolean check per frame and per layer draw) | not measured | not measured (a measuring tool; it gives the terrain GPU time that the Bench gap table needs) | Idle check: `GpuTimer` is only constructed in `Terrain.timing(true)`. Active cost: not measured. |
