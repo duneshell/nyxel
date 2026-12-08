@@ -253,7 +253,7 @@ public final class CullEngine {
                 int o = i * 6;
                 boolean vis = this.visible(cx, cy, cz, s.entBox[o], s.entBox[o + 1], s.entBox[o + 2],
                         s.entBox[o + 3], s.entBox[o + 4], s.entBox[o + 5]);
-                this.apply((Cullable) (Object) e, vis, need, cx, cy, cz, s.tick);
+                this.apply((Cullable) (Object) e, vis, need, cx, cy, cz, s.tick, s.entBox, o);
             } else {
                 int j = i - ne;
                 BlockEntity t = s.tiles[j];
@@ -263,14 +263,14 @@ public final class CullEngine {
                 int o = j * 6;
                 boolean vis = this.visible(cx, cy, cz, s.tileBox[o], s.tileBox[o + 1], s.tileBox[o + 2],
                         s.tileBox[o + 3], s.tileBox[o + 4], s.tileBox[o + 5]);
-                this.apply((Cullable) (Object) t, vis, need, cx, cy, cz, s.tick);
+                this.apply((Cullable) (Object) t, vis, need, cx, cy, cz, s.tick, s.tileBox, o);
             }
         }
         this.cursor = (start + done) % total;
         this.incomplete = done < total;
     }
 
-    private void apply(Cullable c, boolean visible, int need, double cx, double cy, double cz, int tick) {
+    private void apply(Cullable c, boolean visible, int need, double cx, double cy, double cz, int tick, double[] box, int o) {
         if (visible) {
             c.apex$setHiddenPasses(0);
             if (c.apex$isCulled()) {
@@ -282,90 +282,14 @@ public final class CullEngine {
         c.apex$setHiddenPasses(n);
         if (n >= need) {
             c.apex$tested(cx, cy, cz, tick);
+            c.apex$testedBox(box, o);
             c.apex$setCulled(true);
         }
     }
 
-    private static final double[][] SAMPLES = {
-            {0.5, 0.5, 0.5},
-            {0.5, 0.92, 0.5}, {0.5, 0.08, 0.5},
-            {0.08, 0.5, 0.5}, {0.92, 0.5, 0.5}, {0.5, 0.5, 0.08}, {0.5, 0.5, 0.92},
-            {0.08, 0.08, 0.08}, {0.92, 0.08, 0.08}, {0.08, 0.08, 0.92}, {0.92, 0.08, 0.92},
-            {0.08, 0.92, 0.08}, {0.92, 0.92, 0.08}, {0.08, 0.92, 0.92}, {0.92, 0.92, 0.92}
-    };
-
     private boolean visible(double cx, double cy, double cz,
                             double x0, double y0, double z0, double x1, double y1, double z1) {
-        if (cx >= x0 - 0.5 && cx <= x1 + 0.5 && cy >= y0 - 0.5 && cy <= y1 + 0.5 && cz >= z0 - 0.5 && cz <= z1 + 0.5) {
-            return true;
-        }
-        int tx0 = floor(x0), ty0 = floor(y0), tz0 = floor(z0);
-        int tx1 = floor(x1), ty1 = floor(y1), tz1 = floor(z1);
-        double sx = x1 - x0, sy = y1 - y0, sz = z1 - z0;
-        for (int i = 0; i < SAMPLES.length; i++) {
-            double[] f = SAMPLES[i];
-            if (this.clear(cx, cy, cz, x0 + sx * f[0], y0 + sy * f[1], z0 + sz * f[2],
-                    tx0, ty0, tz0, tx1, ty1, tz1)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean clear(double ox, double oy, double oz, double tx, double ty, double tz,
-                          int bx0, int by0, int bz0, int bx1, int by1, int bz1) {
-        double dx = tx - ox, dy = ty - oy, dz = tz - oz;
-        int x = floor(ox), y = floor(oy), z = floor(oz);
-        int stepX = dx > 0 ? 1 : (dx < 0 ? -1 : 0);
-        int stepY = dy > 0 ? 1 : (dy < 0 ? -1 : 0);
-        int stepZ = dz > 0 ? 1 : (dz < 0 ? -1 : 0);
-        final double inf = Double.POSITIVE_INFINITY;
-        double tDeltaX = stepX != 0 ? Math.abs(1.0 / dx) : inf;
-        double tDeltaY = stepY != 0 ? Math.abs(1.0 / dy) : inf;
-        double tDeltaZ = stepZ != 0 ? Math.abs(1.0 / dz) : inf;
-        double tMaxX = stepX > 0 ? (x + 1 - ox) / dx : (stepX < 0 ? (ox - x) / -dx : inf);
-        double tMaxY = stepY > 0 ? (y + 1 - oy) / dy : (stepY < 0 ? (oy - y) / -dy : inf);
-        double tMaxZ = stepZ > 0 ? (z + 1 - oz) / dz : (stepZ < 0 ? (oz - z) / -dz : inf);
-
-        int maxSteps = (int) (Math.abs(dx) + Math.abs(dy) + Math.abs(dz)) + 6;
-        boolean first = true;
-        for (int n = 0; n < maxSteps; n++) {
-            if (x >= bx0 && x <= bx1 && y >= by0 && y <= by1 && z >= bz0 && z <= bz1) {
-                return true;
-            }
-            if (!first && this.cache.opaque(x, y, z)) {
-                return false;
-            }
-            first = false;
-            if (tMaxX < tMaxY) {
-                if (tMaxX < tMaxZ) {
-                    if (tMaxX > 1.0) {
-                        return true;
-                    }
-                    x += stepX;
-                    tMaxX += tDeltaX;
-                } else {
-                    if (tMaxZ > 1.0) {
-                        return true;
-                    }
-                    z += stepZ;
-                    tMaxZ += tDeltaZ;
-                }
-            } else if (tMaxY < tMaxZ) {
-                if (tMaxY > 1.0) {
-                    return true;
-                }
-                y += stepY;
-                tMaxY += tDeltaY;
-            } else {
-                if (tMaxZ > 1.0) {
-                    return true;
-                }
-                z += stepZ;
-                tMaxZ += tDeltaZ;
-            }
-        }
-        return true;
+        return Occlusion.visible(this.cache::opaque, cx, cy, cz, x0, y0, z0, x1, y1, z1, CullTrust.TOLERANCE);
     }
 
     private static int floor(double v) {
