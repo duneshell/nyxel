@@ -11,7 +11,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPlayerInteractionManager.class)
 public abstract class HitRegMixin {
-    @Inject(method = "attackEntity(Lnet/minecraft/entity/living/player/PlayerEntity;Lnet/minecraft/entity/Entity;)V", at = @At("HEAD"), require = 0)
+    @Inject(
+            method =
+                    "attackEntity(Lnet/minecraft/entity/living/player/PlayerEntity;Lnet/minecraft/entity/Entity;)V",
+            at = @At("HEAD"),
+            require = 0)
     private void nyxel$attack(PlayerEntity player, Entity target, CallbackInfo ci) {
         HitReg.attack(target);
     }

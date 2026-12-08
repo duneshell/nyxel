@@ -12,7 +12,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin({EntityMoveS2CPacket.class, EntityTeleportS2CPacket.class, EntityHeadAnglesS2CPacket.class, EntityAnimationS2CPacket.class})
+@Mixin({
+    EntityMoveS2CPacket.class,
+    EntityTeleportS2CPacket.class,
+    EntityHeadAnglesS2CPacket.class,
+    EntityAnimationS2CPacket.class
+})
 public abstract class NetLerpPacketMixin implements NetStamp {
     @Unique private long nyxel$stamp;
     @Unique private long nyxel$rawStamp;

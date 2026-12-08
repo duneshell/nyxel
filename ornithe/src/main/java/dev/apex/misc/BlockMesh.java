@@ -2,6 +2,9 @@ package dev.apex.misc;
 
 import com.mojang.blaze3d.platform.TextureUtil;
 import dev.apex.Apex;
+import dev.apex.terrain.Mesh;
+import java.nio.IntBuffer;
+import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.SlabBlock;
@@ -17,18 +20,15 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldView;
-import dev.apex.terrain.Mesh;
-
-import java.nio.IntBuffer;
-import java.util.List;
-import java.util.concurrent.ConcurrentHashMap;
 
 public final class BlockMesh implements AoMath.Src {
     private static final ThreadLocal<BlockMesh> LOCAL = ThreadLocal.withInitial(BlockMesh::new);
     private static volatile boolean failed;
     private static volatile boolean liquidFailed;
-    private static final net.minecraft.block.material.Material WATER = net.minecraft.block.material.Material.WATER;
-    private static final net.minecraft.block.material.Material LAVA = net.minecraft.block.material.Material.LAVA;
+    private static final net.minecraft.block.material.Material WATER =
+            net.minecraft.block.material.Material.WATER;
+    private static final net.minecraft.block.material.Material LAVA =
+            net.minecraft.block.material.Material.LAVA;
 
     private static final int N = 20;
     private static final int SIZE = N * N * N;
@@ -41,13 +41,15 @@ public final class BlockMesh implements AoMath.Src {
     private final float[] ao = new float[SIZE];
     private final int[] level = new int[SIZE];
     private final int[] light = new int[SIZE];
-    private final net.minecraft.block.material.Material[] mat = new net.minecraft.block.material.Material[SIZE];
+    private final net.minecraft.block.material.Material[] mat =
+            new net.minecraft.block.material.Material[SIZE];
     private final byte[] lvl = new byte[SIZE];
     private final int[] rawGen = new int[SIZE];
     private final int[] raw = new int[SIZE];
     private final int[][] hGen = new int[2][SIZE];
     private final float[][] hVal = new float[2][SIZE];
-    private final TextureAtlasSprite[] sprW = new TextureAtlasSprite[2], sprL = new TextureAtlasSprite[2];
+    private final TextureAtlasSprite[] sprW = new TextureAtlasSprite[2],
+            sprL = new TextureAtlasSprite[2];
 
     public final PlantMesh plants = new PlantMesh(this);
 
@@ -80,7 +82,8 @@ public final class BlockMesh implements AoMath.Src {
             m.gen = 1;
         }
         try {
-            final net.minecraft.client.render.texture.TextureAtlas atlas = Minecraft.getInstance().getBlocksAtlas();
+            final net.minecraft.client.render.texture.TextureAtlas atlas =
+                    Minecraft.getInstance().getBlocksAtlas();
             m.sprL[0] = atlas.getSprite("minecraft:blocks/lava_still");
             m.sprL[1] = atlas.getSprite("minecraft:blocks/lava_flow");
             m.sprW[0] = atlas.getSprite("minecraft:blocks/water_still");
@@ -89,7 +92,10 @@ public final class BlockMesh implements AoMath.Src {
             m.sprW[0] = null;
         }
         try {
-            PlantMesh.sync(Minecraft.getInstance().getBlocksAtlas().getSprite("minecraft:blocks/water_still"));
+            PlantMesh.sync(
+                    Minecraft.getInstance()
+                            .getBlocksAtlas()
+                            .getSprite("minecraft:blocks/water_still"));
         } catch (Throwable t) {
             PlantMesh.sync(null);
         }
@@ -131,7 +137,8 @@ public final class BlockMesh implements AoMath.Src {
                     final int c = state(x, y, z);
                     final int o = c * 4;
                     dst[o] = light(x, y, z);
-                    dst[o + 1] |= ((flag[c] & 1) != 0 ? 1 << 16 : 0) | ((flag[c] & 2) != 0 ? 1 << 17 : 0);
+                    dst[o + 1] |=
+                            ((flag[c] & 1) != 0 ? 1 << 16 : 0) | ((flag[c] & 2) != 0 ? 1 << 17 : 0);
                     dst[o + 2] = Float.floatToRawIntBits(ao[c]);
                 }
             }
@@ -144,8 +151,12 @@ public final class BlockMesh implements AoMath.Src {
             this.mp.set(this.ox + x, this.oy + y, this.oz + z);
             final BlockState bs = this.region.getBlockState(this.mp);
             final Block b = bs.getBlock();
-            flag[c] = (byte) ((b.isOpaqueCube() ? 1 : 0) | (b.isTranslucent() ? 2 : 0) | (b instanceof SlabBlock ? 4 : 0)
-                    | (b.isOpaque() ? 8 : 0));
+            flag[c] =
+                    (byte)
+                            ((b.isOpaqueCube() ? 1 : 0)
+                                    | (b.isTranslucent() ? 2 : 0)
+                                    | (b instanceof SlabBlock ? 4 : 0)
+                                    | (b.isOpaque() ? 8 : 0));
             mat[c] = b.getMaterial();
             lvl[c] = (byte) (b instanceof LiquidBlock ? bs.get(LiquidBlock.LEVEL) : -1);
             ao[c] = b.getAmbientOcclusionLight();
@@ -163,7 +174,10 @@ public final class BlockMesh implements AoMath.Src {
             int i = this.region.getLightColor(this.mp, level[c]);
             if (i == 0 && (flag[c] & 4) != 0) {
                 this.mp.set(this.ox + x, this.oy + y - 1, this.oz + z);
-                i = this.region.getLightColor(this.mp, this.region.getBlockState(this.mp).getBlock().getLightLevel());
+                i =
+                        this.region.getLightColor(
+                                this.mp,
+                                this.region.getBlockState(this.mp).getBlock().getLightLevel());
             }
             light[c] = i;
             lightGen[c] = gen;
@@ -187,37 +201,55 @@ public final class BlockMesh implements AoMath.Src {
     }
 
     public boolean enclosed(int x, int y, int z) {
-        return opaque(x, y, z) && opaque(x - 1, y, z) && opaque(x + 1, y, z) && opaque(x, y - 1, z) && opaque(x, y + 1, z)
-                && opaque(x, y, z - 1) && opaque(x, y, z + 1);
+        return opaque(x, y, z)
+                && opaque(x - 1, y, z)
+                && opaque(x + 1, y, z)
+                && opaque(x, y - 1, z)
+                && opaque(x, y + 1, z)
+                && opaque(x, y, z - 1)
+                && opaque(x, y, z + 1);
     }
 
-    private static final ClassValue<Boolean> PLAIN_LIGHT = new ClassValue<>() {
-        @Override
-        protected Boolean computeValue(Class<?> type) {
-            if (net.minecraft.block.LiquidBlock.class.isAssignableFrom(type)) {
-                return Boolean.FALSE;
-            }
-            for (Class<?> c = type; c != null && c != Block.class; c = c.getSuperclass()) {
-                if (c == StairsBlock.class) {
-                    continue;
-                }
-                for (java.lang.reflect.Method m : c.getDeclaredMethods()) {
-                    final Class<?>[] p = m.getParameterTypes();
-                    if (m.getReturnType() == int.class && p.length == 2 && p[0] == WorldView.class && p[1] == BlockPos.class
-                            && !java.lang.reflect.Modifier.isStatic(m.getModifiers())) {
+    private static final ClassValue<Boolean> PLAIN_LIGHT =
+            new ClassValue<>() {
+                @Override
+                protected Boolean computeValue(Class<?> type) {
+                    if (net.minecraft.block.LiquidBlock.class.isAssignableFrom(type)) {
                         return Boolean.FALSE;
                     }
+                    for (Class<?> c = type; c != null && c != Block.class; c = c.getSuperclass()) {
+                        if (c == StairsBlock.class) {
+                            continue;
+                        }
+                        for (java.lang.reflect.Method m : c.getDeclaredMethods()) {
+                            final Class<?>[] p = m.getParameterTypes();
+                            if (m.getReturnType() == int.class
+                                    && p.length == 2
+                                    && p[0] == WorldView.class
+                                    && p[1] == BlockPos.class
+                                    && !java.lang.reflect.Modifier.isStatic(m.getModifiers())) {
+                                return Boolean.FALSE;
+                            }
+                        }
+                    }
+                    return Boolean.TRUE;
                 }
-            }
-            return Boolean.TRUE;
-        }
-    };
+            };
 
-    public boolean mesh(BlockRenderDispatcher dispatcher, BlockState state, BlockPos pos, int x, int y, int z,
-                        Mesh sink, int layer) {
+    public boolean mesh(
+            BlockRenderDispatcher dispatcher,
+            BlockState state,
+            BlockPos pos,
+            int x,
+            int y,
+            int z,
+            Mesh sink,
+            int layer) {
         final Block block = state.getBlock();
-        if ((!failed && !liquidFailed && block.getRenderType() == 1) && sprW[0] != null
-                && block instanceof LiquidBlock && block.getClass().getName().startsWith("net.minecraft.")) {
+        if ((!failed && !liquidFailed && block.getRenderType() == 1)
+                && sprW[0] != null
+                && block instanceof LiquidBlock
+                && block.getClass().getName().startsWith("net.minecraft.")) {
             try {
                 final net.minecraft.block.material.Material lm = block.getMaterial();
                 if (lm == WATER || lm == LAVA) {
@@ -257,9 +289,12 @@ public final class BlockMesh implements AoMath.Src {
         this.n = 0;
         final int rx = x - this.ox, ry = y - this.oy, rz = z - this.oz;
         final boolean full = block.isFullCube();
-        final boolean smooth = Minecraft.isAmbientOcclusionEnabled() && block.getLightLevel() == 0
-                && model.useAmbientOcclusion();
-        return smooth ? this.smooth(block, model, pos, x, y, z, rx, ry, rz, full)
+        final boolean smooth =
+                Minecraft.isAmbientOcclusionEnabled()
+                        && block.getLightLevel() == 0
+                        && model.useAmbientOcclusion();
+        return smooth
+                ? this.smooth(block, model, pos, x, y, z, rx, ry, rz, full)
                 : this.flat(block, model, pos, x, y, z, rx, ry, rz, full);
     }
 
@@ -279,8 +314,17 @@ public final class BlockMesh implements AoMath.Src {
         return this.out;
     }
 
-    private boolean smooth(Block block, BakedModel model, BlockPos pos, int x, int y, int z, int rx, int ry, int rz,
-                           boolean full) {
+    private boolean smooth(
+            Block block,
+            BakedModel model,
+            BlockPos pos,
+            int x,
+            int y,
+            int z,
+            int rx,
+            int ry,
+            int rz,
+            boolean full) {
         double bx = x, by = y, bz = z;
         final Block.OffsetType ot = block.getOffsetType();
         if (ot != Block.OffsetType.NONE) {
@@ -298,17 +342,28 @@ public final class BlockMesh implements AoMath.Src {
             final List<BakedQuad> list = model.getQuads(DIRS[d]);
             if (!list.isEmpty()) {
                 this.mq.set(x + AoMath.DX[d], y + AoMath.DY[d], z + AoMath.DZ[d]);
-                if (block.shouldRenderFace(this.region, this.mq, DIRS[d]) && !this.smoothQuads(block, pos, list, rx, ry, rz, full, bx, by, bz)) {
+                if (block.shouldRenderFace(this.region, this.mq, DIRS[d])
+                        && !this.smoothQuads(block, pos, list, rx, ry, rz, full, bx, by, bz)) {
                     return false;
                 }
             }
         }
         final List<BakedQuad> general = model.getQuads();
-        return general.isEmpty() || this.smoothQuads(block, pos, general, rx, ry, rz, full, bx, by, bz);
+        return general.isEmpty()
+                || this.smoothQuads(block, pos, general, rx, ry, rz, full, bx, by, bz);
     }
 
-    private boolean smoothQuads(Block block, BlockPos pos, List<BakedQuad> list, int rx, int ry, int rz, boolean full,
-                                double bx, double by, double bz) {
+    private boolean smoothQuads(
+            Block block,
+            BlockPos pos,
+            List<BakedQuad> list,
+            int rx,
+            int ry,
+            int rz,
+            boolean full,
+            double bx,
+            double by,
+            double bz) {
         for (int i = 0, k = list.size(); i < k; i++) {
             final BakedQuad q = list.get(i);
             final int[] v = q.getVertices();
@@ -320,7 +375,18 @@ public final class BlockMesh implements AoMath.Src {
             final int at = this.n;
             System.arraycopy(v, 0, a, at, 28);
             AoMath.faceShape(full, v, face, this.fs, this.bits);
-            AoMath.compute(this, rx, ry, rz, face, this.fs, this.bits[0], this.bits[1], this.bright, this.lmap, this.wt);
+            AoMath.compute(
+                    this,
+                    rx,
+                    ry,
+                    rz,
+                    face,
+                    this.fs,
+                    this.bits[0],
+                    this.bits[1],
+                    this.bright,
+                    this.lmap,
+                    this.wt);
             a[at + 6] = this.lmap[0];
             a[at + 13] = this.lmap[1];
             a[at + 20] = this.lmap[2];
@@ -350,8 +416,17 @@ public final class BlockMesh implements AoMath.Src {
         return true;
     }
 
-    private boolean flat(Block block, BakedModel model, BlockPos pos, int x, int y, int z, int rx, int ry, int rz,
-                         boolean full) {
+    private boolean flat(
+            Block block,
+            BakedModel model,
+            BlockPos pos,
+            int x,
+            int y,
+            int z,
+            int rx,
+            int ry,
+            int rz,
+            boolean full) {
         double bx = x, by = y, bz = z;
         final Block.OffsetType ot = block.getOffsetType();
         if (ot != Block.OffsetType.NONE) {
@@ -371,18 +446,41 @@ public final class BlockMesh implements AoMath.Src {
             if (!list.isEmpty()) {
                 this.mq.set(x + AoMath.DX[d], y + AoMath.DY[d], z + AoMath.DZ[d]);
                 if (block.shouldRenderFace(this.region, this.mq, DIRS[d])
-                        && !this.flatQuads(block, pos, list, light(rx + AoMath.DX[d], ry + AoMath.DY[d], rz + AoMath.DZ[d]), false,
-                        rx, ry, rz, full, bx, by, bz)) {
+                        && !this.flatQuads(
+                                block,
+                                pos,
+                                list,
+                                light(rx + AoMath.DX[d], ry + AoMath.DY[d], rz + AoMath.DZ[d]),
+                                false,
+                                rx,
+                                ry,
+                                rz,
+                                full,
+                                bx,
+                                by,
+                                bz)) {
                     return false;
                 }
             }
         }
         final List<BakedQuad> general = model.getQuads();
-        return general.isEmpty() || this.flatQuads(block, pos, general, -1, true, rx, ry, rz, full, bx, by, bz);
+        return general.isEmpty()
+                || this.flatQuads(block, pos, general, -1, true, rx, ry, rz, full, bx, by, bz);
     }
 
-    private boolean flatQuads(Block block, BlockPos pos, List<BakedQuad> list, int lightValue, boolean perQuad, int rx,
-                              int ry, int rz, boolean full, double bx, double by, double bz) {
+    private boolean flatQuads(
+            Block block,
+            BlockPos pos,
+            List<BakedQuad> list,
+            int lightValue,
+            boolean perQuad,
+            int rx,
+            int ry,
+            int rz,
+            boolean full,
+            double bx,
+            double by,
+            double bz) {
         int i = lightValue;
         for (int e = 0, k = list.size(); e < k; e++) {
             final BakedQuad q = list.get(e);
@@ -393,7 +491,13 @@ public final class BlockMesh implements AoMath.Src {
             if (perQuad) {
                 final int face = q.getFace().getId();
                 AoMath.faceShape(full, v, face, null, this.bits);
-                i = this.bits[0] ? light(rx + AoMath.DX[face], ry + AoMath.DY[face], rz + AoMath.DZ[face]) : light(rx, ry, rz);
+                i =
+                        this.bits[0]
+                                ? light(
+                                        rx + AoMath.DX[face],
+                                        ry + AoMath.DY[face],
+                                        rz + AoMath.DZ[face])
+                                : light(rx, ry, rz);
             }
             final int[] a = this.room();
             final int at = this.n;
@@ -407,7 +511,9 @@ public final class BlockMesh implements AoMath.Src {
                 if (GameRenderer.anaglyphEnabled) {
                     c = TextureUtil.getAnaglyphColor(c);
                 }
-                final float g = (c >> 16 & 0xFF) / 255.0F, h = (c >> 8 & 0xFF) / 255.0F, b = (c & 0xFF) / 255.0F;
+                final float g = (c >> 16 & 0xFF) / 255.0F,
+                        h = (c >> 8 & 0xFF) / 255.0F,
+                        b = (c & 0xFF) / 255.0F;
                 for (int j = 0; j < 4; j++) {
                     AoMath.mulColor(a, at, j, g, h, b);
                 }
@@ -471,7 +577,8 @@ public final class BlockMesh implements AoMath.Src {
         return h;
     }
 
-    private boolean liquidFace(int x, int y, int z, net.minecraft.block.material.Material self, boolean up) {
+    private boolean liquidFace(
+            int x, int y, int z, net.minecraft.block.material.Material self, boolean up) {
         final int c = state(x, y, z);
         return mat[c] != self && (up || (flag[c] & 1) == 0);
     }
@@ -490,7 +597,10 @@ public final class BlockMesh implements AoMath.Src {
     }
 
     private static int rgb(float r, float g, float b) {
-        return (int) (r * 255.0F) | (int) (g * 255.0F) << 8 | (int) (b * 255.0F) << 16 | (int) (1.0F * 255.0F) << 24;
+        return (int) (r * 255.0F)
+                | (int) (g * 255.0F) << 8
+                | (int) (b * 255.0F) << 16
+                | (int) (1.0F * 255.0F) << 24;
     }
 
     private final boolean[] bits4 = new boolean[4];

@@ -108,8 +108,15 @@ public final class PylonGl {
                 }
                 final Class<?> sdl = Class.forName("org.lwjgl.sdl.SDLVideo");
                 installEventFilter(sdl);
-                long flags = sdl.getField("SDL_WINDOW_OPENGL").getLong(null) | sdl.getField("SDL_WINDOW_HIDDEN").getLong(null);
-                for (String extra : new String[] {"SDL_WINDOW_NOT_FOCUSABLE", "SDL_WINDOW_UTILITY", "SDL_WINDOW_BORDERLESS"}) {
+                long flags =
+                        sdl.getField("SDL_WINDOW_OPENGL").getLong(null)
+                                | sdl.getField("SDL_WINDOW_HIDDEN").getLong(null);
+                for (String extra :
+                        new String[] {
+                            "SDL_WINDOW_NOT_FOCUSABLE",
+                            "SDL_WINDOW_UTILITY",
+                            "SDL_WINDOW_BORDERLESS"
+                        }) {
                     try {
                         flags |= sdl.getField(extra).getLong(null);
                     } catch (Throwable ignored) {
@@ -118,7 +125,9 @@ public final class PylonGl {
                 java.lang.reflect.Method createW = null;
                 for (java.lang.reflect.Method m : sdl.getMethods()) {
                     final Class<?>[] p = m.getParameterTypes();
-                    if (m.getName().equals("SDL_CreateWindow") && p.length == 4 && p[0] == CharSequence.class) {
+                    if (m.getName().equals("SDL_CreateWindow")
+                            && p.length == 4
+                            && p[0] == CharSequence.class) {
                         createW = m;
                         break;
                     }
@@ -126,38 +135,45 @@ public final class PylonGl {
                 if (createW == null) {
                     return null;
                 }
-                final long hidden = ((Number) createW.invoke(null, "Nyxel", 16, 16, flags)).longValue();
+                final long hidden =
+                        ((Number) createW.invoke(null, "Nyxel", 16, 16, flags)).longValue();
                 if (hidden == 0L) {
                     return null;
                 }
                 try {
-                    sdl.getMethod("SDL_SetWindowPosition", long.class, int.class, int.class).invoke(null, hidden, -32000, -32000);
+                    sdl.getMethod("SDL_SetWindowPosition", long.class, int.class, int.class)
+                            .invoke(null, hidden, -32000, -32000);
                 } catch (Throwable ignored) {
                 }
-                final java.lang.reflect.Method make = sdl.getMethod("SDL_GL_MakeCurrent", long.class, long.class);
+                final java.lang.reflect.Method make =
+                        sdl.getMethod("SDL_GL_MakeCurrent", long.class, long.class);
                 final Object caps = getCaps.invoke();
-                return new Runnable[] {new Runnable() {
-                    @Override
-                    public void run() {
-                        try {
-                            if (!(Boolean) make.invoke(null, hidden, ctx)) {
-                                throw new IllegalStateException("SDL_GL_MakeCurrent on the hidden window failed");
+                return new Runnable[] {
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                if (!(Boolean) make.invoke(null, hidden, ctx)) {
+                                    throw new IllegalStateException(
+                                            "SDL_GL_MakeCurrent on the hidden window failed");
+                                }
+                                setCaps.invoke(caps);
+                            } catch (Throwable t) {
+                                throw sneak(t);
                             }
-                            setCaps.invoke(caps);
-                        } catch (Throwable t) {
-                            throw sneak(t);
+                        }
+                    },
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                make.invoke(null, hidden, 0L);
+                            } catch (Throwable t) {
+                                throw sneak(t);
+                            }
                         }
                     }
-                }, new Runnable() {
-                    @Override
-                    public void run() {
-                        try {
-                            make.invoke(null, hidden, 0L);
-                        } catch (Throwable t) {
-                            throw sneak(t);
-                        }
-                    }
-                }};
+                };
             } catch (Throwable t) {
                 return null;
             }
@@ -174,46 +190,62 @@ public final class PylonGl {
                 final Field wf = target.getClass().getDeclaredField("window");
                 wf.setAccessible(true);
                 final long window = wf.getLong(target);
-                mainWindowId = (Integer) sdlVideo.getMethod("SDL_GetWindowID", long.class).invoke(null, window);
+                mainWindowId =
+                        (Integer)
+                                sdlVideo.getMethod("SDL_GetWindowID", long.class)
+                                        .invoke(null, window);
                 if (mainWindowId == 0) {
                     return;
                 }
                 final Class<?> fi = Class.forName("org.lwjgl.sdl.SDL_EventFilterI");
                 final Class<?> fc = Class.forName("org.lwjgl.sdl.SDL_EventFilter");
-                final MethodHandle getInt = MethodHandles.publicLookup().findStatic(Class.forName("org.lwjgl.system.MemoryUtil"),
-                        "memGetInt", java.lang.invoke.MethodType.methodType(int.class, long.class));
-                final Object impl = java.lang.reflect.Proxy.newProxyInstance(fi.getClassLoader(), new Class<?>[] {fi}, (proxy, m, args) -> {
-                    if (m.getName().equals("invoke") && args != null && args.length == 2) {
-                        final long ev = (Long) args[1];
-                        if (ev == 0L) {
-                            return Boolean.TRUE;
-                        }
-                        final int type = (int) getInt.invokeExact(ev);
-                        if (type >= 0x200 && type < 0x500) {
-                            final int id = (int) getInt.invokeExact(ev + 16L);
-                            if (id != 0 && id != mainWindowId) {
-                                return Boolean.FALSE;
-                            }
-                        }
-                        return Boolean.TRUE;
-                    }
-                    if (m.isDefault()) {
-                        return java.lang.reflect.InvocationHandler.invokeDefault(proxy, m, args);
-                    }
-                    if (m.getName().equals("hashCode")) {
-                        return System.identityHashCode(proxy);
-                    }
-                    if (m.getName().equals("equals")) {
-                        return proxy == args[0];
-                    }
-                    if (m.getName().equals("toString")) {
-                        return "Nyxel window event filter";
-                    }
-                    return null;
-                });
+                final MethodHandle getInt =
+                        MethodHandles.publicLookup()
+                                .findStatic(
+                                        Class.forName("org.lwjgl.system.MemoryUtil"),
+                                        "memGetInt",
+                                        java.lang.invoke.MethodType.methodType(
+                                                int.class, long.class));
+                final Object impl =
+                        java.lang.reflect.Proxy.newProxyInstance(
+                                fi.getClassLoader(),
+                                new Class<?>[] {fi},
+                                (proxy, m, args) -> {
+                                    if (m.getName().equals("invoke")
+                                            && args != null
+                                            && args.length == 2) {
+                                        final long ev = (Long) args[1];
+                                        if (ev == 0L) {
+                                            return Boolean.TRUE;
+                                        }
+                                        final int type = (int) getInt.invokeExact(ev);
+                                        if (type >= 0x200 && type < 0x500) {
+                                            final int id = (int) getInt.invokeExact(ev + 16L);
+                                            if (id != 0 && id != mainWindowId) {
+                                                return Boolean.FALSE;
+                                            }
+                                        }
+                                        return Boolean.TRUE;
+                                    }
+                                    if (m.isDefault()) {
+                                        return java.lang.reflect.InvocationHandler.invokeDefault(
+                                                proxy, m, args);
+                                    }
+                                    if (m.getName().equals("hashCode")) {
+                                        return System.identityHashCode(proxy);
+                                    }
+                                    if (m.getName().equals("equals")) {
+                                        return proxy == args[0];
+                                    }
+                                    if (m.getName().equals("toString")) {
+                                        return "Nyxel window event filter";
+                                    }
+                                    return null;
+                                });
                 filterCallback = fc.getMethod("create", fi).invoke(null, impl);
                 final Class<?> events = Class.forName("org.lwjgl.sdl.SDLEvents");
-                events.getMethod("SDL_SetEventFilter", fi, long.class).invoke(null, filterCallback, 0L);
+                events.getMethod("SDL_SetEventFilter", fi, long.class)
+                        .invoke(null, filterCallback, 0L);
             } catch (Throwable t) {
                 LOG.log(Level.WARNING, "Hidden window: SDL event filter could not be installed", t);
             }
@@ -225,11 +257,19 @@ public final class PylonGl {
                 final Field wf = target.getClass().getDeclaredField("window");
                 wf.setAccessible(true);
                 final long w = wf.getLong(target);
-                final int props = (Integer) Class.forName("org.lwjgl.sdl.SDLVideo").getMethod("SDL_GetWindowProperties", long.class)
-                        .invoke(null, w);
-                return (Long) Class.forName("org.lwjgl.sdl.SDLProperties")
-                        .getMethod("SDL_GetNumberProperty", int.class, CharSequence.class, long.class)
-                        .invoke(null, props, "SDL.window.x11.window", 0L);
+                final int props =
+                        (Integer)
+                                Class.forName("org.lwjgl.sdl.SDLVideo")
+                                        .getMethod("SDL_GetWindowProperties", long.class)
+                                        .invoke(null, w);
+                return (Long)
+                        Class.forName("org.lwjgl.sdl.SDLProperties")
+                                .getMethod(
+                                        "SDL_GetNumberProperty",
+                                        int.class,
+                                        CharSequence.class,
+                                        long.class)
+                                .invoke(null, props, "SDL.window.x11.window", 0L);
             } catch (Throwable t) {
                 return 0L;
             }
@@ -244,9 +284,12 @@ public final class PylonGl {
                 final long window = wf.getLong(target);
                 final Class<?> sdl = Class.forName("org.lwjgl.sdl.SDLVideo");
                 final int share = sdl.getField("SDL_GL_SHARE_WITH_CURRENT_CONTEXT").getInt(null);
-                final java.lang.reflect.Method setAttr = sdl.getMethod("SDL_GL_SetAttribute", int.class, int.class);
-                final java.lang.reflect.Method create = sdl.getMethod("SDL_GL_CreateContext", long.class);
-                final java.lang.reflect.Method make = sdl.getMethod("SDL_GL_MakeCurrent", long.class, long.class);
+                final java.lang.reflect.Method setAttr =
+                        sdl.getMethod("SDL_GL_SetAttribute", int.class, int.class);
+                final java.lang.reflect.Method create =
+                        sdl.getMethod("SDL_GL_CreateContext", long.class);
+                final java.lang.reflect.Method make =
+                        sdl.getMethod("SDL_GL_MakeCurrent", long.class, long.class);
                 setAttr.invoke(null, share, 1);
                 final long ctx;
                 try {
@@ -258,26 +301,29 @@ public final class PylonGl {
                     return null;
                 }
                 final Object caps = getCaps.invoke();
-                return new Runnable[] {new Runnable() {
-                    @Override
-                    public void run() {
-                        try {
-                            make.invoke(null, window, ctx);
-                            setCaps.invoke(caps);
-                        } catch (Throwable t) {
-                            throw sneak(t);
+                return new Runnable[] {
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                make.invoke(null, window, ctx);
+                                setCaps.invoke(caps);
+                            } catch (Throwable t) {
+                                throw sneak(t);
+                            }
+                        }
+                    },
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                make.invoke(null, window, 0L);
+                            } catch (Throwable t) {
+                                throw sneak(t);
+                            }
                         }
                     }
-                }, new Runnable() {
-                    @Override
-                    public void run() {
-                        try {
-                            make.invoke(null, window, 0L);
-                        } catch (Throwable t) {
-                            throw sneak(t);
-                        }
-                    }
-                }};
+                };
             } catch (Throwable t) {
                 LOG.log(Level.WARNING, "GL upload thread: no shared context", t);
                 return null;

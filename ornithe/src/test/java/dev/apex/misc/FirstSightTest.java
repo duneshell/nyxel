@@ -5,7 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import org.junit.jupiter.api.Test;
 
 class FirstSightTest {
-    /** Vanilla draws a new entity in the frame it appears: no class may withhold entities under a per-frame budget. */
+    /**
+     * Vanilla draws a new entity in the frame it appears: no class may withhold entities under a
+     * per-frame budget.
+     */
     @Test
     void noAdmissionDecision() {
         for (String n : new String[] {"dev.apex.misc.FirstSight", "dev.apex.misc.Tableau"}) {

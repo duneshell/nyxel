@@ -1,6 +1,9 @@
 package dev.apex.cull;
 
-/** Whether vanilla would draw an entity's name tag; such an entity must never be hidden by occlusion. Not GL. */
+/**
+ * Whether vanilla would draw an entity's name tag; such an entity must never be hidden by
+ * occlusion. Not GL.
+ */
 public final class NameTag {
     private NameTag() {}
 

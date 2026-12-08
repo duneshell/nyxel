@@ -2,15 +2,13 @@ package dev.apex.misc;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import dev.apex.Apex;
-import dev.apex.ApexConfig;
-import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.resource.Identifier;
-import org.lwjgl.opengl.GL11;
-
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.util.ArrayList;
+import net.minecraft.client.render.texture.TextureManager;
+import net.minecraft.resource.Identifier;
+import org.lwjgl.opengl.GL11;
 
 public final class LabelBatch {
     private LabelBatch() {}
@@ -19,7 +17,8 @@ public final class LabelBatch {
     private static boolean failed;
     private static final float[] view = new float[16];
     private static final float[] m = new float[16];
-    private static final ByteBuffer vb = ByteBuffer.allocateDirect(64).order(ByteOrder.nativeOrder());
+    private static final ByteBuffer vb =
+            ByteBuffer.allocateDirect(64).order(ByteOrder.nativeOrder());
     private static final FloatBuffer vf = vb.asFloatBuffer();
 
     private static float[] back = new float[3 * 4 * 64];
@@ -142,7 +141,8 @@ public final class LabelBatch {
         }
     }
 
-    static void labelMatrix(float[] out, float[] v, float x, float y, float z, float yaw, float pitch, float s) {
+    static void labelMatrix(
+            float[] out, float[] v, float x, float y, float z, float yaw, float pitch, float s) {
         System.arraycopy(v, 0, out, 0, 16);
         translate(out, x, y, z);
         rotate(out, -yaw, 0, 1, 0);
@@ -150,7 +150,8 @@ public final class LabelBatch {
         scale(out, -s, -s, s);
     }
 
-    public static boolean addLabel(float x, float y, float z, float yaw, float pitch, float scale, int half, int yOff) {
+    public static boolean addLabel(
+            float x, float y, float z, float yaw, float pitch, float scale, int half, int yOff) {
         if (!enabled() || !dev.apex.font.FontBatch.usable()) {
             return false;
         }
@@ -238,21 +239,24 @@ public final class LabelBatch {
             return;
         }
         final ByteBuffer b = buffer(count * 16);
-        Par.range(count, Par.MIN, new Fork.Part() {
-            @Override
-            public void run(int part, int from, int to) {
-                for (int i = from, w = from * 16; i < to; i++, w += 16) {
-                    final int o = i * 7;
-                    b.putFloat(w, arr[o]);
-                    b.putFloat(w + 4, arr[o + 1]);
-                    b.putFloat(w + 8, arr[o + 2]);
-                    b.put(w + 12, (byte) c255(arr[o + 3]));
-                    b.put(w + 13, (byte) c255(arr[o + 4]));
-                    b.put(w + 14, (byte) c255(arr[o + 5]));
-                    b.put(w + 15, (byte) c255(arr[o + 6]));
-                }
-            }
-        });
+        Par.range(
+                count,
+                Par.MIN,
+                new Fork.Part() {
+                    @Override
+                    public void run(int part, int from, int to) {
+                        for (int i = from, w = from * 16; i < to; i++, w += 16) {
+                            final int o = i * 7;
+                            b.putFloat(w, arr[o]);
+                            b.putFloat(w + 4, arr[o + 1]);
+                            b.putFloat(w + 8, arr[o + 2]);
+                            b.put(w + 12, (byte) c255(arr[o + 3]));
+                            b.put(w + 13, (byte) c255(arr[o + 4]));
+                            b.put(w + 14, (byte) c255(arr[o + 5]));
+                            b.put(w + 15, (byte) c255(arr[o + 6]));
+                        }
+                    }
+                });
         b.clear();
         GlStateManager.disableTexture();
         GL11.glEnableClientState(GL11.GL_VERTEX_ARRAY);
@@ -291,7 +295,8 @@ public final class LabelBatch {
         meshes.clear();
     }
 
-    public static void labelText(net.minecraft.client.render.TextRenderer font, String text, int half, int yOff) {
+    public static void labelText(
+            net.minecraft.client.render.TextRenderer font, String text, int half, int yOff) {
         if (gpu) {
             if (gpuLabel(font, text, half, yOff)) {
                 return;
@@ -329,7 +334,8 @@ public final class LabelBatch {
 
     private static int buildFrame, buildsLeft;
 
-    private static boolean gpuLabel(net.minecraft.client.render.TextRenderer font, String text, int half, int yOff) {
+    private static boolean gpuLabel(
+            net.minecraft.client.render.TextRenderer font, String text, int half, int yOff) {
         final String key = yOff == 0 ? text : text + '\u0000' + yOff;
         LabelGpu.Gm g = LabelGpu.get(key);
         if (g == null) {
@@ -377,7 +383,8 @@ public final class LabelBatch {
         }
     }
 
-    private static void record(TextureManager engine, Identifier tex, float[] buf, int count, boolean rects) {
+    private static void record(
+            TextureManager engine, Identifier tex, float[] buf, int count, boolean rects) {
         final Seg s = new Seg();
         s.engine = engine;
         s.tex = tex;
@@ -431,11 +438,14 @@ public final class LabelBatch {
         g.n += verts;
     }
 
-    private static ByteBuffer db = ByteBuffer.allocateDirect(1 << 16).order(ByteOrder.nativeOrder());
+    private static ByteBuffer db =
+            ByteBuffer.allocateDirect(1 << 16).order(ByteOrder.nativeOrder());
 
     private static ByteBuffer buffer(int bytes) {
         if (db.capacity() < bytes) {
-            db = ByteBuffer.allocateDirect(Math.max(bytes, db.capacity() * 2)).order(ByteOrder.nativeOrder());
+            db =
+                    ByteBuffer.allocateDirect(Math.max(bytes, db.capacity() * 2))
+                            .order(ByteOrder.nativeOrder());
         }
         db.clear();
         return db;
@@ -494,23 +504,26 @@ public final class LabelBatch {
             }
             final ByteBuffer b = buffer(g.n * 24);
             final float[] d = g.d;
-            Par.range(g.n, Par.MIN, new Fork.Part() {
-                @Override
-                public void run(int part, int from, int to) {
-                    for (int i = from, w = from * 24; i < to; i++, w += 24) {
-                        final int o = i * 9;
-                        b.putFloat(w, d[o]);
-                        b.putFloat(w + 4, d[o + 1]);
-                        b.putFloat(w + 8, d[o + 2]);
-                        b.putFloat(w + 12, d[o + 3]);
-                        b.putFloat(w + 16, d[o + 4]);
-                        b.put(w + 20, (byte) c255(d[o + 5]));
-                        b.put(w + 21, (byte) c255(d[o + 6]));
-                        b.put(w + 22, (byte) c255(d[o + 7]));
-                        b.put(w + 23, (byte) c255(d[o + 8]));
-                    }
-                }
-            });
+            Par.range(
+                    g.n,
+                    Par.MIN,
+                    new Fork.Part() {
+                        @Override
+                        public void run(int part, int from, int to) {
+                            for (int i = from, w = from * 24; i < to; i++, w += 24) {
+                                final int o = i * 9;
+                                b.putFloat(w, d[o]);
+                                b.putFloat(w + 4, d[o + 1]);
+                                b.putFloat(w + 8, d[o + 2]);
+                                b.putFloat(w + 12, d[o + 3]);
+                                b.putFloat(w + 16, d[o + 4]);
+                                b.put(w + 20, (byte) c255(d[o + 5]));
+                                b.put(w + 21, (byte) c255(d[o + 6]));
+                                b.put(w + 22, (byte) c255(d[o + 7]));
+                                b.put(w + 23, (byte) c255(d[o + 8]));
+                            }
+                        }
+                    });
             b.clear();
             g.engine.bind(g.tex);
             GL11.glEnableClientState(GL11.GL_VERTEX_ARRAY);

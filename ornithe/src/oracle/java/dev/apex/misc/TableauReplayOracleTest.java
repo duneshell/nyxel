@@ -1,8 +1,10 @@
 package dev.apex.misc;
 
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
+import java.util.List;
 import net.jqwik.api.Arbitraries;
 import net.jqwik.api.Arbitrary;
-import net.jqwik.api.Example;
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;
 import net.jqwik.api.Provide;
@@ -10,39 +12,60 @@ import net.minecraft.Bootstrap;
 import net.minecraft.client.render.model.entity.HumanoidModel;
 import net.minecraft.entity.living.mob.hostile.ZombieEntity;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Method;
-import java.util.List;
-
 /**
- * Vanilla oracle (FIX P1.24, replay half). A record captured on one frame is re-posed on later frames from {@code Tableau.livingPose}
- * ({@code Legion.Pose}: limb phase relative to the capture, swing amount, age, head angles, swing, flags) and {@code EntityEngine.bonesPure},
- * exactly as {@code Legion.poseInto} calls it. This drives one zombie through a random walk (head turns, body turns, walking and stopping,
- * attack swings, sneak toggles, frames that skip ticks or fall between ticks), captures on the first frame, replays on every later frame,
- * and compares each frame's bone matrices with vanilla's {@code HumanoidModel.setAngles} fed the arguments vanilla's
- * {@code LivingEntityRenderer} computes for that frame from the entity's real state. Tolerance as in {@link PoseOracleTest}.
+ * Vanilla oracle (FIX P1.24, replay half). A record captured on one frame is re-posed on later
+ * frames from {@code Tableau.livingPose} ({@code Legion.Pose}: limb phase relative to the capture,
+ * swing amount, age, head angles, swing, flags) and {@code EntityEngine.bonesPure}, exactly as
+ * {@code Legion.poseInto} calls it. This drives one zombie through a random walk (head turns, body
+ * turns, walking and stopping, attack swings, sneak toggles, frames that skip ticks or fall between
+ * ticks), captures on the first frame, replays on every later frame, and compares each frame's bone
+ * matrices with vanilla's {@code HumanoidModel.setAngles} fed the arguments vanilla's {@code
+ * LivingEntityRenderer} computes for that frame from the entity's real state. Tolerance as in
+ * {@link PoseOracleTest}.
  *
- * <p>Not covered: the captured vertex data and its lifetime (8-12 s, {@code Tableau.lgUntil}) and the look hash that invalidates it, the
- * GPU shader pose, the body-yaw turn of the whole model, hurt colour, and the capture-time decision {@code checkPose} takes from the
- * captured draw arguments (here the captured arguments are vanilla's own, so it always accepts).
+ * <p>Not covered: the captured vertex data and its lifetime (8-12 s, {@code Tableau.lgUntil}) and
+ * the look hash that invalidates it, the GPU shader pose, the body-yaw turn of the whole model,
+ * hurt colour, and the capture-time decision {@code checkPose} takes from the captured draw
+ * arguments (here the captured arguments are vanilla's own, so it always accepts).
  */
 class TableauReplayOracleTest {
-    /** One frame of the walk: ticks since the last frame, partial tick, and what changes in each tick. */
-    record Step(int ticks, float pt, float body, float head, float pitch, float walk, boolean swing, boolean sneak) {}
+    /**
+     * One frame of the walk: ticks since the last frame, partial tick, and what changes in each
+     * tick.
+     */
+    record Step(
+            int ticks,
+            float pt,
+            float body,
+            float head,
+            float pitch,
+            float walk,
+            boolean swing,
+            boolean sneak) {}
 
     @Provide
     Arbitrary<List<Step>> walks() {
-        final Arbitrary<Step> step = net.jqwik.api.Combinators.combine(
-                Arbitraries.frequencyOf(net.jqwik.api.Tuple.of(20, Arbitraries.integers().between(0, 3)),
-                        net.jqwik.api.Tuple.of(1, Arbitraries.integers().between(4, 300))), Arbitraries.floats().between(0F, 0.999F).ofScale(3),
-                Arbitraries.floats().between(-40F, 40F), Arbitraries.floats().between(-60F, 60F),
-                Arbitraries.floats().between(-8F, 8F), Arbitraries.floats().between(0F, 1F),
-                Arbitraries.of(true, false, false, false), Arbitraries.of(true, false, false, false)).as(Step::new);
+        final Arbitrary<Step> step =
+                net.jqwik.api.Combinators.combine(
+                                Arbitraries.frequencyOf(
+                                                net.jqwik.api.Tuple.of(
+                                                        20, Arbitraries.integers().between(0, 3)),
+                                                net.jqwik.api.Tuple.of(
+                                                        1, Arbitraries.integers().between(4, 300))),
+                                        Arbitraries.floats().between(0F, 0.999F).ofScale(3),
+                                Arbitraries.floats().between(-40F, 40F),
+                                        Arbitraries.floats().between(-60F, 60F),
+                                Arbitraries.floats().between(-8F, 8F),
+                                        Arbitraries.floats().between(0F, 1F),
+                                Arbitraries.of(true, false, false, false),
+                                        Arbitraries.of(true, false, false, false))
+                        .as(Step::new);
         return step.list().ofMinSize(2).ofMaxSize(40);
     }
 
     @Property
-    void replayMatchesVanillaEveryFrame(@ForAll("walks") List<Step> walk) throws ReflectiveOperationException {
+    void replayMatchesVanillaEveryFrame(@ForAll("walks") List<Step> walk)
+            throws ReflectiveOperationException {
         run(walk);
     }
 
@@ -54,8 +77,15 @@ class TableauReplayOracleTest {
         final Constructor<?> rc = recClass.getDeclaredConstructor();
         rc.setAccessible(true);
         final Object rec = rc.newInstance();
-        final Method livingPose = Tableau.class.getDeclaredMethod("livingPose", net.minecraft.entity.living.LivingEntity.class, recClass,
-                float.class, int.class, float.class, float.class);
+        final Method livingPose =
+                Tableau.class.getDeclaredMethod(
+                        "livingPose",
+                        net.minecraft.entity.living.LivingEntity.class,
+                        recClass,
+                        float.class,
+                        int.class,
+                        float.class,
+                        float.class);
         livingPose.setAccessible(true);
         final Method walkOk = Tableau.class.getDeclaredMethod("walkOk", recClass, float[].class);
         walkOk.setAccessible(true);
@@ -81,8 +111,18 @@ class TableauReplayOracleTest {
                 set(rc2, rec, "capX", get(rc2, rec, "expX"));
                 set(rc2, rec, "capY", get(rc2, rec, "expY"));
                 set(rc2, rec, "capF", v[0]);
-                set(rc2, rec, "limb", (double) (v[0] / 1.0F + ((boolean) get(rc2, rec, "posZero") ? 0.0F : (float) get(rc2, rec, "expAmt")
-                        * (1.0F - (float) get(rc2, rec, "expPt")))));
+                set(
+                        rc2,
+                        rec,
+                        "limb",
+                        (double)
+                                (v[0] / 1.0F
+                                        + ((boolean) get(rc2, rec, "posZero")
+                                                ? 0.0F
+                                                : (float) get(rc2, rec, "expAmt")
+                                                        * (1.0F
+                                                                - (float)
+                                                                        get(rc2, rec, "expPt")))));
                 set(rc2, rec, "lastTime", get(rc2, rec, "expTime"));
                 set(rc2, rec, "posedReady", true);
                 captured = true;
@@ -92,14 +132,34 @@ class TableauReplayOracleTest {
             final float capF = (float) get(rec.getClass(), rec, "capF");
             final float[] cap = {capF};
             // exactly as Legion.poseInto: captured f + df
-            org.junit.jupiter.api.Assertions.assertEquals(7,
-                    EntityEngine.bonesPure(m, cap[0] + p.df, p.g, p.h, p.i, p.j, k, p.swing, p.rightItem, p.baby, sneak, false, false, bo, 0));
-            OracleSupport.vanilla(m, v[0], v[1], v[2], v[3], v[4], k, swing, 0, sneak, false, false);
+            org.junit.jupiter.api.Assertions.assertEquals(
+                    7,
+                    EntityEngine.bonesPure(
+                            m,
+                            cap[0] + p.df,
+                            p.g,
+                            p.h,
+                            p.i,
+                            p.j,
+                            k,
+                            p.swing,
+                            p.rightItem,
+                            p.baby,
+                            sneak,
+                            false,
+                            false,
+                            bo,
+                            0));
+            OracleSupport.vanilla(
+                    m, v[0], v[1], v[2], v[3], v[4], k, swing, 0, sneak, false, false);
             OracleSupport.compare(m, bo, k, sneak, "frame " + n + " (" + s + ")");
         }
     }
 
-    /** One game tick of the entity's own movement fields, in the order vanilla's {@code LivingEntity.tick} / {@code updateLimbs} do. */
+    /**
+     * One game tick of the entity's own movement fields, in the order vanilla's {@code
+     * LivingEntity.tick} / {@code updateLimbs} do.
+     */
     private static void tick(ZombieEntity e, Step s, float walkTarget) {
         e.prevBodyYaw = e.bodyYaw;
         e.prevHeadYaw = e.headYaw;
@@ -128,15 +188,21 @@ class TableauReplayOracleTest {
         e.time++;
     }
 
-    /** What vanilla's renderer passes to {@code setAngles} for this frame: limb swing, limb amount, age, head yaw relative to body, pitch. */
+    /**
+     * What vanilla's renderer passes to {@code setAngles} for this frame: limb swing, limb amount,
+     * age, head yaw relative to body, pitch.
+     */
     private static float[] vanillaArgs(ZombieEntity e, float pt) {
-        final float body = angle(e.prevBodyYaw, e.bodyYaw, pt), head = angle(e.prevHeadYaw, e.headYaw, pt);
+        final float body = angle(e.prevBodyYaw, e.bodyYaw, pt),
+                head = angle(e.prevHeadYaw, e.headYaw, pt);
         float amount = e.prevHandSwingAmount + (e.handSwingAmount - e.prevHandSwingAmount) * pt;
         final float limb = e.handSwing - e.handSwingAmount * (1.0F - pt);
         if (amount > 1.0F) {
             amount = 1.0F;
         }
-        return new float[] {limb, amount, e.time + pt, head - body, e.prevPitch + (e.pitch - e.prevPitch) * pt};
+        return new float[] {
+            limb, amount, e.time + pt, head - body, e.prevPitch + (e.pitch - e.prevPitch) * pt
+        };
     }
 
     private static float angle(float from, float to, float pt) {
@@ -158,13 +224,15 @@ class TableauReplayOracleTest {
         return e.lastHandSwingProgress + d * pt;
     }
 
-    private static Object get(Class<?> c, Object o, String name) throws ReflectiveOperationException {
+    private static Object get(Class<?> c, Object o, String name)
+            throws ReflectiveOperationException {
         final java.lang.reflect.Field f = c.getDeclaredField(name);
         f.setAccessible(true);
         return f.get(o);
     }
 
-    private static void set(Class<?> c, Object o, String name, Object v) throws ReflectiveOperationException {
+    private static void set(Class<?> c, Object o, String name, Object v)
+            throws ReflectiveOperationException {
         final java.lang.reflect.Field f = c.getDeclaredField(name);
         f.setAccessible(true);
         f.set(o, v);

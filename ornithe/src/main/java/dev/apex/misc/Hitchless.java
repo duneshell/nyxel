@@ -1,5 +1,13 @@
 package dev.apex.misc;
 
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import dev.apex.Apex;
+import dev.apex.ApexConfig;
+import dev.apex.gl.Surface;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+import java.util.concurrent.locks.LockSupport;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL13C;
 import org.lwjgl.opengl.GL15C;
@@ -8,15 +16,6 @@ import org.lwjgl.opengl.GL30C;
 import org.lwjgl.opengl.GL32C;
 import org.lwjgl.opengl.GL44C;
 import org.lwjgl.opengl.GL45C;
-import com.mojang.blaze3d.pipeline.RenderTarget;
-import dev.apex.Apex;
-import dev.apex.ApexConfig;
-import dev.apex.gl.Surface;
-
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
-import java.util.concurrent.locks.LockSupport;
 
 public final class Hitchless {
     private Hitchless() {}
@@ -32,8 +31,13 @@ public final class Hitchless {
     private static MethodHandle copyImage, texSubImage;
     private static MethodHandle blit, clear, depthMask;
 
-    private static MethodHandle h(String cls, String name, Class<?> ret, Class<?>... args) throws Exception {
-        return MethodHandles.publicLookup().findStatic(Class.forName("org.lwjgl.opengl." + cls), name, MethodType.methodType(ret, args));
+    private static MethodHandle h(String cls, String name, Class<?> ret, Class<?>... args)
+            throws Exception {
+        return MethodHandles.publicLookup()
+                .findStatic(
+                        Class.forName("org.lwjgl.opengl." + cls),
+                        name,
+                        MethodType.methodType(ret, args));
     }
 
     private static void bindFb(int target, int fb) {
@@ -42,12 +46,49 @@ public final class Hitchless {
     }
 
     private static void link() throws Exception {
-        final Class<?> V = void.class, I = int.class, J = long.class, Z = boolean.class, F = float.class, S = CharSequence.class;
+        final Class<?> V = void.class,
+                I = int.class,
+                J = long.class,
+                Z = boolean.class,
+                F = float.class,
+                S = CharSequence.class;
         h("GL32C", "glWaitSync", V, J, I, J);
         blit = h("GL45C", "glBlitNamedFramebuffer", V, I, I, I, I, I, I, I, I, I, I, I, I);
         try {
-            copyImage = h("GL43C", "glCopyImageSubData", V, I, I, I, I, I, I, I, I, I, I, I, I, I, I, I);
-            texSubImage = h("GL45C", "glTextureSubImage2D", V, I, I, I, I, I, I, I, I, java.nio.ByteBuffer.class);
+            copyImage =
+                    h(
+                            "GL43C",
+                            "glCopyImageSubData",
+                            V,
+                            I,
+                            I,
+                            I,
+                            I,
+                            I,
+                            I,
+                            I,
+                            I,
+                            I,
+                            I,
+                            I,
+                            I,
+                            I,
+                            I,
+                            I);
+            texSubImage =
+                    h(
+                            "GL45C",
+                            "glTextureSubImage2D",
+                            V,
+                            I,
+                            I,
+                            I,
+                            I,
+                            I,
+                            I,
+                            I,
+                            I,
+                            java.nio.ByteBuffer.class);
         } catch (Throwable t) {
             copyImage = null;
             texSubImage = null;
@@ -56,7 +97,34 @@ public final class Hitchless {
         depthMask = h("GL11C", "glDepthMask", V, Z);
     }
 
-    private static final int GL_TEXTURE_2D = 3553, GL_RGBA8 = 32856, GL_COLOR_ATTACHMENT0 = 36064, GL_COLOR_BUFFER_BIT = 16384, GL_NEAREST = 9728, GL_SYNC_GPU_COMMANDS_COMPLETE = 37143, GL_FRAMEBUFFER = 36160, GL_BLEND = 3042, GL_DEPTH_TEST = 2929, GL_CULL_FACE = 2884, GL_SCISSOR_TEST = 3089, GL_TRIANGLES = 4, GL_TEXTURE0 = 33984, GL_FRAGMENT_SHADER = 35632, GL_VERTEX_SHADER = 35633, GL_COMPILE_STATUS = 35713, GL_LINK_STATUS = 35714, GL_TEXTURE_MIN_FILTER = 10241, GL_TEXTURE_MAG_FILTER = 10240, GL_TEXTURE_WRAP_S = 10242, GL_TEXTURE_WRAP_T = 10243, GL_CLAMP_TO_EDGE = 33071, GL_DEPTH_BUFFER_BIT = 256, GL_LESS = 513, GL_DEPTH_ATTACHMENT = 36096, GL_DEPTH_STENCIL_ATTACHMENT = 33306, GL_RENDERBUFFER = 36161, GL_DEPTH_COMPONENT24 = 33190;
+    private static final int GL_TEXTURE_2D = 3553,
+            GL_RGBA8 = 32856,
+            GL_COLOR_ATTACHMENT0 = 36064,
+            GL_COLOR_BUFFER_BIT = 16384,
+            GL_NEAREST = 9728,
+            GL_SYNC_GPU_COMMANDS_COMPLETE = 37143,
+            GL_FRAMEBUFFER = 36160,
+            GL_BLEND = 3042,
+            GL_DEPTH_TEST = 2929,
+            GL_CULL_FACE = 2884,
+            GL_SCISSOR_TEST = 3089,
+            GL_TRIANGLES = 4,
+            GL_TEXTURE0 = 33984,
+            GL_FRAGMENT_SHADER = 35632,
+            GL_VERTEX_SHADER = 35633,
+            GL_COMPILE_STATUS = 35713,
+            GL_LINK_STATUS = 35714,
+            GL_TEXTURE_MIN_FILTER = 10241,
+            GL_TEXTURE_MAG_FILTER = 10240,
+            GL_TEXTURE_WRAP_S = 10242,
+            GL_TEXTURE_WRAP_T = 10243,
+            GL_CLAMP_TO_EDGE = 33071,
+            GL_DEPTH_BUFFER_BIT = 256,
+            GL_LESS = 513,
+            GL_DEPTH_ATTACHMENT = 36096,
+            GL_DEPTH_STENCIL_ATTACHMENT = 33306,
+            GL_RENDERBUFFER = 36161,
+            GL_DEPTH_COMPONENT24 = 33190;
 
     private static final class Slot {
         long seqFull;
@@ -77,18 +145,32 @@ public final class Hitchless {
         double vx, vy, vz;
         float td;
         long t0, tf;
-        final float[] entMin = new float[ENT_MAX * 3], entMax = new float[ENT_MAX * 3], entVel = new float[ENT_MAX * 3];
+        final float[] entMin = new float[ENT_MAX * 3],
+                entMax = new float[ENT_MAX * 3],
+                entVel = new float[ENT_MAX * 3];
         int entCount;
         final Object[] entRef = new Object[ENT_MAX];
         final double[] entPos = new double[ENT_MAX * 3];
-        final float[] entYaw = new float[ENT_MAX * 2], entCtr = new float[ENT_MAX * 3], entNeck = new float[ENT_MAX];
+        final float[] entYaw = new float[ENT_MAX * 2],
+                entCtr = new float[ENT_MAX * 3],
+                entNeck = new float[ENT_MAX];
         final float[] entItemT = new float[ENT_MAX], entHover = new float[ENT_MAX];
         double camX, camY, camZ;
         Object camRef;
         int atlasTex, lightTex;
         boolean turnable;
         boolean gui, curValid;
-        int guiScale, guiMouseX, guiMouseY, slotN, curOffX, curOffY, curSize, curFbo, curTex, curDepth, curFboSize;
+        int guiScale,
+                guiMouseX,
+                guiMouseY,
+                slotN,
+                curOffX,
+                curOffY,
+                curSize,
+                curFbo,
+                curTex,
+                curDepth,
+                curFboSize;
         final int[] slotXY = new int[2 * 192];
         final int[] tipTex = new int[192], tipW = new int[192], tipH = new int[192];
         boolean heldNone;
@@ -106,7 +188,9 @@ public final class Hitchless {
         dev.apex.terrain.Terrain.Snap terrainSnap;
         double tx, ty, tz;
         final float[] tMv = new float[16], tPj = new float[16];
-        final int[] lyColor = new int[LAYER_MAX], lyDepth = new int[LAYER_MAX], lyFbo = new int[LAYER_MAX];
+        final int[] lyColor = new int[LAYER_MAX],
+                lyDepth = new int[LAYER_MAX],
+                lyFbo = new int[LAYER_MAX];
         final long[] lyAt = new long[LAYER_MAX];
         final double[] lyCam = new double[LAYER_MAX * 3];
         int lyCount;
@@ -139,7 +223,8 @@ public final class Hitchless {
     private static java.nio.ByteBuffer sigMap;
     private static final java.lang.invoke.VarHandle SIG =
             MethodHandles.byteBufferViewVarHandle(int[].class, java.nio.ByteOrder.nativeOrder());
-    private static final java.nio.ByteBuffer SEQ = java.nio.ByteBuffer.allocateDirect(4).order(java.nio.ByteOrder.nativeOrder());
+    private static final java.nio.ByteBuffer SEQ =
+            java.nio.ByteBuffer.allocateDirect(4).order(java.nio.ByteOrder.nativeOrder());
     private static int seqNext = 1;
     private static int numTex;
     private static long seqFullNext = 1L, sigDoneFull;
@@ -174,6 +259,7 @@ public final class Hitchless {
         final Slot s = directSlot;
         return s == null ? 0 : s.depthTex;
     }
+
     private static final Object LOCK = new Object();
     private static Slot latest;
     private static Slot pending;
@@ -355,38 +441,45 @@ public final class Hitchless {
         final boolean[] ok = new boolean[1];
         final java.util.concurrent.CountDownLatch up = new java.util.concurrent.CountDownLatch(1);
         startedAt = System.nanoTime();
-        final Thread t = new Thread(() -> {
-            try {
-                shared[0].run();
-                ok[0] = initPresent();
-                shared[1].run();
-            } catch (Throwable e) {
-                Apex.LOG.warn("Hitchless: the window's context could not start: {}", e.toString());
-            }
-            startOk = ok[0];
-            up.countDown();
-            if (!ok[0]) {
-                return;
-            }
-            try {
-                loop();
-            } catch (Throwable e) {
-                Apex.LOG.warn("Hitchless: the present thread stopped; the game takes the window back", e);
-                dead = true;
-            } finally {
-                try {
-                    if (bound) {
-                        shared[1].run();
-                        bound = false;
-                    }
-                } catch (Throwable ignored) {
-                }
-                final java.util.concurrent.CountDownLatch l = ack;
-                if (l != null) {
-                    l.countDown();
-                }
-            }
-        }, "Nyxel-Hitchless");
+        final Thread t =
+                new Thread(
+                        () -> {
+                            try {
+                                shared[0].run();
+                                ok[0] = initPresent();
+                                shared[1].run();
+                            } catch (Throwable e) {
+                                Apex.LOG.warn(
+                                        "Hitchless: the window's context could not start: {}",
+                                        e.toString());
+                            }
+                            startOk = ok[0];
+                            up.countDown();
+                            if (!ok[0]) {
+                                return;
+                            }
+                            try {
+                                loop();
+                            } catch (Throwable e) {
+                                Apex.LOG.warn(
+                                        "Hitchless: the present thread stopped; the game takes the window back",
+                                        e);
+                                dead = true;
+                            } finally {
+                                try {
+                                    if (bound) {
+                                        shared[1].run();
+                                        bound = false;
+                                    }
+                                } catch (Throwable ignored) {
+                                }
+                                final java.util.concurrent.CountDownLatch l = ack;
+                                if (l != null) {
+                                    l.countDown();
+                                }
+                            }
+                        },
+                        "Nyxel-Hitchless");
         t.setDaemon(true);
         t.setPriority(Thread.MAX_PRIORITY);
         starting = t;
@@ -446,28 +539,31 @@ public final class Hitchless {
         return true;
     }
 
-    private static final dev.apex.gl.FrameFence.Signal SIGNAL = new dev.apex.gl.FrameFence.Signal() {
-        @Override
-        public long pending() {
-            final Slot p = pending;
-            return active && p != null && sigMap != null ? p.seqFull : 0L;
-        }
-
-        @Override
-        public long done() {
-            final java.nio.ByteBuffer m = sigMap;
-            if (m == null) {
-                return sigDoneFull;
-            }
-            for (int i = 0; i < N; i++) {
-                final Slot x = RING[i];
-                if (x != null && x.seqFull > sigDoneFull && (int) SIG.getVolatile(m, x.idx * 4) == x.seq) {
-                    sigDoneFull = x.seqFull;
+    private static final dev.apex.gl.FrameFence.Signal SIGNAL =
+            new dev.apex.gl.FrameFence.Signal() {
+                @Override
+                public long pending() {
+                    final Slot p = pending;
+                    return active && p != null && sigMap != null ? p.seqFull : 0L;
                 }
-            }
-            return sigDoneFull;
-        }
-    };
+
+                @Override
+                public long done() {
+                    final java.nio.ByteBuffer m = sigMap;
+                    if (m == null) {
+                        return sigDoneFull;
+                    }
+                    for (int i = 0; i < N; i++) {
+                        final Slot x = RING[i];
+                        if (x != null
+                                && x.seqFull > sigDoneFull
+                                && (int) SIG.getVolatile(m, x.idx * 4) == x.seq) {
+                            sigDoneFull = x.seqFull;
+                        }
+                    }
+                    return sigDoneFull;
+                }
+            };
 
     public static void shutdown() {
         GpuClock.stop();
@@ -554,13 +650,19 @@ public final class Hitchless {
         if (sigBuf == 0) {
             sigBuf = (int) GL45C.glCreateBuffers();
             GL45C.glNamedBufferStorage(sigBuf, N * 4L, 0x1 | 0x40 | 0x80);
-            sigMap = ((java.nio.ByteBuffer) GL45C.glMapNamedBufferRange(sigBuf, 0L, N * 4L, 0x1 | 0x40 | 0x80)).order(java.nio.ByteOrder.nativeOrder());
+            sigMap =
+                    ((java.nio.ByteBuffer)
+                                    GL45C.glMapNamedBufferRange(
+                                            sigBuf, 0L, N * 4L, 0x1 | 0x40 | 0x80))
+                            .order(java.nio.ByteOrder.nativeOrder());
         }
         if (numTex == 0 && copyImage != null && texSubImage != null) {
             try {
                 final int t = (int) GL45C.glCreateTextures(3553);
                 GL45C.glTextureStorage2D(t, 1, GL_RGBA8, 64, 64);
-                final java.nio.ByteBuffer nums = java.nio.ByteBuffer.allocateDirect(64 * 64 * 4).order(java.nio.ByteOrder.nativeOrder());
+                final java.nio.ByteBuffer nums =
+                        java.nio.ByteBuffer.allocateDirect(64 * 64 * 4)
+                                .order(java.nio.ByteOrder.nativeOrder());
                 for (int i = 0; i < 4096; i++) {
                     nums.putInt(i * 4, i + 1);
                 }
@@ -607,8 +709,14 @@ public final class Hitchless {
     private static void findDepth(int fbo) {
         depthFmt = 0;
         try {
-            final int type = (int) GL45C.glGetNamedFramebufferAttachmentParameteri(fbo, GL_DEPTH_ATTACHMENT, 0x8CD0);
-            final int name = (int) GL45C.glGetNamedFramebufferAttachmentParameteri(fbo, GL_DEPTH_ATTACHMENT, 0x8CD1);
+            final int type =
+                    (int)
+                            GL45C.glGetNamedFramebufferAttachmentParameteri(
+                                    fbo, GL_DEPTH_ATTACHMENT, 0x8CD0);
+            final int name =
+                    (int)
+                            GL45C.glGetNamedFramebufferAttachmentParameteri(
+                                    fbo, GL_DEPTH_ATTACHMENT, 0x8CD1);
             int fmt = 0;
             if (type == GL_RENDERBUFFER) {
                 fmt = (int) GL45C.glGetNamedRenderbufferParameteri(name, 0x8D44);
@@ -620,9 +728,17 @@ public final class Hitchless {
             } else if (fmt == 0x84F9) {
                 fmt = 0x88F0;
             }
-            if (fmt == 0x81A5 || fmt == 0x81A6 || fmt == 0x81A7 || fmt == 0x8CAC || fmt == 0x88F0 || fmt == 0x8CAD) {
+            if (fmt == 0x81A5
+                    || fmt == 0x81A6
+                    || fmt == 0x81A7
+                    || fmt == 0x8CAC
+                    || fmt == 0x88F0
+                    || fmt == 0x8CAD) {
                 depthFmt = fmt;
-                depthAttach = fmt == 0x88F0 || fmt == 0x8CAD ? GL_DEPTH_STENCIL_ATTACHMENT : GL_DEPTH_ATTACHMENT;
+                depthAttach =
+                        fmt == 0x88F0 || fmt == 0x8CAD
+                                ? GL_DEPTH_STENCIL_ATTACHMENT
+                                : GL_DEPTH_ATTACHMENT;
             }
             GL11C.glGetError();
         } catch (Throwable t) {
@@ -644,7 +760,11 @@ public final class Hitchless {
         final int e = (int) GL11C.glGetError();
         if (e != 0 && errorsLogged < 20) {
             errorsLogged++;
-            Apex.LOG.warn("Hitchless: GL error 0x{} at {} ({})", Integer.toHexString(e), where, Thread.currentThread().getName());
+            Apex.LOG.warn(
+                    "Hitchless: GL error 0x{} at {} ({})",
+                    Integer.toHexString(e),
+                    where,
+                    Thread.currentThread().getName());
         }
     }
 
@@ -652,11 +772,26 @@ public final class Hitchless {
         final int st = (int) GL45C.glCheckNamedFramebufferStatus(fbo, GL_FRAMEBUFFER);
         if (st != 36053 && errorsLogged < 20) {
             errorsLogged++;
-            Apex.LOG.warn("Hitchless: {} framebuffer incomplete (0x{}) on {}", what, Integer.toHexString(st), Thread.currentThread().getName());
+            Apex.LOG.warn(
+                    "Hitchless: {} framebuffer incomplete (0x{}) on {}",
+                    what,
+                    Integer.toHexString(st),
+                    Thread.currentThread().getName());
         }
     }
 
-    static boolean blitNamed(int read, int draw, int x0, int y0, int x1, int y1, int dx0, int dy0, int dx1, int dy1, int mask) {
+    static boolean blitNamed(
+            int read,
+            int draw,
+            int x0,
+            int y0,
+            int x1,
+            int y1,
+            int dx0,
+            int dy0,
+            int dx1,
+            int dy1,
+            int mask) {
         if (blit == null) {
             return false;
         }
@@ -724,7 +859,8 @@ public final class Hitchless {
         }
         if (active && worldFrame == frameNo) {
             try {
-                final net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+                final net.minecraft.client.Minecraft mc =
+                        net.minecraft.client.Minecraft.getInstance();
                 final RenderTarget rt = mc.getRenderTarget();
                 final Slot s = drawSlot();
                 if (s != null && mc.screen == null && rt.width == s.w && rt.height == s.h) {
@@ -732,7 +868,19 @@ public final class Hitchless {
                         s.handTex = newTex(GL_RGBA8, s.w, s.h);
                         s.handFbo = fboOf(s.handTex, 0);
                     }
-                    blit.invoke(rt.frameBufferId, s.handFbo, 0, 0, s.w, s.h, 0, 0, s.w, s.h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+                    blit.invoke(
+                            rt.frameBufferId,
+                            s.handFbo,
+                            0,
+                            0,
+                            s.w,
+                            s.h,
+                            0,
+                            0,
+                            s.w,
+                            s.h,
+                            GL_COLOR_BUFFER_BIT,
+                            GL_NEAREST);
                     s.handValid = s.bobOn;
                 }
             } catch (Throwable t) {
@@ -831,8 +979,14 @@ public final class Hitchless {
         return d;
     }
 
-    private static void gatherEntities(net.minecraft.client.Minecraft mc, net.minecraft.entity.Entity cam, Slot s,
-                                       double px, double py, double pz, double td) {
+    private static void gatherEntities(
+            net.minecraft.client.Minecraft mc,
+            net.minecraft.entity.Entity cam,
+            Slot s,
+            double px,
+            double py,
+            double pz,
+            double td) {
         int n = 0;
         java.util.Arrays.fill(s.entItemT, Float.NaN);
         if (mc.world != null) {
@@ -845,9 +999,14 @@ public final class Hitchless {
                 if (en.removed) {
                     continue;
                 }
-                final double mx = en.x - en.prevTickX, my = en.y - en.prevTickY, mz = en.z - en.prevTickZ;
-                final double ex = en.prevTickX + mx * td, ey = en.prevTickY + my * td, ez = en.prevTickZ + mz * td;
-                final double d = (ex - px) * (ex - px) + (ey - py) * (ey - py) + (ez - pz) * (ez - pz);
+                final double mx = en.x - en.prevTickX,
+                        my = en.y - en.prevTickY,
+                        mz = en.z - en.prevTickZ;
+                final double ex = en.prevTickX + mx * td,
+                        ey = en.prevTickY + my * td,
+                        ez = en.prevTickZ + mz * td;
+                final double d =
+                        (ex - px) * (ex - px) + (ey - py) * (ey - py) + (ez - pz) * (ez - pz);
                 if (d > 64.0 * 64.0) {
                     continue;
                 }
@@ -888,13 +1047,16 @@ public final class Hitchless {
                 s.entNeck[at] = (float) (ey - py + en.getEyeHeight() - 0.25);
                 if (en instanceof net.minecraft.entity.living.LivingEntity le) {
                     s.entYaw[at * 2] = le.prevBodyYaw + (le.bodyYaw - le.prevBodyYaw) * (float) td;
-                    s.entYaw[at * 2 + 1] = le.prevHeadYaw + (le.headYaw - le.prevHeadYaw) * (float) td;
+                    s.entYaw[at * 2 + 1] =
+                            le.prevHeadYaw + (le.headYaw - le.prevHeadYaw) * (float) td;
                 } else {
-                    s.entYaw[at * 2] = s.entYaw[at * 2 + 1] = en.prevYaw + (en.yaw - en.prevYaw) * (float) td;
+                    s.entYaw[at * 2] =
+                            s.entYaw[at * 2 + 1] = en.prevYaw + (en.yaw - en.prevYaw) * (float) td;
                 }
                 s.entItemT[at] = Float.NaN;
                 if (en instanceof net.minecraft.entity.ItemEntity ie) {
-                    s.entItemT[at] = ((dev.apex.mixin.ItemEntityAgeAccessor) ie).nyxel$age() + (float) td;
+                    s.entItemT[at] =
+                            ((dev.apex.mixin.ItemEntityAgeAccessor) ie).nyxel$age() + (float) td;
                     s.entHover[at] = ie.hoverHeight;
                 }
             }
@@ -911,7 +1073,8 @@ public final class Hitchless {
                 if (!(o instanceof net.minecraft.block.entity.BlockEntity)) {
                     continue;
                 }
-                final net.minecraft.util.math.BlockPos bp = ((net.minecraft.block.entity.BlockEntity) o).getPos();
+                final net.minecraft.util.math.BlockPos bp =
+                        ((net.minecraft.block.entity.BlockEntity) o).getPos();
                 final double bx = bp.getX() - px, by = bp.getY() - py, bz = bp.getZ() - pz;
                 if (bx * bx + by * by + bz * bz > 32.0 * 32.0) {
                     continue;
@@ -948,7 +1111,8 @@ public final class Hitchless {
             }
             terrainSeen = drawn;
             final net.minecraft.client.render.texture.Texture atlas =
-                    mc.getTextureManager().get(net.minecraft.client.render.texture.TextureAtlas.BLOCKS_LOCATION);
+                    mc.getTextureManager()
+                            .get(net.minecraft.client.render.texture.TextureAtlas.BLOCKS_LOCATION);
             final net.minecraft.client.render.texture.DynamicTexture light =
                     ((dev.apex.mixin.LightmapAccessor) mc.gameRenderer).nyxel$lightmap();
             if (atlas == null || light == null) {
@@ -1053,12 +1217,32 @@ public final class Hitchless {
                 return;
             }
             s.turnable = grabbed && mc.screen == null && mc.getCamera() == mc.player;
-            final boolean over = beforeHand && dev.apex.mc.FramePasses.worldActive() && dev.apex.mc.FramePasses.worldWidth() == s.bw && dev.apex.mc.FramePasses.worldHeight() == s.bh;
+            final boolean over =
+                    beforeHand
+                            && dev.apex.mc.FramePasses.worldActive()
+                            && dev.apex.mc.FramePasses.worldWidth() == s.bw
+                            && dev.apex.mc.FramePasses.worldHeight() == s.bh;
             final int srcFbo = over ? dev.apex.mc.FramePasses.worldFbo() : rt.frameBufferId;
-            final int sw = over ? s.bw : s.w, sh = over ? s.bh : s.h, dx0 = over ? 0 : s.om, dy0 = over ? 0 : s.om;
-            final boolean direct = over && srcFbo == s.worldFbo && directSlot == s && directFrame == frameNo;
+            final int sw = over ? s.bw : s.w,
+                    sh = over ? s.bh : s.h,
+                    dx0 = over ? 0 : s.om,
+                    dy0 = over ? 0 : s.om;
+            final boolean direct =
+                    over && srcFbo == s.worldFbo && directSlot == s && directFrame == frameNo;
             if (!direct) {
-                blit.invoke(srcFbo, s.worldFbo, 0, 0, sw, sh, dx0, dy0, dx0 + sw, dy0 + sh, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+                blit.invoke(
+                        srcFbo,
+                        s.worldFbo,
+                        0,
+                        0,
+                        sw,
+                        sh,
+                        dx0,
+                        dy0,
+                        dx0 + sw,
+                        dy0 + sh,
+                        GL_COLOR_BUFFER_BIT,
+                        GL_NEAREST);
             }
             s.vrect[0] = dx0;
             s.vrect[1] = dy0;
@@ -1071,7 +1255,19 @@ public final class Hitchless {
                 if (depthChecks < 3) {
                     GL11C.glGetError();
                 }
-                blit.invoke(srcFbo, s.worldFbo, 0, 0, sw, sh, dx0, dy0, dx0 + sw, dy0 + sh, GL_DEPTH_BUFFER_BIT, GL_NEAREST);
+                blit.invoke(
+                        srcFbo,
+                        s.worldFbo,
+                        0,
+                        0,
+                        sw,
+                        sh,
+                        dx0,
+                        dy0,
+                        dx0 + sw,
+                        dy0 + sh,
+                        GL_DEPTH_BUFFER_BIT,
+                        GL_NEAREST);
                 if (depthChecks < 3) {
                     depthChecks++;
                     final int e = (int) GL11C.glGetError();
@@ -1087,7 +1283,11 @@ public final class Hitchless {
                 s.mv[i] = mv.get(i);
                 s.pj[i] = pj.get(i);
             }
-            s.mats = Math.abs(s.pj[11] + 1.0F) < 1.0e-3F && Math.abs(s.pj[15]) < 1.0e-3F && s.pj[0] > 0.0F && s.pj[5] > 0.0F;
+            s.mats =
+                    Math.abs(s.pj[11] + 1.0F) < 1.0e-3F
+                            && Math.abs(s.pj[15]) < 1.0e-3F
+                            && s.pj[0] > 0.0F
+                            && s.pj[5] > 0.0F;
             if (over && s.mats && !Overscan.check(s.pj[5] / s.pj[0], s.bw / (double) s.bh)) {
                 s.mats = false;
             }
@@ -1095,11 +1295,15 @@ public final class Hitchless {
             final long now = System.nanoTime();
             if (e != null) {
                 final double td = tickDelta;
-                final double px = e.prevTickX + (e.x - e.prevTickX) * td, py = e.prevTickY + (e.y - e.prevTickY) * td,
+                final double px = e.prevTickX + (e.x - e.prevTickX) * td,
+                        py = e.prevTickY + (e.y - e.prevTickY) * td,
                         pz = e.prevTickZ + (e.z - e.prevTickZ) * td;
                 final double dt = (now - lastPosAt) / 1.0e9;
                 final double dx = px - lastPx, dy = py - lastPy, dz = pz - lastPz;
-                if (lastPosAt == 0L || dt > 0.2 || dt <= 0.0 || dx * dx + dy * dy + dz * dz > 64.0) {
+                if (lastPosAt == 0L
+                        || dt > 0.2
+                        || dt <= 0.0
+                        || dx * dx + dy * dy + dz * dz > 64.0) {
                     velX = velY = velZ = 0.0;
                 } else if (dt > 2.0e-4) {
                     final double a = Math.min(1.0, dt / 0.03);
@@ -1142,11 +1346,22 @@ public final class Hitchless {
             if (System.nanoTime() - fireUvAt > 1_000_000_000L) {
                 fireUvAt = System.nanoTime();
                 try {
-                    final net.minecraft.client.render.texture.TextureAtlas atlas = mc.getBlocksAtlas();
-                    final net.minecraft.client.render.texture.TextureAtlasSprite f0 = atlas.getSprite("minecraft:blocks/fire_layer_0"),
+                    final net.minecraft.client.render.texture.TextureAtlas atlas =
+                            mc.getBlocksAtlas();
+                    final net.minecraft.client.render.texture.TextureAtlasSprite
+                            f0 = atlas.getSprite("minecraft:blocks/fire_layer_0"),
                             f1 = atlas.getSprite("minecraft:blocks/fire_layer_1");
-                    HitchShadow.fireSprites(new float[] {f0.getUMin(), f0.getVMin(), f0.getUMax(), f0.getVMax(), f1.getUMin(),
-                            f1.getVMin(), f1.getUMax(), f1.getVMax()});
+                    HitchShadow.fireSprites(
+                            new float[] {
+                                f0.getUMin(),
+                                f0.getVMin(),
+                                f0.getUMax(),
+                                f0.getVMax(),
+                                f1.getUMin(),
+                                f1.getVMin(),
+                                f1.getUMax(),
+                                f1.getVMax()
+                            });
                 } catch (Throwable ignored) {
                 }
             }
@@ -1160,8 +1375,11 @@ public final class Hitchless {
             HitchWorld.snapHud(mc);
             s.handValid = false;
             s.bobOn = false;
-            if (e instanceof net.minecraft.entity.living.player.PlayerEntity && mc.options.viewBobbing && mc.options.perspective == 0) {
-                final net.minecraft.entity.living.player.PlayerEntity pl = (net.minecraft.entity.living.player.PlayerEntity) e;
+            if (e instanceof net.minecraft.entity.living.player.PlayerEntity
+                    && mc.options.viewBobbing
+                    && mc.options.perspective == 0) {
+                final net.minecraft.entity.living.player.PlayerEntity pl =
+                        (net.minecraft.entity.living.player.PlayerEntity) e;
                 s.bobWalk = pl.horizontalVelocity;
                 s.bobWalkPrev = pl.prevHorizontalSpeed;
                 s.bobAmt = pl.strideDistance;
@@ -1171,7 +1389,8 @@ public final class Hitchless {
             s.rainValid = rainSlot == s && rainDone;
             if (s.rainValid) {
                 try {
-                    final net.minecraft.util.math.BlockPos cp = new net.minecraft.util.math.BlockPos(s.camX, s.camY, s.camZ);
+                    final net.minecraft.util.math.BlockPos cp =
+                            new net.minecraft.util.math.BlockPos(s.camX, s.camY, s.camZ);
                     s.snow = mc.world.getBiome(cp).getTemperature(cp) < 0.15F;
                 } catch (Throwable ignored) {
                     s.snow = false;
@@ -1188,8 +1407,11 @@ public final class Hitchless {
             s.entSkipped = ReplayGame.endFrame();
             s.skippedIds = ReplayGame.lastSkipped();
             for (int i = 0; i < ENT_MAX; i++) {
-                s.shadow[i] = (i < s.entCount) && s.entRef[i] instanceof net.minecraft.entity.Entity
-                        ? Tableau.shadowOf((net.minecraft.entity.Entity) s.entRef[i], tickDelta) : null;
+                s.shadow[i] =
+                        (i < s.entCount) && s.entRef[i] instanceof net.minecraft.entity.Entity
+                                ? Tableau.shadowOf(
+                                        (net.minecraft.entity.Entity) s.entRef[i], tickDelta)
+                                : null;
             }
             try {
                 s.fog.on = dev.apex.terrain.Fog.fogEnabled();
@@ -1197,7 +1419,8 @@ public final class Hitchless {
                 s.fog.start = dev.apex.terrain.Fog.fogStart();
                 s.fog.end = dev.apex.terrain.Fog.fogEnd();
                 s.fog.density = dev.apex.terrain.Fog.fogDensity();
-                final dev.apex.mixin.GameRendererLightInvoker gr = (dev.apex.mixin.GameRendererLightInvoker) mc.gameRenderer;
+                final dev.apex.mixin.GameRendererLightInvoker gr =
+                        (dev.apex.mixin.GameRendererLightInvoker) mc.gameRenderer;
                 s.fog.r = gr.nyxel$fogRed();
                 s.fog.g = gr.nyxel$fogGreen();
                 s.fog.b = gr.nyxel$fogBlue();
@@ -1233,7 +1456,10 @@ public final class Hitchless {
             return false;
         }
         try {
-            if (RING[0] == null || rt.width != ringW || rt.height != ringH || Overscan.margin(rt.height) != ringM) {
+            if (RING[0] == null
+                    || rt.width != ringW
+                    || rt.height != ringH
+                    || Overscan.margin(rt.height) != ringM) {
                 rebuild(rt);
             }
             final Slot s = drawSlot();
@@ -1242,7 +1468,19 @@ public final class Hitchless {
                 frameNo++;
                 return true;
             }
-            blit.invoke(rt.frameBufferId, s.copyFbo, 0, 0, s.w, s.h, 0, 0, s.w, s.h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+            blit.invoke(
+                    rt.frameBufferId,
+                    s.copyFbo,
+                    0,
+                    0,
+                    s.w,
+                    s.h,
+                    0,
+                    0,
+                    s.w,
+                    s.h,
+                    GL_COLOR_BUFFER_BIT,
+                    GL_NEAREST);
             if (frameNo < 3) {
                 check("frame copy");
             }
@@ -1312,7 +1550,22 @@ public final class Hitchless {
             if (numTex != 0) {
                 final int v = (int) ((full - 1L) % 4096L) + 1;
                 s.seq = v;
-                copyImage.invoke(numTex, 3553, 0, (v - 1) & 63, (v - 1) >> 6, 0, s.tex, 3553, 0, 0, s.h, 0, 1, 1, 1);
+                copyImage.invoke(
+                        numTex,
+                        3553,
+                        0,
+                        (v - 1) & 63,
+                        (v - 1) >> 6,
+                        0,
+                        s.tex,
+                        3553,
+                        0,
+                        0,
+                        s.h,
+                        0,
+                        1,
+                        1,
+                        1);
             } else {
                 final int seq = seqNext++;
                 if (seqNext == 0) {
@@ -1323,7 +1576,8 @@ public final class Hitchless {
                 GL44C.glClearTexSubImage(s.tex, 0, 0, s.h, 0, 1, 1, 1, 6408, 5121, SEQ);
             }
             GL15C.glBindBuffer(35051, sigBuf);
-            GL45C.glGetTextureSubImage(s.tex, 0, 0, s.h, 0, 1, 1, 1, 6408, 5121, 4, (long) (s.idx * 4));
+            GL45C.glGetTextureSubImage(
+                    s.tex, 0, 0, s.h, 0, 1, 1, 1, 6408, 5121, 4, (long) (s.idx * 4));
             GL15C.glBindBuffer(35051, 0);
             s.fence = 0L;
             for (int h = 0; h < 4; h++) {
@@ -1390,12 +1644,17 @@ public final class Hitchless {
             stQuiet = false;
             return false;
         }
-        final double x = c.prevTickX + (c.x - c.prevTickX) * f, y = c.prevTickY + (c.y - c.prevTickY) * f, z = c.prevTickZ + (c.z - c.prevTickZ) * f;
-        final double yaw = c.prevYaw + (c.yaw - c.prevYaw) * f, pitch = c.prevPitch + (c.pitch - c.prevPitch) * f;
+        final double x = c.prevTickX + (c.x - c.prevTickX) * f,
+                y = c.prevTickY + (c.y - c.prevTickY) * f,
+                z = c.prevTickZ + (c.z - c.prevTickZ) * f;
+        final double yaw = c.prevYaw + (c.yaw - c.prevYaw) * f,
+                pitch = c.prevPitch + (c.pitch - c.prevPitch) * f;
         final long now = System.nanoTime();
         final long wt = mc.world.getTime();
-        final boolean camSame = stAt != 0L && x == stX && y == stY && z == stZ && yaw == stYaw && pitch == stPitch;
-        final double period = Vblank.ready() && Vblank.period() > 0.0 ? Vblank.period() : 1.0e9 / 60.0;
+        final boolean camSame =
+                stAt != 0L && x == stX && y == stY && z == stZ && yaw == stYaw && pitch == stPitch;
+        final double period =
+                Vblank.ready() && Vblank.period() > 0.0 ? Vblank.period() : 1.0e9 / 60.0;
         final boolean draw;
         if (!camSame) {
             draw = true;
@@ -1416,11 +1675,18 @@ public final class Hitchless {
             return true;
         }
         final int fl = Quiet.take(mc);
-        final long de = Legion.takeDigest(), dl = LabelGpu.takeDigest(), db = BeBatch.takeDigest() * 31L + ChestBatch.takeDigest();
-        boolean q = camSame && de == stDigestE && dl == stDigestL && db == stDigestB && fl == 0 && Quiet.terrainSeq == stTerrain;
+        final long de = Legion.takeDigest(),
+                dl = LabelGpu.takeDigest(),
+                db = BeBatch.takeDigest() * 31L + ChestBatch.takeDigest();
+        boolean q =
+                camSame
+                        && de == stDigestE
+                        && dl == stDigestL
+                        && db == stDigestB
+                        && fl == 0
+                        && Quiet.terrainSeq == stTerrain;
         if (stAt != 0L) {
-            for (int i = 4; i <= 9; i++) {
-            }
+            for (int i = 4; i <= 9; i++) {}
         }
         stQuiet = q;
         stDigestE = de;
@@ -1449,7 +1715,9 @@ public final class Hitchless {
             return 2;
         }
         final int hd = 5 - Math.max(2, Math.min(5, ApexConfig.gateDepth));
-        if (histN >= 5 - hd && sigMap != null && (int) SIG.getVolatile(sigMap, histIdx[hd] * 4) != histSeq[hd]) {
+        if (histN >= 5 - hd
+                && sigMap != null
+                && (int) SIG.getVolatile(sigMap, histIdx[hd] * 4) != histSeq[hd]) {
             if (gateSince == 0L) {
                 gateSince = now;
             }
@@ -1479,6 +1747,7 @@ public final class Hitchless {
         }
         return 0;
     }
+
     private static long lastSkipNs;
     private static double frameIntervalNs = 1_000_000.0;
     private static long lastFrameNs;
@@ -1520,7 +1789,8 @@ public final class Hitchless {
             if (dev.apex.gl.FrameFence.fencedNow()) {
                 lastFlushNs = fn;
                 unflushed = false;
-            } else if (fn - lastFlushNs >= pickupGapNs || fn + (long) (frameIntervalNs * 1.25) >= pickupDueNs) {
+            } else if (fn - lastFlushNs >= pickupGapNs
+                    || fn + (long) (frameIntervalNs * 1.25) >= pickupDueNs) {
                 GL11C.glFlush();
                 lastFlushNs = fn;
                 unflushed = false;
@@ -1550,135 +1820,161 @@ public final class Hitchless {
     }
 
     private static void off(Throwable t) {
-        Apex.LOG.warn("Hitchless: stopped after an error on the game thread, the game presents as before", t);
+        Apex.LOG.warn(
+                "Hitchless: stopped after an error on the game thread, the game presents as before",
+                t);
         failed = true;
         shutdown();
     }
 
     private static int uMEntCtr, uMEntRot, uMUseFlow, uMFlowK, uMRainFall, uMPj11;
     private static int uLShift, uLEase, uLBsize, uLOff, uLVrect, uMVrect, uTVrect, uSOff, uSVrect;
-    private static int vao, progLate, uLM, uLTan, uLSize, uLMode, progMesh, uMIvp, uMW, uMDelta, uMGridW, uMStep, uMSize,
-            uMEntCount, uMEntMin, uMEntMax, uMEntVel, uMTSec, uMMv0, uMLayer, uMDilate;
+    private static int vao,
+            progLate,
+            uLM,
+            uLTan,
+            uLSize,
+            uLMode,
+            progMesh,
+            uMIvp,
+            uMW,
+            uMDelta,
+            uMGridW,
+            uMStep,
+            uMSize,
+            uMEntCount,
+            uMEntMin,
+            uMEntMax,
+            uMEntVel,
+            uMTSec,
+            uMMv0,
+            uMLayer,
+            uMDilate;
     private static boolean meshOk;
 
-    private static final String VS = "#version 150\n"
-            + "void main() { vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }\n";
-    private static final String FS = "#version 150\n"
-            + "uniform sampler2D frame; uniform sampler2D world; uniform sampler2D warped;\n"
-            + "uniform mat3 M; uniform vec2 tanHalf; uniform vec2 size; uniform int mode; uniform float shiftPx; uniform int ease;\n"
-            + "uniform vec2 bsize; uniform vec2 off; uniform vec4 vrect;\n"
-            + "uniform sampler2D handT; uniform int handOn; uniform vec2 handShift; uniform sampler2D handL; uniform int handLOn;\n"
-            + "uniform vec4 chatRect; uniform float chatShift; uniform vec4 erase0; uniform vec4 erase1; uniform vec2 center; uniform float keepR;\n"
-            + "out vec4 color;\n"
-            + "bool inR(vec2 p, vec4 r) { return p.x >= r.x && p.x < r.z && p.y >= r.y && p.y < r.w; }\n"
-            + "bool dif(vec3 a, vec3 b) { return any(greaterThan(abs(a - b), vec3(0.5 / 255.0))); }\n"
-            + "vec3 turned() {\n"
-            + "  vec2 q = gl_FragCoord.xy + off;\n"
-            + "  vec2 ndc = q / bsize * 2.0 - 1.0;\n"
-            + "  vec3 d0 = M * vec3(ndc * tanHalf, -1.0);\n"
-            + "  if (d0.z > -1e-4) return vec3(0.0);\n"
-            + "  vec2 p = ((d0.xy / -d0.z) / tanHalf * 0.5 + 0.5) * bsize;\n"
-            + "  if (ease != 0) {\n"
-            + "    vec2 d = p - q;\n"
-            + "    vec2 e = vec2(d.x < 0.0 ? q.x - vrect.x : vrect.z - q.x, d.y < 0.0 ? q.y - vrect.y : vrect.w - q.y);\n"
-            + "    vec2 w = clamp(e / max(2.0 * abs(d), vec2(1.0)), 0.0, 1.0);\n"
-            + "    p = q + d * w;\n"
-            + "  }\n"
-            + "  ivec2 tp = ivec2(clamp(p, vrect.xy, vrect.zw - 1.0));\n"
-            + "  return mode == 6 ? texelFetch(warped, tp, 0).rgb : texelFetch(world, tp, 0).rgb;\n"
-            + "}\n"
-            + "void main() {\n"
-            + "  if (mode == 3) { color = vec4(turned(), 1.0); return; }\n"
-            + "  ivec2 p = ivec2(gl_FragCoord.xy);\n"
-            + "  ivec2 q = ivec2(gl_FragCoord.xy + off);\n"
-            + "  ivec2 ph = p; bool hud = true;\n"
-            + "  if (chatShift > 0.0 && inR(vec2(p), chatRect)) { ph = p - ivec2(0, int(chatShift)); if (float(ph.y) < chatRect.y) hud = false; }\n"
-            + "  if ((inR(vec2(p), erase0) || inR(vec2(p), erase1)) && length(vec2(p) - center) > keepR) hud = false;\n"
-            + "  vec3 f = texelFetch(frame, ph, 0).rgb;\n"
-            + "  vec3 w = texelFetch(world, q, 0).rgb;\n"
-            + "  if (handLOn != 0) {\n"
-            + "    if (hud && dif(f, texelFetch(handT, ph, 0).rgb)) { color = vec4(f, 1.0); return; }\n"
-            + "    vec4 hl = texelFetch(handL, p, 0);\n"
-            + "    if (hl.a > 0.004) {\n"
-            + "      vec3 under = mode == 2 ? texelFetch(warped, q, 0).rgb : turned();\n"
-            + "      color = vec4(hl.a > 0.99 ? hl.rgb : hl.rgb + under * (1.0 - hl.a), 1.0); return;\n"
-            + "    }\n"
-            + "  } else if (handOn != 0) {\n"
-            + "    if (hud && dif(f, texelFetch(handT, ph, 0).rgb)) { color = vec4(f, 1.0); return; }\n"
-            + "    ivec2 hp = clamp(p - ivec2(handShift), ivec2(0), ivec2(size) - 1);\n"
-            + "    vec3 hh = texelFetch(handT, hp, 0).rgb;\n"
-            + "    if (dif(hh, texelFetch(world, hp + ivec2(off), 0).rgb)) { color = vec4(hh, 1.0); return; }\n"
-            + "  } else if (hud && dif(f, texelFetch(world, ph + ivec2(off), 0).rgb)) { color = vec4(f, 1.0); return; }\n"
-            + "  if (mode == 5) { color = vec4(texelFetch(world, ivec2(clamp(vec2(q) - vec2(shiftPx, 0.0), vrect.xy, vrect.zw - 1.0)), 0).rgb, 1.0); return; }\n"
-            + "  color = vec4(mode == 2 ? texelFetch(warped, q, 0).rgb : turned(), 1.0);\n"
-            + "}\n";
-    private static final String VS_MESH = "#version 150\n"
-            + "uniform sampler2D depthT; uniform mat4 IVP; uniform mat4 W; uniform mat4 MV0; uniform vec3 delta; uniform int gridW;"
-            + " uniform float stepPx; uniform vec2 size; uniform int layer; uniform float dilatePx; uniform vec4 vrect;\n"
-            + "uniform sampler2D flowT; uniform int useFlow; uniform float flowK;\n"
-            + "uniform int entCount; uniform vec3 entMin[48]; uniform vec3 entMax[48]; uniform vec3 entVel[48]; uniform vec3 entCtr[48]; uniform vec3 entRot[48]; uniform float tSec;\n"
-            + "out vec2 uvV; out float zV; out float boxV; out float shV;\n"
-            + "uniform float rainFall; uniform float pj11;\n"
-            + "void main() {\n"
-            + "  int q = gl_VertexID / 6; int c = gl_VertexID - q * 6;\n"
-            + "  int gx = q - (q / gridW) * gridW; int gy = q / gridW;\n"
-            + "  int ox = (c == 1 || c == 3 || c == 4) ? 1 : 0;\n"
-            + "  int oy = (c == 2 || c == 4 || c == 5) ? 1 : 0;\n"
-            + "  vec2 pix = vrect.xy + min(vec2(float(gx + ox), float(gy + oy)) * stepPx, vrect.zw - vrect.xy);\n"
-            + "  ivec2 tp = clamp(ivec2(pix), ivec2(vrect.xy), ivec2(vrect.zw) - 1);\n"
-            + "  float d = texelFetch(depthT, tp, 0).r;\n"
-            + "  vec2 src = pix;\n"
-            + "  if (layer == 0) {\n"
-            + "    for (int i = 0; i < 12; i++) {\n"
-            + "      vec2 dir = vec2(cos(float(i) * 0.5235988), sin(float(i) * 0.5235988));\n"
-            + "      for (int j = 1; j <= 2; j++) {\n"
-            + "        ivec2 qi = clamp(ivec2(pix + dir * dilatePx * 0.5 * float(j)), ivec2(vrect.xy), ivec2(vrect.zw) - 1);\n"
-            + "        float dq = texelFetch(depthT, qi, 0).r;\n"
-            + "        if (dq > d) { d = dq; src = vec2(qi) + 0.5; }\n"
-            + "      }\n"
-            + "    }\n"
-            + "  }\n"
-            + "  uvV = clamp(src / size, vec2(0.0), vec2(1.0));\n"
-            + "  vec4 v = IVP * vec4(pix / size * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);\n"
-            + "  vec3 rel = v.xyz / v.w;\n"
-            + "  zV = -(MV0 * vec4(rel, 1.0)).z;\n"
-            + "  vec3 move = vec3(0.0); boxV = 0.0;\n"
-            + "  for (int i = 0; i < entCount; i++) {\n"
-            + "    if (all(greaterThanEqual(rel, entMin[i])) && all(lessThanEqual(rel, entMax[i]))) {\n"
-            + "      vec3 q = rel - entCtr[i];\n"
-            + "      float a = q.y > entRot[i].z ? entRot[i].y : entRot[i].x;\n"
-            + "      if (rel.y > entMax[i].y - 0.58) a = 0.0;\n"
-            + "      float c = cos(a), s = sin(a);\n"
-            + "      vec3 r = vec3(c * q.x + s * q.z, q.y, -s * q.x + c * q.z);\n"
-            + "      move = (r - q) + entVel[i] * tSec; boxV = 1.0; break;\n"
-            + "    }\n"
-            + "  }\n"
-            + "  gl_Position = W * vec4(rel + move - delta, 1.0);\n"
-            + "  if (layer == 3) gl_Position.z -= 0.0005 * gl_Position.w;\n"
-            + "  shV = layer == 4 ? rainFall * 0.5 * pj11 / max(zV, 0.05) : 0.0;\n"
-            + "  if (useFlow != 0) {\n"
-            + "    vec2 o = texelFetch(flowT, ivec2(src / 16.0), 0).xy * 2.0;\n"
-            + "    vec2 m = -o * flowK; float l = length(m); if (l > 64.0) m *= 64.0 / l;\n"
-            + "    gl_Position.xy += m / size * 2.0 * gl_Position.w;\n"
-            + "  }\n"
-            + "}\n";
-    private static final String GS_MESH = "#version 150\n"
-            + "layout(triangles) in; layout(triangle_strip, max_vertices = 3) out;\n"
-            + "in vec2 uvV[]; in float zV[]; in float boxV[]; in float shV[]; out vec2 uv; out float sh; uniform int layer;\n"
-            + "void main() {\n"
-            + "  if (layer == 2 && (boxV[0] < 0.5 || boxV[1] < 0.5 || boxV[2] < 0.5)) return;\n"
-            + "  if (layer == 1 || layer == 2) {\n"
-            + "    float lo = min(zV[0], min(zV[1], zV[2])), hi = max(zV[0], max(zV[1], zV[2]));\n"
-            + "    if (hi - lo > 0.3 && hi > lo * 1.08) return;\n"
-            + "  }\n"
-            + "  for (int i = 0; i < 3; i++) { gl_Position = gl_in[i].gl_Position; uv = uvV[i]; sh = shV[i]; EmitVertex(); }\n"
-            + "  EndPrimitive();\n"
-            + "}\n";
-    private static final String FS_MESH = "#version 150\n"
-            + "uniform sampler2D world; uniform int layer; in vec2 uv; in float sh; out vec4 color;\n"
-            + "void main() { vec4 c = texture(world, layer == 4 ? vec2(uv.x, fract(uv.y + sh)) : uv);\n"
-            + "  if (layer == 3 || layer == 4) { if (c.a < 0.004) discard; color = c.a > 0.5 && layer == 3 ? vec4(c.rgb, 1.0) : c; }\n"
-            + "  else color = vec4(c.rgb, 1.0); }\n";
+    private static final String VS =
+            "#version 150\n"
+                    + "void main() { vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }\n";
+    private static final String FS =
+            "#version 150\n"
+                    + "uniform sampler2D frame; uniform sampler2D world; uniform sampler2D warped;\n"
+                    + "uniform mat3 M; uniform vec2 tanHalf; uniform vec2 size; uniform int mode; uniform float shiftPx; uniform int ease;\n"
+                    + "uniform vec2 bsize; uniform vec2 off; uniform vec4 vrect;\n"
+                    + "uniform sampler2D handT; uniform int handOn; uniform vec2 handShift; uniform sampler2D handL; uniform int handLOn;\n"
+                    + "uniform vec4 chatRect; uniform float chatShift; uniform vec4 erase0; uniform vec4 erase1; uniform vec2 center; uniform float keepR;\n"
+                    + "out vec4 color;\n"
+                    + "bool inR(vec2 p, vec4 r) { return p.x >= r.x && p.x < r.z && p.y >= r.y && p.y < r.w; }\n"
+                    + "bool dif(vec3 a, vec3 b) { return any(greaterThan(abs(a - b), vec3(0.5 / 255.0))); }\n"
+                    + "vec3 turned() {\n"
+                    + "  vec2 q = gl_FragCoord.xy + off;\n"
+                    + "  vec2 ndc = q / bsize * 2.0 - 1.0;\n"
+                    + "  vec3 d0 = M * vec3(ndc * tanHalf, -1.0);\n"
+                    + "  if (d0.z > -1e-4) return vec3(0.0);\n"
+                    + "  vec2 p = ((d0.xy / -d0.z) / tanHalf * 0.5 + 0.5) * bsize;\n"
+                    + "  if (ease != 0) {\n"
+                    + "    vec2 d = p - q;\n"
+                    + "    vec2 e = vec2(d.x < 0.0 ? q.x - vrect.x : vrect.z - q.x, d.y < 0.0 ? q.y - vrect.y : vrect.w - q.y);\n"
+                    + "    vec2 w = clamp(e / max(2.0 * abs(d), vec2(1.0)), 0.0, 1.0);\n"
+                    + "    p = q + d * w;\n"
+                    + "  }\n"
+                    + "  ivec2 tp = ivec2(clamp(p, vrect.xy, vrect.zw - 1.0));\n"
+                    + "  return mode == 6 ? texelFetch(warped, tp, 0).rgb : texelFetch(world, tp, 0).rgb;\n"
+                    + "}\n"
+                    + "void main() {\n"
+                    + "  if (mode == 3) { color = vec4(turned(), 1.0); return; }\n"
+                    + "  ivec2 p = ivec2(gl_FragCoord.xy);\n"
+                    + "  ivec2 q = ivec2(gl_FragCoord.xy + off);\n"
+                    + "  ivec2 ph = p; bool hud = true;\n"
+                    + "  if (chatShift > 0.0 && inR(vec2(p), chatRect)) { ph = p - ivec2(0, int(chatShift)); if (float(ph.y) < chatRect.y) hud = false; }\n"
+                    + "  if ((inR(vec2(p), erase0) || inR(vec2(p), erase1)) && length(vec2(p) - center) > keepR) hud = false;\n"
+                    + "  vec3 f = texelFetch(frame, ph, 0).rgb;\n"
+                    + "  vec3 w = texelFetch(world, q, 0).rgb;\n"
+                    + "  if (handLOn != 0) {\n"
+                    + "    if (hud && dif(f, texelFetch(handT, ph, 0).rgb)) { color = vec4(f, 1.0); return; }\n"
+                    + "    vec4 hl = texelFetch(handL, p, 0);\n"
+                    + "    if (hl.a > 0.004) {\n"
+                    + "      vec3 under = mode == 2 ? texelFetch(warped, q, 0).rgb : turned();\n"
+                    + "      color = vec4(hl.a > 0.99 ? hl.rgb : hl.rgb + under * (1.0 - hl.a), 1.0); return;\n"
+                    + "    }\n"
+                    + "  } else if (handOn != 0) {\n"
+                    + "    if (hud && dif(f, texelFetch(handT, ph, 0).rgb)) { color = vec4(f, 1.0); return; }\n"
+                    + "    ivec2 hp = clamp(p - ivec2(handShift), ivec2(0), ivec2(size) - 1);\n"
+                    + "    vec3 hh = texelFetch(handT, hp, 0).rgb;\n"
+                    + "    if (dif(hh, texelFetch(world, hp + ivec2(off), 0).rgb)) { color = vec4(hh, 1.0); return; }\n"
+                    + "  } else if (hud && dif(f, texelFetch(world, ph + ivec2(off), 0).rgb)) { color = vec4(f, 1.0); return; }\n"
+                    + "  if (mode == 5) { color = vec4(texelFetch(world, ivec2(clamp(vec2(q) - vec2(shiftPx, 0.0), vrect.xy, vrect.zw - 1.0)), 0).rgb, 1.0); return; }\n"
+                    + "  color = vec4(mode == 2 ? texelFetch(warped, q, 0).rgb : turned(), 1.0);\n"
+                    + "}\n";
+    private static final String VS_MESH =
+            "#version 150\n"
+                    + "uniform sampler2D depthT; uniform mat4 IVP; uniform mat4 W; uniform mat4 MV0; uniform vec3 delta; uniform int gridW;"
+                    + " uniform float stepPx; uniform vec2 size; uniform int layer; uniform float dilatePx; uniform vec4 vrect;\n"
+                    + "uniform sampler2D flowT; uniform int useFlow; uniform float flowK;\n"
+                    + "uniform int entCount; uniform vec3 entMin[48]; uniform vec3 entMax[48]; uniform vec3 entVel[48]; uniform vec3 entCtr[48]; uniform vec3 entRot[48]; uniform float tSec;\n"
+                    + "out vec2 uvV; out float zV; out float boxV; out float shV;\n"
+                    + "uniform float rainFall; uniform float pj11;\n"
+                    + "void main() {\n"
+                    + "  int q = gl_VertexID / 6; int c = gl_VertexID - q * 6;\n"
+                    + "  int gx = q - (q / gridW) * gridW; int gy = q / gridW;\n"
+                    + "  int ox = (c == 1 || c == 3 || c == 4) ? 1 : 0;\n"
+                    + "  int oy = (c == 2 || c == 4 || c == 5) ? 1 : 0;\n"
+                    + "  vec2 pix = vrect.xy + min(vec2(float(gx + ox), float(gy + oy)) * stepPx, vrect.zw - vrect.xy);\n"
+                    + "  ivec2 tp = clamp(ivec2(pix), ivec2(vrect.xy), ivec2(vrect.zw) - 1);\n"
+                    + "  float d = texelFetch(depthT, tp, 0).r;\n"
+                    + "  vec2 src = pix;\n"
+                    + "  if (layer == 0) {\n"
+                    + "    for (int i = 0; i < 12; i++) {\n"
+                    + "      vec2 dir = vec2(cos(float(i) * 0.5235988), sin(float(i) * 0.5235988));\n"
+                    + "      for (int j = 1; j <= 2; j++) {\n"
+                    + "        ivec2 qi = clamp(ivec2(pix + dir * dilatePx * 0.5 * float(j)), ivec2(vrect.xy), ivec2(vrect.zw) - 1);\n"
+                    + "        float dq = texelFetch(depthT, qi, 0).r;\n"
+                    + "        if (dq > d) { d = dq; src = vec2(qi) + 0.5; }\n"
+                    + "      }\n"
+                    + "    }\n"
+                    + "  }\n"
+                    + "  uvV = clamp(src / size, vec2(0.0), vec2(1.0));\n"
+                    + "  vec4 v = IVP * vec4(pix / size * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);\n"
+                    + "  vec3 rel = v.xyz / v.w;\n"
+                    + "  zV = -(MV0 * vec4(rel, 1.0)).z;\n"
+                    + "  vec3 move = vec3(0.0); boxV = 0.0;\n"
+                    + "  for (int i = 0; i < entCount; i++) {\n"
+                    + "    if (all(greaterThanEqual(rel, entMin[i])) && all(lessThanEqual(rel, entMax[i]))) {\n"
+                    + "      vec3 q = rel - entCtr[i];\n"
+                    + "      float a = q.y > entRot[i].z ? entRot[i].y : entRot[i].x;\n"
+                    + "      if (rel.y > entMax[i].y - 0.58) a = 0.0;\n"
+                    + "      float c = cos(a), s = sin(a);\n"
+                    + "      vec3 r = vec3(c * q.x + s * q.z, q.y, -s * q.x + c * q.z);\n"
+                    + "      move = (r - q) + entVel[i] * tSec; boxV = 1.0; break;\n"
+                    + "    }\n"
+                    + "  }\n"
+                    + "  gl_Position = W * vec4(rel + move - delta, 1.0);\n"
+                    + "  if (layer == 3) gl_Position.z -= 0.0005 * gl_Position.w;\n"
+                    + "  shV = layer == 4 ? rainFall * 0.5 * pj11 / max(zV, 0.05) : 0.0;\n"
+                    + "  if (useFlow != 0) {\n"
+                    + "    vec2 o = texelFetch(flowT, ivec2(src / 16.0), 0).xy * 2.0;\n"
+                    + "    vec2 m = -o * flowK; float l = length(m); if (l > 64.0) m *= 64.0 / l;\n"
+                    + "    gl_Position.xy += m / size * 2.0 * gl_Position.w;\n"
+                    + "  }\n"
+                    + "}\n";
+    private static final String GS_MESH =
+            "#version 150\n"
+                    + "layout(triangles) in; layout(triangle_strip, max_vertices = 3) out;\n"
+                    + "in vec2 uvV[]; in float zV[]; in float boxV[]; in float shV[]; out vec2 uv; out float sh; uniform int layer;\n"
+                    + "void main() {\n"
+                    + "  if (layer == 2 && (boxV[0] < 0.5 || boxV[1] < 0.5 || boxV[2] < 0.5)) return;\n"
+                    + "  if (layer == 1 || layer == 2) {\n"
+                    + "    float lo = min(zV[0], min(zV[1], zV[2])), hi = max(zV[0], max(zV[1], zV[2]));\n"
+                    + "    if (hi - lo > 0.3 && hi > lo * 1.08) return;\n"
+                    + "  }\n"
+                    + "  for (int i = 0; i < 3; i++) { gl_Position = gl_in[i].gl_Position; uv = uvV[i]; sh = shV[i]; EmitVertex(); }\n"
+                    + "  EndPrimitive();\n"
+                    + "}\n";
+    private static final String FS_MESH =
+            "#version 150\n"
+                    + "uniform sampler2D world; uniform int layer; in vec2 uv; in float sh; out vec4 color;\n"
+                    + "void main() { vec4 c = texture(world, layer == 4 ? vec2(uv.x, fract(uv.y + sh)) : uv);\n"
+                    + "  if (layer == 3 || layer == 4) { if (c.a < 0.004) discard; color = c.a > 0.5 && layer == 3 ? vec4(c.rgb, 1.0) : c; }\n"
+                    + "  else color = vec4(c.rgb, 1.0); }\n";
 
     private static int shader(int type, String src) throws Throwable {
         final int s = (int) GL20C.glCreateShader(type);
@@ -1710,7 +2006,8 @@ public final class Hitchless {
 
     private static boolean initPresent() {
         try {
-            final Object caps = Class.forName("org.lwjgl.opengl.GL").getMethod("getCapabilities").invoke(null);
+            final Object caps =
+                    Class.forName("org.lwjgl.opengl.GL").getMethod("getCapabilities").invoke(null);
             final boolean gl45 = caps.getClass().getField("OpenGL45").getBoolean(caps);
             final boolean gl32 = caps.getClass().getField("OpenGL32").getBoolean(caps);
             if (!gl45 || !gl32) {
@@ -1718,9 +2015,12 @@ public final class Hitchless {
             }
             progLate = program(VS, FS);
             GL20C.glUseProgram(progLate);
-            GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progLate, (CharSequence) "frame"), 0);
-            GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progLate, (CharSequence) "world"), 1);
-            GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progLate, (CharSequence) "warped"), 2);
+            GL20C.glUniform1i(
+                    (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "frame"), 0);
+            GL20C.glUniform1i(
+                    (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "world"), 1);
+            GL20C.glUniform1i(
+                    (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "warped"), 2);
             uLM = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "M");
             uLTan = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "tanHalf");
             uLSize = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "size");
@@ -1730,9 +2030,11 @@ public final class Hitchless {
             uLBsize = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "bsize");
             uLOff = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "off");
             uLVrect = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "vrect");
-            GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progLate, (CharSequence) "handT"), 4);
+            GL20C.glUniform1i(
+                    (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "handT"), 4);
             uLHandOn = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "handOn");
-            GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progLate, (CharSequence) "handL"), 5);
+            GL20C.glUniform1i(
+                    (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "handL"), 5);
             uLHandLOn = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "handLOn");
             uLHandShift = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "handShift");
             uLChatRect = (int) GL20C.glGetUniformLocation(progLate, (CharSequence) "chatRect");
@@ -1745,8 +2047,10 @@ public final class Hitchless {
             try {
                 progMesh = program(VS_MESH, GS_MESH, FS_MESH);
                 GL20C.glUseProgram(progMesh);
-                GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "depthT"), 3);
-                GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "world"), 1);
+                GL20C.glUniform1i(
+                        (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "depthT"), 3);
+                GL20C.glUniform1i(
+                        (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "world"), 1);
                 uMIvp = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "IVP");
                 uMW = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "W");
                 uMDelta = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "delta");
@@ -1766,7 +2070,8 @@ public final class Hitchless {
                 uMVrect = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "vrect");
                 uMRainFall = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "rainFall");
                 uMPj11 = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "pj11");
-                GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "flowT"), 5);
+                GL20C.glUniform1i(
+                        (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "flowT"), 5);
                 uMUseFlow = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "useFlow");
                 uMFlowK = (int) GL20C.glGetUniformLocation(progMesh, (CharSequence) "flowK");
                 GL20C.glUseProgram(0);
@@ -1827,7 +2132,11 @@ public final class Hitchless {
             final long now = System.nanoTime();
             long alignedNs = 0L;
             publishDue(now);
-            if (s != null && ApexConfig.hitchlessFrameGen && Vblank.ready() && Vblank.period() > 0.0 && !raceUsable(s)) {
+            if (s != null
+                    && ApexConfig.hitchlessFrameGen
+                    && Vblank.ready()
+                    && Vblank.period() > 0.0
+                    && !raceUsable(s)) {
                 final long due = nextPickup(now, Vblank.period());
                 if (due != pickupDueNs) {
                     final long d = due - lastDue;
@@ -1838,7 +2147,8 @@ public final class Hitchless {
                 pickupDueSetAt = System.nanoTime();
                 while (!stop && System.nanoTime() < due) {
                     s = choose(s);
-                    LockSupport.parkNanos(Math.min(200_000L, Math.max(1L, due - System.nanoTime())));
+                    LockSupport.parkNanos(
+                            Math.min(200_000L, Math.max(1L, due - System.nanoTime())));
                 }
                 alignedNs = System.nanoTime() - now;
             }
@@ -1851,7 +2161,8 @@ public final class Hitchless {
                 }
             }
             if (s != null) {
-                final long spinUntil = System.nanoTime() + 300_000L, until = spinUntil + 100_000_000L;
+                final long spinUntil = System.nanoTime() + 300_000L,
+                        until = spinUntil + 100_000_000L;
                 while ((int) SIG.getVolatile(sigMap, s.idx * 4) != s.seq && !stop) {
                     final long t = System.nanoTime();
                     if (t >= until) {
@@ -1868,8 +2179,10 @@ public final class Hitchless {
                     s.presFbo = (int) GL45C.glCreateFramebuffers();
                 }
                 final long rf, swapAt;
-                final boolean canRebuild = (s.terrainValid && s.depthValid && s.mats && meshOk) && s.worldValid && (beamUse() || terrainTest == 1
-                        && HitchTerrain.ready());
+                final boolean canRebuild =
+                        (s.terrainValid && s.depthValid && s.mats && meshOk)
+                                && s.worldValid
+                                && (beamUse() || terrainTest == 1 && HitchTerrain.ready());
                 ReplayGame.rebuildable(canRebuild);
                 if (raceUsable(s) && race(s, true)) {
                     rf = (long) GL32C.glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
@@ -1877,12 +2190,21 @@ public final class Hitchless {
                     lastSwapAt = System.nanoTime();
                 } else {
                     raceLeave();
-                    final double lw = s.worldValid && s.turnable && grabbed && RawMouse.ok() && firstPerson()
-                            ? turnPixels(s) : 0.0;
+                    final double lw =
+                            s.worldValid && s.turnable && grabbed && RawMouse.ok() && firstPerson()
+                                    ? turnPixels(s)
+                                    : 0.0;
                     if (s.entSkipped && !canRebuild) {
                         ReplayGame.cannot();
                     }
-                    if (s.entSkipped && canRebuild || (lw > lateLimitPx(s) && terrainTest == 1 && s.terrainValid && s.depthValid && s.mats && meshOk) && HitchTerrain.ready()) {
+                    if (s.entSkipped && canRebuild
+                            || (lw > lateLimitPx(s)
+                                            && terrainTest == 1
+                                            && s.terrainValid
+                                            && s.depthValid
+                                            && s.mats
+                                            && meshOk)
+                                    && HitchTerrain.ready()) {
                         draw(s, false);
                     } else if (lw >= 0.5) {
                         draw(s, true);
@@ -1898,7 +2220,10 @@ public final class Hitchless {
                     if (s.panValid && Double.isNaN(panRate) && panTries < 10) {
                         panoramaMeasure(s);
                     }
-                    rf = (fenceTick++ & 3) == 0 ? (long) GL32C.glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0) : 0L;
+                    rf =
+                            (fenceTick++ & 3) == 0
+                                    ? (long) GL32C.glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0)
+                                    : 0L;
                     swapAt = System.nanoTime();
                     swapOut();
                     lastSwapAt = System.nanoTime();
@@ -1906,13 +2231,29 @@ public final class Hitchless {
                 if (BeamRace.front == 0) {
                     raceTest(s);
                 }
-                if ((ScanOut.state == 0 && Native.LINUX && x11Win != 0L && !s.gui && s.worldValid && grabbed)
-                        && Vblank.ready() && s.bw > 0 && worldAt != 0L && System.nanoTime() - worldAt > 5_000_000_000L) {
+                if ((ScanOut.state == 0
+                                && Native.LINUX
+                                && x11Win != 0L
+                                && !s.gui
+                                && s.worldValid
+                                && grabbed)
+                        && Vblank.ready()
+                        && s.bw > 0
+                        && worldAt != 0L
+                        && System.nanoTime() - worldAt > 5_000_000_000L) {
                     ScanOut.init(x11Win, s.w, s.h, s.bw, s.bh, s.tex);
                 }
-                if ((terrainTest == 0) && s.worldValid && s.depthValid && s.terrainValid && s.mats
-                        && meshOk && HitchTerrain.ready() && System.nanoTime() >= nextTestAt
-                        && worldAt != 0L && System.nanoTime() - worldAt > 10_000_000_000L && !s.entSkipped) {
+                if ((terrainTest == 0)
+                        && s.worldValid
+                        && s.depthValid
+                        && s.terrainValid
+                        && s.mats
+                        && meshOk
+                        && HitchTerrain.ready()
+                        && System.nanoTime() >= nextTestAt
+                        && worldAt != 0L
+                        && System.nanoTime() - worldAt > 10_000_000_000L
+                        && !s.entSkipped) {
                     selfTest(s);
                 }
                 final long wasFence = rf != 0L ? fenceBehind : 0L;
@@ -1937,7 +2278,9 @@ public final class Hitchless {
                     beamSync();
                     if (s.realTerrain && System.nanoTime() >= nextVoxAt) {
                         voxRuns++;
-                        nextVoxAt = System.nanoTime() + ((voxRuns < 6) ? 3_000_000_000L : 30_000_000_000L);
+                        nextVoxAt =
+                                System.nanoTime()
+                                        + ((voxRuns < 6) ? 3_000_000_000L : 30_000_000_000L);
                         voxelCheck(s);
                     }
                     synchronized (prevHeld) {
@@ -1957,15 +2300,27 @@ public final class Hitchless {
                 HitchShadow.settleAtlas(s.atlasTex);
                 shown = s;
             } else {
-                final double period = Vblank.ready() && Vblank.period() > 0.0 ? Vblank.period() : 1.0e9 / 60.0;
+                final double period =
+                        Vblank.ready() && Vblank.period() > 0.0 ? Vblank.period() : 1.0e9 / 60.0;
                 final Slot pin = pinned;
-                if (shown != null && !shown.worldValid && !shown.gui && pin != null && pin != shown && pin.worldValid && !pin.gui
-                        && pin.w == shown.w && pin.h == shown.h) {
+                if (shown != null
+                        && !shown.worldValid
+                        && !shown.gui
+                        && pin != null
+                        && pin != shown
+                        && pin.worldValid
+                        && !pin.gui
+                        && pin.w == shown.w
+                        && pin.h == shown.h) {
                     shown = pin;
                 }
-                final boolean canTurn = shown != null && shown.worldValid && (!shown.turnable || RawMouse.ok());
+                final boolean canTurn =
+                        shown != null && shown.worldValid && (!shown.turnable || RawMouse.ok());
                 final long age = shown == null ? 0L : now - shown.publishedAt;
-                final double limit = ApexConfig.hitchlessFrameGen ? period * 0.5 : Math.max(period * 1.5, gapNs * 1.6);
+                final double limit =
+                        ApexConfig.hitchlessFrameGen
+                                ? period * 0.5
+                                : Math.max(period * 1.5, gapNs * 1.6);
                 final boolean canGui = shown != null && shown.gui;
                 if ((canTurn || canGui) && age > limit && age < 3_000_000_000L) {
                     if (!inHitch) {
@@ -2036,8 +2391,11 @@ public final class Hitchless {
                             b.append("\n    at ").append(e);
                         }
                     }
-                    Apex.LOG.warn("Hitchless: the game thread has produced no frame for {} s ({}); its stack:{}",
-                            (now - lastNewAt) / 1_000_000_000L, g == null ? "unknown" : g.getState(), b);
+                    Apex.LOG.warn(
+                            "Hitchless: the game thread has produced no frame for {} s ({}); its stack:{}",
+                            (now - lastNewAt) / 1_000_000_000L,
+                            g == null ? "unknown" : g.getState(),
+                            b);
                 }
             } else {
                 stallSaid = false;
@@ -2118,10 +2476,13 @@ public final class Hitchless {
 
     private static long movementReleased(long since) {
         try {
-            final net.minecraft.client.options.GameOptions o = net.minecraft.client.Minecraft.getInstance().options;
+            final net.minecraft.client.options.GameOptions o =
+                    net.minecraft.client.Minecraft.getInstance().options;
             long last = 0L;
-            for (net.minecraft.client.options.KeyBinding k : new net.minecraft.client.options.KeyBinding[] {o.forwardKey, o.backKey,
-                    o.leftKey, o.rightKey}) {
+            for (net.minecraft.client.options.KeyBinding k :
+                    new net.minecraft.client.options.KeyBinding[] {
+                        o.forwardKey, o.backKey, o.leftKey, o.rightKey
+                    }) {
                 final int code = k.getKeyCode();
                 if (code <= 0) {
                     return 0L;
@@ -2138,10 +2499,14 @@ public final class Hitchless {
     }
 
     private static double turnPixels(Slot s) {
-        final net.minecraft.client.options.GameOptions o = net.minecraft.client.Minecraft.getInstance().options;
+        final net.minecraft.client.options.GameOptions o =
+                net.minecraft.client.Minecraft.getInstance().options;
         final float f = o.mouseSensitivity * 0.6F + 0.2F;
         final double k = f * f * f * 8.0 * 0.15;
-        final double d = Math.max(Math.abs((RawMouse.x() - s.rawX) * k), Math.abs((RawMouse.y() - s.rawY) * k));
+        final double d =
+                Math.max(
+                        Math.abs((RawMouse.x() - s.rawX) * k),
+                        Math.abs((RawMouse.y() - s.rawY) * k));
         final double ty = s.mats ? 1.0 / s.pj[5] : Math.tan(Math.toRadians(s.fov) / 2.0);
         return d * (s.bh / 2.0 / ty * Math.toRadians(1.0));
     }
@@ -2190,7 +2555,8 @@ public final class Hitchless {
     private static boolean beamNow;
 
     private static void draw(Slot s, boolean late) throws Throwable {
-        final net.minecraft.client.options.GameOptions o = net.minecraft.client.Minecraft.getInstance().options;
+        final net.minecraft.client.options.GameOptions o =
+                net.minecraft.client.Minecraft.getInstance().options;
         final float f = o.mouseSensitivity * 0.6F + 0.2F;
         final double k = f * f * f * 8.0 * 0.15;
         final double mxNow = RawMouse.x(), myNow = RawMouse.y();
@@ -2198,7 +2564,10 @@ public final class Hitchless {
         double dPitch = s.turnable ? (myNow - s.rawY) * k * (o.invertMouseY ? -1.0 : 1.0) : 0.0;
         if (late) {
             final double tyc = s.mats ? 1.0 / s.pj[5] : Math.tan(Math.toRadians(s.fov) / 2.0);
-            final double maxDeg = Math.min(LATE_MAX_DEG, lateLimitPx(s) / (s.bh / 2.0 / tyc * Math.toRadians(1.0)));
+            final double maxDeg =
+                    Math.min(
+                            LATE_MAX_DEG,
+                            lateLimitPx(s) / (s.bh / 2.0 / tyc * Math.toRadians(1.0)));
             dYaw = Math.max(-maxDeg, Math.min(maxDeg, dYaw));
             dPitch = Math.max(-maxDeg, Math.min(maxDeg, dPitch));
         }
@@ -2206,7 +2575,10 @@ public final class Hitchless {
         final double pitch1 = Math.max(-90.0, Math.min(90.0, s.pitch + dPitch));
         drawYaw = yaw1;
         drawPitch = pitch1;
-        final double[] m = mul(mul(rx(Math.toRadians(s.pitch)), ry(Math.toRadians(s.yaw - yaw1))), rx(Math.toRadians(-pitch1)));
+        final double[] m =
+                mul(
+                        mul(rx(Math.toRadians(s.pitch)), ry(Math.toRadians(s.yaw - yaw1))),
+                        rx(Math.toRadians(-pitch1)));
         final float[] cm = new float[9];
         for (int c = 0; c < 3; c++) {
             for (int r = 0; r < 3; r++) {
@@ -2248,7 +2620,8 @@ public final class Hitchless {
             long nowC = System.nanoTime();
             int li = -1;
             if (drawDue != 0L && s.shownAt != 0L && drawDue > s.shownAt) {
-                final double per = Vblank.ready() && Vblank.period() > 0.0 ? Vblank.period() : 1.0e9 / 60.0;
+                final double per =
+                        Vblank.ready() && Vblank.period() > 0.0 ? Vblank.period() : 1.0e9 / 60.0;
                 final long since = drawDue - s.shownAt;
                 nowC = s.tf + since;
                 final int j = (int) Math.round(since / per);
@@ -2286,7 +2659,9 @@ public final class Hitchless {
             final double[] ivp = inv4(mul4(pj, mv));
             final double ra = Math.toRadians(dYaw * 0.5), ca = Math.cos(ra), sa = Math.sin(ra);
             final double hx = s.vx * ca - s.vz * sa, hz = s.vx * sa + s.vz * ca;
-            double mX = s.vx * tIn + hx * tOut, mY = s.vy * (tIn + tOut), mZ = s.vz * tIn + hz * tOut;
+            double mX = s.vx * tIn + hx * tOut,
+                    mY = s.vy * (tIn + tOut),
+                    mZ = s.vz * tIn + hz * tOut;
             final TickSnap ts = tickSnap;
             double tsP = 0.0;
             if (ts != null && ts.at >= s.t0 - 2_000_000L && ts.cam == s.camRef) {
@@ -2296,20 +2671,31 @@ public final class Hitchless {
                 if (s.turnable && RawMouse.keysOk()) {
                     final long rel = movementReleased(ts.at);
                     if (rel > 0L) {
-                        pastOut = Math.min(past, Math.max(0.0, (rel - ts.at) / 1.0e9 + 0.05 - (1.0 - ts.partial) / 20.0));
+                        pastOut =
+                                Math.min(
+                                        past,
+                                        Math.max(
+                                                0.0,
+                                                (rel - ts.at) / 1.0e9
+                                                        + 0.05
+                                                        - (1.0 - ts.partial) / 20.0));
                     }
                 }
-                final double vxT = (ts.camPos[3] - ts.camPos[0]) * 20.0, vzT = (ts.camPos[5] - ts.camPos[2]) * 20.0;
+                final double vxT = (ts.camPos[3] - ts.camPos[0]) * 20.0,
+                        vzT = (ts.camPos[5] - ts.camPos[2]) * 20.0;
                 final double hxT = vxT * ca - vzT * sa, hzT = vxT * sa + vzT * ca;
                 mX = lerpOn(ts.camPos[0], ts.camPos[3], pin) - s.camX + hxT * pastOut;
-                mY = lerpOn(ts.camPos[1], ts.camPos[4], pin) - s.camY + (ts.camPos[4] - ts.camPos[1]) * 20.0 * pastOut;
+                mY =
+                        lerpOn(ts.camPos[1], ts.camPos[4], pin)
+                                - s.camY
+                                + (ts.camPos[4] - ts.camPos[1]) * 20.0 * pastOut;
                 mZ = lerpOn(ts.camPos[2], ts.camPos[5], pin) - s.camZ + hzT * pastOut;
             }
             entMotion(s, ts, tsP, t);
             boolean real = false;
             float[] tMv1 = null;
-            if ((ivp != null && s.terrainValid) && (beamUse() || terrainTest == 1
-                    && HitchTerrain.ready())) {
+            if ((ivp != null && s.terrainValid)
+                    && (beamUse() || terrainTest == 1 && HitchTerrain.ready())) {
                 tMv1 = toF(mul4(rd, toD(s.tMv)));
                 HitchShadow.animateAtlas(s.atlasTex, nowC);
                 HitchWorld.prepareBlocks();
@@ -2325,9 +2711,26 @@ public final class Hitchless {
                 if (!beamNow && terrainTest == 1 && HitchTerrain.ready()) {
                     bindUnit(0, s.atlasTex);
                     bindUnit(1, s.lightTex);
-                    real = HitchTerrain.draw(s.terrainSnap, tMv1, s.tPj, s.tx + mX, s.ty + mY, s.tz + mZ, false, hitchSerial);
+                    real =
+                            HitchTerrain.draw(
+                                    s.terrainSnap,
+                                    tMv1,
+                                    s.tPj,
+                                    s.tx + mX,
+                                    s.ty + mY,
+                                    s.tz + mZ,
+                                    false,
+                                    hitchSerial);
                     if (real) {
-                        HitchWorld.drawBlocks(mul4(rd, mv), s.pj, s.camX + mX, s.camY + mY, s.camZ + mZ, s.fog, s.lightTex, s.atlasTex);
+                        HitchWorld.drawBlocks(
+                                mul4(rd, mv),
+                                s.pj,
+                                s.camX + mX,
+                                s.camY + mY,
+                                s.camZ + mZ,
+                                s.fog,
+                                s.lightTex,
+                                s.atlasTex);
                     }
                 }
                 GL30C.glBindVertexArray(vao);
@@ -2367,12 +2770,17 @@ public final class Hitchless {
                 GL20C.glUniform1i(uMUseFlow, flowOn ? 1 : 0);
                 if (flowOn) {
                     bindUnit(5, flowFinal);
-                    GL20C.glUniform1f(uMFlowK, (float) Math.min(1.5, Math.max(0.0, (nowC - s.tf) / 1.0e9 / flowDt)));
+                    GL20C.glUniform1f(
+                            uMFlowK,
+                            (float) Math.min(1.5, Math.max(0.0, (nowC - s.tf) / 1.0e9 / flowDt)));
                 }
                 if (real && li >= 0) {
                     bindUnit(1, s.lyColor[li]);
                     bindUnit(3, s.lyDepth[li]);
-                    GL20C.glUniform3f(uMDelta, (float) (s.camX + mX - s.lyCam[li * 3]), (float) (s.camY + mY - s.lyCam[li * 3 + 1]),
+                    GL20C.glUniform3f(
+                            uMDelta,
+                            (float) (s.camX + mX - s.lyCam[li * 3]),
+                            (float) (s.camY + mY - s.lyCam[li * 3 + 1]),
                             (float) (s.camZ + mZ - s.lyCam[li * 3 + 2]));
                     GL20C.glUniform1i(uMEntCount, 0);
                     GL20C.glUniform1i(uMUseFlow, 0);
@@ -2383,26 +2791,72 @@ public final class Hitchless {
                     GL11C.glDrawArrays(GL_TRIANGLES, 0, gw * gh * 6);
                     GL11C.glDisable(GL_BLEND);
                     GL11C.glDepthFunc(GL_LESS);
-                    HitchShadow.drawWorld(s.world, 0, shPos, null, mul4(rd, mv), s.pj, s.camX + mX, s.camY + mY, s.camZ + mZ, s.fog,
-                            s.lightTex, s.atlasTex);
+                    HitchShadow.drawWorld(
+                            s.world,
+                            0,
+                            shPos,
+                            null,
+                            mul4(rd, mv),
+                            s.pj,
+                            s.camX + mX,
+                            s.camY + mY,
+                            s.camZ + mZ,
+                            s.fog,
+                            s.lightTex,
+                            s.atlasTex);
                     GL30C.glBindVertexArray(vao);
                     GL20C.glUseProgram(progMesh);
                 } else if (real) {
                     final double[] rdmv = mul4(rd, mv);
                     boolean anyGone = false;
                     for (int i = 0; i < s.entCount; i++) {
-                        shGone[i] = s.entRef[i] instanceof net.minecraft.entity.Entity
-                                && PacketTrack.gone(((net.minecraft.entity.Entity) s.entRef[i]).getNetworkId());
+                        shGone[i] =
+                                s.entRef[i] instanceof net.minecraft.entity.Entity
+                                        && PacketTrack.gone(
+                                                ((net.minecraft.entity.Entity) s.entRef[i])
+                                                        .getNetworkId());
                         anyGone |= shGone[i];
                     }
-                    final int shadowed = shadowEntities(s, rdmv, s.camX + mX, s.camY + mY, s.camZ + mZ, nowC, yaw1);
+                    final int shadowed =
+                            shadowEntities(
+                                    s, rdmv, s.camX + mX, s.camY + mY, s.camZ + mZ, nowC, yaw1);
                     java.util.Arrays.fill(chestMoved, false);
-                    final int chests = HitchWorld.drawChests(s.chests, Math.max(0.0, (nowC - s.tf) * 20.0e-9), rdmv,
-                            s.pj, s.camX + mX, s.camY + mY, s.camZ + mZ, s.fog, s.lightTex, s.entMin, s.entMax, s.entCount, s.camX, s.camY,
-                            s.camZ, chestMoved);
-                    final int decor = HitchWorld.drawDecor(s.decor, Math.max(0.0, (nowC - s.tf) * 20.0e-9), rdmv,
-                            s.pj, s.camX + mX, s.camY + mY, s.camZ + mZ, s.fog, s.lightTex, s.entMin, s.entMax, s.entCount, s.camX, s.camY,
-                            s.camZ, chestMoved);
+                    final int chests =
+                            HitchWorld.drawChests(
+                                    s.chests,
+                                    Math.max(0.0, (nowC - s.tf) * 20.0e-9),
+                                    rdmv,
+                                    s.pj,
+                                    s.camX + mX,
+                                    s.camY + mY,
+                                    s.camZ + mZ,
+                                    s.fog,
+                                    s.lightTex,
+                                    s.entMin,
+                                    s.entMax,
+                                    s.entCount,
+                                    s.camX,
+                                    s.camY,
+                                    s.camZ,
+                                    chestMoved);
+                    final int decor =
+                            HitchWorld.drawDecor(
+                                    s.decor,
+                                    Math.max(0.0, (nowC - s.tf) * 20.0e-9),
+                                    rdmv,
+                                    s.pj,
+                                    s.camX + mX,
+                                    s.camY + mY,
+                                    s.camZ + mZ,
+                                    s.fog,
+                                    s.lightTex,
+                                    s.entMin,
+                                    s.entMax,
+                                    s.entCount,
+                                    s.camX,
+                                    s.camY,
+                                    s.camZ,
+                                    chestMoved);
                     if (shadowed > 0 || anyGone || chests > 0 || decor > 0) {
                         System.arraycopy(s.entMin, 0, shMin, 0, s.entCount * 3);
                         for (int i = 0; i < s.entCount; i++) {
@@ -2432,10 +2886,32 @@ public final class Hitchless {
                             shPos[i * 3 + 2] = s.entPos[i * 3 + 2] + entMove[i * 3 + 2];
                         }
                     }
-                    HitchShadow.drawWorld(s.world, s.entCount, shPos, shGone, rdmv, s.pj, s.camX + mX, s.camY + mY, s.camZ + mZ, s.fog,
-                            s.lightTex, s.atlasTex);
-                    HitchShadow.drawParticles(s.parts, rdmv, s.pj, mX, mY, mZ, Math.max(0.0, (nowC - s.tf) * 20.0e-9), s.fog,
-                            s.lightTex, s.camX, s.camY, s.camZ);
+                    HitchShadow.drawWorld(
+                            s.world,
+                            s.entCount,
+                            shPos,
+                            shGone,
+                            rdmv,
+                            s.pj,
+                            s.camX + mX,
+                            s.camY + mY,
+                            s.camZ + mZ,
+                            s.fog,
+                            s.lightTex,
+                            s.atlasTex);
+                    HitchShadow.drawParticles(
+                            s.parts,
+                            rdmv,
+                            s.pj,
+                            mX,
+                            mY,
+                            mZ,
+                            Math.max(0.0, (nowC - s.tf) * 20.0e-9),
+                            s.fog,
+                            s.lightTex,
+                            s.camX,
+                            s.camY,
+                            s.camZ);
                     GL30C.glBindVertexArray(vao);
                     GL20C.glUseProgram(progMesh);
                 } else {
@@ -2447,7 +2923,8 @@ public final class Hitchless {
                         GL11C.glEnable(GL_DEPTH_TEST);
                         GL11C.glDepthFunc(GL_LESS);
                         depthMask.invoke(true);
-                        shadowEntities(s, mul4(rd, mv), s.camX + mX, s.camY + mY, s.camZ + mZ, nowC, yaw1);
+                        shadowEntities(
+                                s, mul4(rd, mv), s.camX + mX, s.camY + mY, s.camZ + mZ, nowC, yaw1);
                         GL30C.glBindVertexArray(vao);
                         GL20C.glUseProgram(progMesh);
                     }
@@ -2459,7 +2936,15 @@ public final class Hitchless {
                 } else {
                     bindUnit(0, s.atlasTex);
                     bindUnit(1, s.lightTex);
-                    HitchTerrain.draw(s.terrainSnap, tMv1, s.tPj, s.tx + mX, s.ty + mY, s.tz + mZ, true, hitchSerial);
+                    HitchTerrain.draw(
+                            s.terrainSnap,
+                            tMv1,
+                            s.tPj,
+                            s.tx + mX,
+                            s.ty + mY,
+                            s.tz + mZ,
+                            true,
+                            hitchSerial);
                 }
                 GL30C.glBindVertexArray(vao);
                 if (s.rainValid && rainLayerOk(s, nowC)) {
@@ -2472,13 +2957,16 @@ public final class Hitchless {
                     GL20C.glUniform3f(uMDelta, (float) mX, (float) mY, (float) mZ);
                     GL20C.glUniform1i(uMEntCount, 0);
                     GL20C.glUniform1i(uMUseFlow, 0);
-                    GL20C.glUniform1f(uMRainFall, (float) (Math.max(0.0, (nowC - s.tf) / 1.0e9) * (s.snow ? 1.0 : 8.0)));
+                    GL20C.glUniform1f(
+                            uMRainFall,
+                            (float) (Math.max(0.0, (nowC - s.tf) / 1.0e9) * (s.snow ? 1.0 : 8.0)));
                     GL20C.glUniform1f(uMPj11, s.pj[5]);
                     GL20C.glUniform1i(uMLayer, 4);
                     GL11C.glEnable(GL_BLEND);
                     GL11C.glBlendFunc(1, 0x0303);
                     final int stepR = Math.max(2, Math.round(s.h / 540.0F));
-                    final int gwR = (s.vrect[2] - s.vrect[0] + stepR - 1) / stepR, ghR = (s.vrect[3] - s.vrect[1] + stepR - 1) / stepR;
+                    final int gwR = (s.vrect[2] - s.vrect[0] + stepR - 1) / stepR,
+                            ghR = (s.vrect[3] - s.vrect[1] + stepR - 1) / stepR;
                     GL11C.glDrawArrays(GL_TRIANGLES, 0, gwR * ghR * 6);
                     GL11C.glDisable(GL_BLEND);
                     depthMask.invoke(true);
@@ -2528,33 +3016,42 @@ public final class Hitchless {
     private static final int TW = 64, TH = 36;
     private static java.nio.ByteBuffer testOut;
 
-    private static final String FS_TEST = "#version 150\n"
-            + "uniform sampler2D realD; uniform sampler2D ourD; uniform sampler2D realC; uniform sampler2D ourC;\n"
-            + "uniform vec2 size; uniform vec2 P; uniform vec4 vrect;\n"
-            + "out vec4 color;\n"
-            + "float dist(float d) { return P.y / ((d * 2.0 - 1.0) + P.x); }\n"
-            + "void main() {\n"
-            + "  ivec2 p = ivec2(vrect.xy + (gl_FragCoord.xy - 0.5) / vec2(" + (TW - 1) + ".0, " + (TH - 1) + ".0) * (vrect.zw - vrect.xy - 1.0));\n"
-            + "  float a = texelFetch(realD, p, 0).r, b = texelFetch(ourD, p, 0).r;\n"
-            + "  if (a >= 0.999999 || b >= 0.999999) { color = vec4(0.0); return; }\n"
-            + "  float da = dist(a), db = dist(b);\n"
-            + "  float rel = (db - da) / max(da, 1e-3);\n"
-            + "  float match = abs(rel) < 0.01 ? 1.0 : 0.0;\n"
-            + "  float front = rel < -0.02 ? 1.0 : 0.0;\n"
-            + "  vec3 cd = abs(texelFetch(realC, p, 0).rgb - texelFetch(ourC, p, 0).rgb);\n"
-            + "  float col = (match > 0.5 && max(cd.r, max(cd.g, cd.b)) < 0.1) ? 1.0 : 0.0;\n"
-            + "  color = vec4(1.0, match, front, col);\n"
-            + "}\n";
+    private static final String FS_TEST =
+            "#version 150\n"
+                    + "uniform sampler2D realD; uniform sampler2D ourD; uniform sampler2D realC; uniform sampler2D ourC;\n"
+                    + "uniform vec2 size; uniform vec2 P; uniform vec4 vrect;\n"
+                    + "out vec4 color;\n"
+                    + "float dist(float d) { return P.y / ((d * 2.0 - 1.0) + P.x); }\n"
+                    + "void main() {\n"
+                    + "  ivec2 p = ivec2(vrect.xy + (gl_FragCoord.xy - 0.5) / vec2("
+                    + (TW - 1)
+                    + ".0, "
+                    + (TH - 1)
+                    + ".0) * (vrect.zw - vrect.xy - 1.0));\n"
+                    + "  float a = texelFetch(realD, p, 0).r, b = texelFetch(ourD, p, 0).r;\n"
+                    + "  if (a >= 0.999999 || b >= 0.999999) { color = vec4(0.0); return; }\n"
+                    + "  float da = dist(a), db = dist(b);\n"
+                    + "  float rel = (db - da) / max(da, 1e-3);\n"
+                    + "  float match = abs(rel) < 0.01 ? 1.0 : 0.0;\n"
+                    + "  float front = rel < -0.02 ? 1.0 : 0.0;\n"
+                    + "  vec3 cd = abs(texelFetch(realC, p, 0).rgb - texelFetch(ourC, p, 0).rgb);\n"
+                    + "  float col = (match > 0.5 && max(cd.r, max(cd.g, cd.b)) < 0.1) ? 1.0 : 0.0;\n"
+                    + "  color = vec4(1.0, match, front, col);\n"
+                    + "}\n";
 
     private static void selfTest(Slot s) {
         try {
             if (progTest == 0) {
                 progTest = program(VS, FS_TEST);
                 GL20C.glUseProgram(progTest);
-                GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progTest, (CharSequence) "realD"), 3);
-                GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progTest, (CharSequence) "ourD"), 4);
-                GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progTest, (CharSequence) "realC"), 1);
-                GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progTest, (CharSequence) "ourC"), 2);
+                GL20C.glUniform1i(
+                        (int) GL20C.glGetUniformLocation(progTest, (CharSequence) "realD"), 3);
+                GL20C.glUniform1i(
+                        (int) GL20C.glGetUniformLocation(progTest, (CharSequence) "ourD"), 4);
+                GL20C.glUniform1i(
+                        (int) GL20C.glGetUniformLocation(progTest, (CharSequence) "realC"), 1);
+                GL20C.glUniform1i(
+                        (int) GL20C.glGetUniformLocation(progTest, (CharSequence) "ourC"), 2);
                 uTSize = (int) GL20C.glGetUniformLocation(progTest, (CharSequence) "size");
                 uTP = (int) GL20C.glGetUniformLocation(progTest, (CharSequence) "P");
                 uTVrect = (int) GL20C.glGetUniformLocation(progTest, (CharSequence) "vrect");
@@ -2562,7 +3059,9 @@ public final class Hitchless {
                 testTex = (int) GL45C.glCreateTextures(GL_TEXTURE_2D);
                 GL45C.glTextureStorage2D(testTex, 1, GL_RGBA8, TW, TH);
                 testFbo = fboOf(testTex, 0);
-                testOut = java.nio.ByteBuffer.allocateDirect(TW * TH * 4).order(java.nio.ByteOrder.nativeOrder());
+                testOut =
+                        java.nio.ByteBuffer.allocateDirect(TW * TH * 4)
+                                .order(java.nio.ByteOrder.nativeOrder());
             }
             ensureWarp(s.bw, s.bh);
             GL30C.glBindFramebuffer(GL_FRAMEBUFFER, warpFbo);
@@ -2571,7 +3070,9 @@ public final class Hitchless {
             clear.invoke(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
             bindUnit(0, s.atlasTex);
             bindUnit(1, s.lightTex);
-            final boolean drew = HitchTerrain.draw(s.terrainSnap, s.tMv, s.tPj, s.tx, s.ty, s.tz, false, -2L - testTries);
+            final boolean drew =
+                    HitchTerrain.draw(
+                            s.terrainSnap, s.tMv, s.tPj, s.tx, s.ty, s.tz, false, -2L - testTries);
             GL11C.glDisable(GL_DEPTH_TEST);
             GL11C.glDisable(GL_BLEND);
             if (!drew) {
@@ -2604,9 +3105,14 @@ public final class Hitchless {
                     col += (testOut.get(i * 4 + 3) & 0xFF) > 127 ? 1 : 0;
                 }
             }
-            final String result = String.format("%d points with terrain, %.0f %% at the same depth, %.0f %% nearer than the game's,"
-                            + " %.0f %% of the matching ones the same colour", valid, 100.0 * match / Math.max(1, valid),
-                    100.0 * front / Math.max(1, valid), 100.0 * col / Math.max(1, match));
+            final String result =
+                    String.format(
+                            "%d points with terrain, %.0f %% at the same depth, %.0f %% nearer than the game's,"
+                                    + " %.0f %% of the matching ones the same colour",
+                            valid,
+                            100.0 * match / Math.max(1, valid),
+                            100.0 * front / Math.max(1, valid),
+                            100.0 * col / Math.max(1, match));
             if (valid < 200) {
                 retryTest();
                 return;
@@ -2616,12 +3122,16 @@ public final class Hitchless {
             } else {
                 testTries = Math.max(testTries, 20);
                 nextTestAt = System.nanoTime() + 30_000_000_000L;
-                Apex.LOG.warn("Hitchless real terrain: does not match the game ({}); tested again in 30 s, hitches use the moved"
-                        + " picture meanwhile", result);
+                Apex.LOG.warn(
+                        "Hitchless real terrain: does not match the game ({}); tested again in 30 s, hitches use the moved"
+                                + " picture meanwhile",
+                        result);
             }
         } catch (Throwable t) {
             terrainTest = -1;
-            Apex.LOG.warn("Hitchless real terrain: the self-test failed; off, hitches use the moved picture", t);
+            Apex.LOG.warn(
+                    "Hitchless real terrain: the self-test failed; off, hitches use the moved picture",
+                    t);
             resetGl();
         }
     }
@@ -2639,9 +3149,35 @@ public final class Hitchless {
     private static int voxRuns;
     private static java.nio.ByteBuffer checkOut;
     private static final int CW = 128, CH = 72;
-
-    private static int vInd, vBricks, vMats, vTG, vTF, vTW, vCol, vDep, vColFbo, vDepFbo, vW, vH, progBeam, progVCmp, vMatsUp;
-    private static int uBIvp, uBVp, uBCam, uBSize, uBMode, uBFogC, uBFogP, uBTint, uBMaxT, uBPix, uBAo, uCPv, uCSizeV, uCVrect;
+    private static int vInd,
+            vBricks,
+            vMats,
+            vTG,
+            vTF,
+            vTW,
+            vCol,
+            vDep,
+            vColFbo,
+            vDepFbo,
+            vW,
+            vH,
+            progBeam,
+            progVCmp,
+            vMatsUp;
+    private static int uBIvp,
+            uBVp,
+            uBCam,
+            uBSize,
+            uBMode,
+            uBFogC,
+            uBFogP,
+            uBTint,
+            uBMaxT,
+            uBPix,
+            uBAo,
+            uCPv,
+            uCSizeV,
+            uCVrect;
     private static java.nio.ByteBuffer vBuf, vMatBuf, vIndBuf, vTintBuf;
     private static boolean voxBroken;
     private static VoxelWorld.Index vIdx;
@@ -2693,171 +3229,187 @@ public final class Hitchless {
         return !voxBroken && beamGpu != null && (beamOk);
     }
 
-    private static final String FS_BEAM = "#version 150\n"
-            + "uniform usampler3D ind; uniform usampler3D bricks; uniform sampler2D mats; uniform sampler2D atlas; uniform sampler2D lmap;\n"
-            + "uniform sampler2D tG; uniform sampler2D tF; uniform sampler2D tW;\n"
-            + "uniform mat4 IVP; uniform mat4 VP; uniform vec3 camW; uniform vec2 size; uniform int mode;\n"
-            + "uniform vec4 fogC; uniform vec3 fogP; uniform vec2 tintOff; uniform float maxT; uniform float pixA; uniform int aoOn;\n"
-            + "out vec4 color;\n"
-            + "const int WB = " + VoxelWorld.WB + ";\n"
-            + "const uint AIR = 0xF00000u;\n"
-            + "vec4 matT(int m, int k) { return texelFetch(mats, ivec2(k, m), 0); }\n"
-            + "uint brick(uint e, ivec3 p) { int n = int(e) - 1;\n"
-            + "  return texelFetch(bricks, ivec3((n % " + VoxelWorld.BX + ") * 16, ((n / " + VoxelWorld.BX + ") % " + VoxelWorld.BY + ") * 16,"
-            + " (n / " + (VoxelWorld.BX * VoxelWorld.BY) + ") * 16) + (p & 15), 0).r; }\n"
-            + "uint cellAt(ivec3 p) {\n"
-            + "  if (p.x < 0 || p.y < 0 || p.z < 0 || p.x >= WB || p.y >= 256 || p.z >= WB) return AIR;\n"
-            + "  uint e = texelFetch(ind, p >> 4, 0).r; return e == 0u ? AIR : brick(e, p); }\n"
-            + "bool opq(uint c) { return (c & 0x1000000u) != 0u; }\n"
-            + "vec3 lm(float bl, float sl) { return texture(lmap, (vec2(bl, sl) + 0.5) / 16.0).rgb; }\n"
-            + "vec3 tintOf(int k, int m, ivec3 p) {\n"
-            + "  if (k == 0) return vec3(1.0); if (k == 4) return matT(m, 26).rgb;\n"
-            + "  ivec2 q = ivec2((p.x + int(tintOff.x)) % WB, (p.z + int(tintOff.y)) % WB);\n"
-            + "  return k == 1 ? texelFetch(tG, q, 0).rgb : (k == 2 ? texelFetch(tF, q, 0).rgb : texelFetch(tW, q, 0).rgb); }\n"
-            + "vec4 faceTex(int m, int f, vec2 ab, ivec3 p, float t, float cosI, out bool any) {\n"
-            + "  vec4 col = vec4(0.0); any = false; int tk = int(matT(m, 25).w + 0.5);\n"
-            + "  for (int l = 0; l < 2; l++) {\n"
-            + "    vec4 A = matT(m, (f * 2 + l) * 2), B = matT(m, (f * 2 + l) * 2 + 1); int fl = int(B.w + 0.5);\n"
-            + "    if ((fl & 1) == 0) continue;\n"
-            + "    vec2 uv = A.xy + A.zw * ab.x + B.xy * ab.y; float lod = 0.0;\n"
-            + "    if ((fl & 8) == 0) { float g = max(length(A.zw), length(B.xy)) * float(textureSize(atlas, 0).x);\n"
-            + "      lod = max(0.0, log2(max(g * t * pixA / max(cosI, 0.15), 1e-6))); }\n"
-            + "    vec4 tx = textureLod(atlas, uv, lod);\n"
-            + "    if ((fl & 2) != 0) tx.rgb *= tintOf(tk, m, p);\n"
-            + "    tx.rgb *= B.z;\n"
-            + "    if (!any) col = tx; else col.rgb = mix(col.rgb, tx.rgb, tx.a);\n"
-            + "    any = true; }\n"
-            + "  return col; }\n"
-            + "vec3 smoothLight(ivec3 cell, int f, vec2 ab) {\n"
-            + "  int ax = f <= 1 ? 1 : (f <= 3 ? 2 : 0); int sg = (f & 1) == 0 ? -1 : 1;\n"
-            + "  ivec3 n = ivec3(0); n[ax] = sg; ivec3 q = cell + n;\n"
-            + "  ivec3 ea = ivec3(0), eb = ivec3(0);\n"
-            + "  if (f >= 4) { ea.z = 1; eb.y = 1; } else if (f <= 1) { ea.x = 1; eb.z = 1; } else { ea.x = 1; eb.y = 1; }\n"
-            + "  uint cq = cellAt(q); vec2 lq = vec2(float((cq >> 16) & 15u), float((cq >> 20) & 15u));\n"
-            + "  vec3 sum = vec3(0.0);\n"
-            + "  for (int k = 0; k < 4; k++) {\n"
-            + "    int ia = k & 1, ib = k >> 1; ivec3 da = ea * (ia == 1 ? 1 : -1), db = eb * (ib == 1 ? 1 : -1);\n"
-            + "    uint c1 = cellAt(q + da), c2 = cellAt(q + db); bool o1 = opq(c1), o2 = opq(c2);\n"
-            + "    uint cc = (o1 && o2) ? c1 : cellAt(q + da + db); bool oc = (o1 && o2) ? true : opq(cc);\n"
-            + "    vec2 l1 = vec2(float((c1 >> 16) & 15u), float((c1 >> 20) & 15u)), l2 = vec2(float((c2 >> 16) & 15u), float((c2 >> 20) & 15u));\n"
-            + "    vec2 lc = vec2(float((cc >> 16) & 15u), float((cc >> 20) & 15u));\n"
-            + "    if (((c1 >> 16) & 0xFFu) == 0u) l1 = lq; if (((c2 >> 16) & 0xFFu) == 0u) l2 = lq; if (((cc >> 16) & 0xFFu) == 0u) lc = lq;\n"
-            + "    float ao = (1.0 + (o1 ? 0.2 : 1.0) + (o2 ? 0.2 : 1.0) + (oc ? 0.2 : 1.0)) * 0.25;\n"
-            + "    float w = (ia == 1 ? ab.x : 1.0 - ab.x) * (ib == 1 ? ab.y : 1.0 - ab.y);\n"
-            + "    sum += w * lm((lq.x + l1.x + l2.x + lc.x) * 0.25, (lq.y + l1.y + l2.y + lc.y) * 0.25) * ao; }\n"
-            + "  return sum; }\n"
-            + "int faceOf(int axis, ivec3 st) { return axis == 0 ? (st.x > 0 ? 4 : 5) : (axis == 1 ? (st.y > 0 ? 0 : 1) : (st.z > 0 ? 2 : 3)); }\n"
-            + "void miss() { if (mode == 1) { color = vec4(1.0, 0.0, 0.0, 1.0); gl_FragDepth = 1.0; } else discard; }\n"
-            + "void main() {\n"
-            + "  vec2 ndc = gl_FragCoord.xy / size * 2.0 - 1.0;\n"
-            + "  vec4 a = IVP * vec4(ndc, -1.0, 1.0), b = IVP * vec4(ndc, 1.0, 1.0);\n"
-            + "  vec3 dir = normalize(b.xyz / b.w - a.xyz / a.w);\n"
-            + "  dir = vec3(abs(dir.x) < 1e-7 ? 1e-7 : dir.x, abs(dir.y) < 1e-7 ? 1e-7 : dir.y, abs(dir.z) < 1e-7 ? 1e-7 : dir.z);\n"
-            + "  vec3 p0 = a.xyz / a.w; vec3 g = camW + p0, inv = 1.0 / dir;\n"
-            + "  vec3 t0 = -g * inv, t1 = (vec3(float(WB), 256.0, float(WB)) - g) * inv;\n"
-            + "  vec3 tmn = min(t0, t1), tmx = max(t0, t1);\n"
-            + "  float tin = max(max(tmn.x, tmn.y), max(tmn.z, 0.0)), tout = min(min(min(tmx.x, tmx.y), tmx.z), maxT);\n"
-            + "  if (tin >= tout) { miss(); return; }\n"
-            + "  ivec3 cell = clamp(ivec3(floor(g + dir * (tin + 1e-4))), ivec3(0), ivec3(WB - 1, 255, WB - 1));\n"
-            + "  ivec3 st = ivec3(dir.x > 0.0 ? 1 : -1, dir.y > 0.0 ? 1 : -1, dir.z > 0.0 ? 1 : -1);\n"
-            + "  vec3 dt = abs(inv);\n"
-            + "  vec3 nx = (vec3(cell) + max(vec3(st), vec3(0.0)) - g) * inv;\n"
-            + "  int axis = -1; float tEnter = tin;\n"
-            + "  if (tin > 0.0) axis = (tmn.x >= tmn.y && tmn.x >= tmn.z) ? 0 : (tmn.y >= tmn.z ? 1 : 2);\n"
-            + "  uint prev = axis < 0 ? cellAt(cell) : AIR; uint prevMat = axis < 0 ? (prev & 0xFFFFu) : 0u; int prevMf = 0;\n"
-            + "  if (prevMat != 0u) prevMf = int(matT(int(prevMat), 26).w + 0.5);\n"
-            + "  for (int i = 0; i < 1600; i++) {\n"
-            + "    if (tEnter > tout) break;\n"
-            + "    uint e = texelFetch(ind, cell >> 4, 0).r;\n"
-            + "    if (e == 0u) {\n"
-            + "      vec3 slo = vec3((cell >> 4) * 16), shi = slo + 16.0;\n"
-            + "      vec3 tF = max((slo - g) * inv, (shi - g) * inv);\n"
-            + "      float te = min(tF.x, min(tF.y, tF.z));\n"
-            + "      int ax = (tF.x <= tF.y && tF.x <= tF.z) ? 0 : (tF.y <= tF.z ? 1 : 2);\n"
-            + "      ivec3 nc = clamp(ivec3(floor(g + dir * te)), ivec3(slo), ivec3(shi) - 1);\n"
-            + "      nc[ax] = st[ax] > 0 ? int(shi[ax]) : int(slo[ax]) - 1;\n"
-            + "      cell = nc; tEnter = te; axis = ax; prev = AIR; prevMat = 0u; prevMf = 0;\n"
-            + "      if (cell.x < 0 || cell.y < 0 || cell.z < 0 || cell.x >= WB || cell.y >= 256 || cell.z >= WB) break;\n"
-            + "      nx = (vec3(cell) + max(vec3(st), vec3(0.0)) - g) * inv;\n"
-            + "      continue;\n"
-            + "    }\n"
-            + "    uint c = brick(e, cell); uint m = c & 0xFFFFu;\n"
-            + "    float tExit = min(nx.x, min(nx.y, nx.z));\n"
-            + "    int mf = 0;\n"
-            + "    if (m != 0u) {\n"
-            + "      int mi = int(m); vec4 X0 = matT(mi, 24), X1 = matT(mi, 25); mf = int(matT(mi, 26).w + 0.5);\n"
-            + "      int kind = int(X0.w + 0.5); bool transl = (mf & 1) != 0;\n"
-            + "      bool cull = (m == prevMat && (mf & 2) != 0) || ((mf & 4) != 0 && (prevMf & 4) != 0 && (mf & 1) == (prevMf & 1));\n"
-            + "      if ((mode == 2 || !transl) && !cull) {\n"
-            + "        float th = -1.0; int f = 0; bool boundary = false;\n"
-            + "        if (kind == 0) { if (axis >= 0) { th = tEnter; f = faceOf(axis, st); boundary = true; } }\n"
-            + "        else if (kind == 1 || kind == 3) {\n"
-            + "          vec3 u0 = (vec3(cell) + X0.xyz - g) * inv, u1 = (vec3(cell) + X1.xyz - g) * inv;\n"
-            + "          vec3 umn = min(u0, u1), umx = max(u0, u1);\n"
-            + "          float a0 = max(max(umn.x, umn.y), umn.z), a1 = min(min(umx.x, umx.y), umx.z);\n"
-            + "          if (a0 <= a1 && a0 >= tEnter - 1e-4 && a0 <= tExit + 1e-4) {\n"
-            + "            th = a0; int ax2 = (umn.x >= umn.y && umn.x >= umn.z) ? 0 : (umn.y >= umn.z ? 1 : 2);\n"
-            + "            f = faceOf(ax2, st); float pl = st[ax2] > 0 ? X0[ax2] : X1[ax2];\n"
-            + "            boundary = pl < 1e-3 || pl > 0.999; }\n"
-            + "        } else if (kind == 2) {\n"
-            + "          vec3 o = g - vec3(cell); float best = 1e9; int bf = -1;\n"
-            + "          for (int k = 0; k < 2; k++) {\n"
-            + "            float num = k == 0 ? -(o.x - o.z) : 1.0 - (o.x + o.z), den = k == 0 ? dir.x - dir.z : dir.x + dir.z;\n"
-            + "            if (abs(den) < 1e-6) continue;\n"
-            + "            float tt = num / den;\n"
-            + "            if (tt < tEnter - 1e-4 || tt > tExit + 1e-4 || tt >= best) continue;\n"
-            + "            vec3 lp = o + dir * tt;\n"
-            + "            if (lp.y < 0.0 || lp.y > 1.0 || lp.x < 0.0 || lp.x > 1.0) continue;\n"
-            + "            bool an; vec4 tc = faceTex(mi, k, lp.xy, cell, tt, 0.7, an);\n"
-            + "            if (an && tc.a >= 0.1) { best = tt; bf = k; } }\n"
-            + "          if (bf >= 0) { th = best; f = bf; }\n"
-            + "        }\n"
-            + "        if (th >= 0.0) {\n"
-            + "          vec3 lc = clamp(g + dir * th - vec3(cell), 0.0, 1.0);\n"
-            + "          vec2 ab = kind == 2 ? lc.xy : (f >= 4 ? vec2(lc.z, lc.y) : (f <= 1 ? vec2(lc.x, lc.z) : vec2(lc.x, lc.y)));\n"
-            + "          int fa = f <= 1 ? 1 : (f <= 3 ? 2 : 0);\n"
-            + "          float cosI = kind == 2 ? 0.7 : abs(dir[fa]);\n"
-            + "          bool an; vec4 col = faceTex(mi, f, ab, cell, th, cosI, an);\n"
-            + "          if (an && (col.a >= 0.1 || transl)) {\n"
-            + "            if (mode == 2 && !transl) { discard; }\n"
-            + "            uint lb = (boundary && kind != 2) ? ((prev >> 16) & 0xFFu) : ((c >> 16) & 0xFFu);\n"
-            + "            vec3 light = (aoOn != 0 && kind == 0 && boundary) ? smoothLight(cell, f, ab) : lm(float(lb & 15u), float(lb >> 4));\n"
-            + "            col.rgb *= light;\n"
-            + "            vec3 rel = p0 + dir * th;\n"
-            + "            if (fogP.x > 0.5) { float k = clamp((fogP.z - length(rel)) / max(fogP.z - fogP.y, 1e-3), 0.0, 1.0); col.rgb = mix(fogC.rgb, col.rgb, k); }\n"
-            + "            vec4 clip = VP * vec4(rel, 1.0); float d = clip.z / clip.w * 0.5 + 0.5;\n"
-            + "            gl_FragDepth = d;\n"
-            + "            color = mode == 1 ? vec4(d, 0.0, 0.0, 1.0) : (mode == 2 ? col : vec4(col.rgb, 1.0));\n"
-            + "            return;\n"
-            + "          }\n"
-            + "        }\n"
-            + "      }\n"
-            + "    }\n"
-            + "    prev = c; prevMat = m; prevMf = mf;\n"
-            + "    if (nx.x < nx.y && nx.x < nx.z) { tEnter = nx.x; cell.x += st.x; nx.x += dt.x; axis = 0; }\n"
-            + "    else if (nx.y < nx.z) { tEnter = nx.y; cell.y += st.y; nx.y += dt.y; axis = 1; }\n"
-            + "    else { tEnter = nx.z; cell.z += st.z; nx.z += dt.z; axis = 2; }\n"
-            + "    if (cell.x < 0 || cell.y < 0 || cell.z < 0 || cell.x >= WB || cell.y >= 256 || cell.z >= WB) break;\n"
-            + "  }\n"
-            + "  miss();\n"
-            + "}\n";
+    private static final String FS_BEAM =
+            "#version 150\n"
+                    + "uniform usampler3D ind; uniform usampler3D bricks; uniform sampler2D mats; uniform sampler2D atlas; uniform sampler2D lmap;\n"
+                    + "uniform sampler2D tG; uniform sampler2D tF; uniform sampler2D tW;\n"
+                    + "uniform mat4 IVP; uniform mat4 VP; uniform vec3 camW; uniform vec2 size; uniform int mode;\n"
+                    + "uniform vec4 fogC; uniform vec3 fogP; uniform vec2 tintOff; uniform float maxT; uniform float pixA; uniform int aoOn;\n"
+                    + "out vec4 color;\n"
+                    + "const int WB = "
+                    + VoxelWorld.WB
+                    + ";\n"
+                    + "const uint AIR = 0xF00000u;\n"
+                    + "vec4 matT(int m, int k) { return texelFetch(mats, ivec2(k, m), 0); }\n"
+                    + "uint brick(uint e, ivec3 p) { int n = int(e) - 1;\n"
+                    + "  return texelFetch(bricks, ivec3((n % "
+                    + VoxelWorld.BX
+                    + ") * 16, ((n / "
+                    + VoxelWorld.BX
+                    + ") % "
+                    + VoxelWorld.BY
+                    + ") * 16,"
+                    + " (n / "
+                    + (VoxelWorld.BX * VoxelWorld.BY)
+                    + ") * 16) + (p & 15), 0).r; }\n"
+                    + "uint cellAt(ivec3 p) {\n"
+                    + "  if (p.x < 0 || p.y < 0 || p.z < 0 || p.x >= WB || p.y >= 256 || p.z >= WB) return AIR;\n"
+                    + "  uint e = texelFetch(ind, p >> 4, 0).r; return e == 0u ? AIR : brick(e, p); }\n"
+                    + "bool opq(uint c) { return (c & 0x1000000u) != 0u; }\n"
+                    + "vec3 lm(float bl, float sl) { return texture(lmap, (vec2(bl, sl) + 0.5) / 16.0).rgb; }\n"
+                    + "vec3 tintOf(int k, int m, ivec3 p) {\n"
+                    + "  if (k == 0) return vec3(1.0); if (k == 4) return matT(m, 26).rgb;\n"
+                    + "  ivec2 q = ivec2((p.x + int(tintOff.x)) % WB, (p.z + int(tintOff.y)) % WB);\n"
+                    + "  return k == 1 ? texelFetch(tG, q, 0).rgb : (k == 2 ? texelFetch(tF, q, 0).rgb : texelFetch(tW, q, 0).rgb); }\n"
+                    + "vec4 faceTex(int m, int f, vec2 ab, ivec3 p, float t, float cosI, out bool any) {\n"
+                    + "  vec4 col = vec4(0.0); any = false; int tk = int(matT(m, 25).w + 0.5);\n"
+                    + "  for (int l = 0; l < 2; l++) {\n"
+                    + "    vec4 A = matT(m, (f * 2 + l) * 2), B = matT(m, (f * 2 + l) * 2 + 1); int fl = int(B.w + 0.5);\n"
+                    + "    if ((fl & 1) == 0) continue;\n"
+                    + "    vec2 uv = A.xy + A.zw * ab.x + B.xy * ab.y; float lod = 0.0;\n"
+                    + "    if ((fl & 8) == 0) { float g = max(length(A.zw), length(B.xy)) * float(textureSize(atlas, 0).x);\n"
+                    + "      lod = max(0.0, log2(max(g * t * pixA / max(cosI, 0.15), 1e-6))); }\n"
+                    + "    vec4 tx = textureLod(atlas, uv, lod);\n"
+                    + "    if ((fl & 2) != 0) tx.rgb *= tintOf(tk, m, p);\n"
+                    + "    tx.rgb *= B.z;\n"
+                    + "    if (!any) col = tx; else col.rgb = mix(col.rgb, tx.rgb, tx.a);\n"
+                    + "    any = true; }\n"
+                    + "  return col; }\n"
+                    + "vec3 smoothLight(ivec3 cell, int f, vec2 ab) {\n"
+                    + "  int ax = f <= 1 ? 1 : (f <= 3 ? 2 : 0); int sg = (f & 1) == 0 ? -1 : 1;\n"
+                    + "  ivec3 n = ivec3(0); n[ax] = sg; ivec3 q = cell + n;\n"
+                    + "  ivec3 ea = ivec3(0), eb = ivec3(0);\n"
+                    + "  if (f >= 4) { ea.z = 1; eb.y = 1; } else if (f <= 1) { ea.x = 1; eb.z = 1; } else { ea.x = 1; eb.y = 1; }\n"
+                    + "  uint cq = cellAt(q); vec2 lq = vec2(float((cq >> 16) & 15u), float((cq >> 20) & 15u));\n"
+                    + "  vec3 sum = vec3(0.0);\n"
+                    + "  for (int k = 0; k < 4; k++) {\n"
+                    + "    int ia = k & 1, ib = k >> 1; ivec3 da = ea * (ia == 1 ? 1 : -1), db = eb * (ib == 1 ? 1 : -1);\n"
+                    + "    uint c1 = cellAt(q + da), c2 = cellAt(q + db); bool o1 = opq(c1), o2 = opq(c2);\n"
+                    + "    uint cc = (o1 && o2) ? c1 : cellAt(q + da + db); bool oc = (o1 && o2) ? true : opq(cc);\n"
+                    + "    vec2 l1 = vec2(float((c1 >> 16) & 15u), float((c1 >> 20) & 15u)), l2 = vec2(float((c2 >> 16) & 15u), float((c2 >> 20) & 15u));\n"
+                    + "    vec2 lc = vec2(float((cc >> 16) & 15u), float((cc >> 20) & 15u));\n"
+                    + "    if (((c1 >> 16) & 0xFFu) == 0u) l1 = lq; if (((c2 >> 16) & 0xFFu) == 0u) l2 = lq; if (((cc >> 16) & 0xFFu) == 0u) lc = lq;\n"
+                    + "    float ao = (1.0 + (o1 ? 0.2 : 1.0) + (o2 ? 0.2 : 1.0) + (oc ? 0.2 : 1.0)) * 0.25;\n"
+                    + "    float w = (ia == 1 ? ab.x : 1.0 - ab.x) * (ib == 1 ? ab.y : 1.0 - ab.y);\n"
+                    + "    sum += w * lm((lq.x + l1.x + l2.x + lc.x) * 0.25, (lq.y + l1.y + l2.y + lc.y) * 0.25) * ao; }\n"
+                    + "  return sum; }\n"
+                    + "int faceOf(int axis, ivec3 st) { return axis == 0 ? (st.x > 0 ? 4 : 5) : (axis == 1 ? (st.y > 0 ? 0 : 1) : (st.z > 0 ? 2 : 3)); }\n"
+                    + "void miss() { if (mode == 1) { color = vec4(1.0, 0.0, 0.0, 1.0); gl_FragDepth = 1.0; } else discard; }\n"
+                    + "void main() {\n"
+                    + "  vec2 ndc = gl_FragCoord.xy / size * 2.0 - 1.0;\n"
+                    + "  vec4 a = IVP * vec4(ndc, -1.0, 1.0), b = IVP * vec4(ndc, 1.0, 1.0);\n"
+                    + "  vec3 dir = normalize(b.xyz / b.w - a.xyz / a.w);\n"
+                    + "  dir = vec3(abs(dir.x) < 1e-7 ? 1e-7 : dir.x, abs(dir.y) < 1e-7 ? 1e-7 : dir.y, abs(dir.z) < 1e-7 ? 1e-7 : dir.z);\n"
+                    + "  vec3 p0 = a.xyz / a.w; vec3 g = camW + p0, inv = 1.0 / dir;\n"
+                    + "  vec3 t0 = -g * inv, t1 = (vec3(float(WB), 256.0, float(WB)) - g) * inv;\n"
+                    + "  vec3 tmn = min(t0, t1), tmx = max(t0, t1);\n"
+                    + "  float tin = max(max(tmn.x, tmn.y), max(tmn.z, 0.0)), tout = min(min(min(tmx.x, tmx.y), tmx.z), maxT);\n"
+                    + "  if (tin >= tout) { miss(); return; }\n"
+                    + "  ivec3 cell = clamp(ivec3(floor(g + dir * (tin + 1e-4))), ivec3(0), ivec3(WB - 1, 255, WB - 1));\n"
+                    + "  ivec3 st = ivec3(dir.x > 0.0 ? 1 : -1, dir.y > 0.0 ? 1 : -1, dir.z > 0.0 ? 1 : -1);\n"
+                    + "  vec3 dt = abs(inv);\n"
+                    + "  vec3 nx = (vec3(cell) + max(vec3(st), vec3(0.0)) - g) * inv;\n"
+                    + "  int axis = -1; float tEnter = tin;\n"
+                    + "  if (tin > 0.0) axis = (tmn.x >= tmn.y && tmn.x >= tmn.z) ? 0 : (tmn.y >= tmn.z ? 1 : 2);\n"
+                    + "  uint prev = axis < 0 ? cellAt(cell) : AIR; uint prevMat = axis < 0 ? (prev & 0xFFFFu) : 0u; int prevMf = 0;\n"
+                    + "  if (prevMat != 0u) prevMf = int(matT(int(prevMat), 26).w + 0.5);\n"
+                    + "  for (int i = 0; i < 1600; i++) {\n"
+                    + "    if (tEnter > tout) break;\n"
+                    + "    uint e = texelFetch(ind, cell >> 4, 0).r;\n"
+                    + "    if (e == 0u) {\n"
+                    + "      vec3 slo = vec3((cell >> 4) * 16), shi = slo + 16.0;\n"
+                    + "      vec3 tF = max((slo - g) * inv, (shi - g) * inv);\n"
+                    + "      float te = min(tF.x, min(tF.y, tF.z));\n"
+                    + "      int ax = (tF.x <= tF.y && tF.x <= tF.z) ? 0 : (tF.y <= tF.z ? 1 : 2);\n"
+                    + "      ivec3 nc = clamp(ivec3(floor(g + dir * te)), ivec3(slo), ivec3(shi) - 1);\n"
+                    + "      nc[ax] = st[ax] > 0 ? int(shi[ax]) : int(slo[ax]) - 1;\n"
+                    + "      cell = nc; tEnter = te; axis = ax; prev = AIR; prevMat = 0u; prevMf = 0;\n"
+                    + "      if (cell.x < 0 || cell.y < 0 || cell.z < 0 || cell.x >= WB || cell.y >= 256 || cell.z >= WB) break;\n"
+                    + "      nx = (vec3(cell) + max(vec3(st), vec3(0.0)) - g) * inv;\n"
+                    + "      continue;\n"
+                    + "    }\n"
+                    + "    uint c = brick(e, cell); uint m = c & 0xFFFFu;\n"
+                    + "    float tExit = min(nx.x, min(nx.y, nx.z));\n"
+                    + "    int mf = 0;\n"
+                    + "    if (m != 0u) {\n"
+                    + "      int mi = int(m); vec4 X0 = matT(mi, 24), X1 = matT(mi, 25); mf = int(matT(mi, 26).w + 0.5);\n"
+                    + "      int kind = int(X0.w + 0.5); bool transl = (mf & 1) != 0;\n"
+                    + "      bool cull = (m == prevMat && (mf & 2) != 0) || ((mf & 4) != 0 && (prevMf & 4) != 0 && (mf & 1) == (prevMf & 1));\n"
+                    + "      if ((mode == 2 || !transl) && !cull) {\n"
+                    + "        float th = -1.0; int f = 0; bool boundary = false;\n"
+                    + "        if (kind == 0) { if (axis >= 0) { th = tEnter; f = faceOf(axis, st); boundary = true; } }\n"
+                    + "        else if (kind == 1 || kind == 3) {\n"
+                    + "          vec3 u0 = (vec3(cell) + X0.xyz - g) * inv, u1 = (vec3(cell) + X1.xyz - g) * inv;\n"
+                    + "          vec3 umn = min(u0, u1), umx = max(u0, u1);\n"
+                    + "          float a0 = max(max(umn.x, umn.y), umn.z), a1 = min(min(umx.x, umx.y), umx.z);\n"
+                    + "          if (a0 <= a1 && a0 >= tEnter - 1e-4 && a0 <= tExit + 1e-4) {\n"
+                    + "            th = a0; int ax2 = (umn.x >= umn.y && umn.x >= umn.z) ? 0 : (umn.y >= umn.z ? 1 : 2);\n"
+                    + "            f = faceOf(ax2, st); float pl = st[ax2] > 0 ? X0[ax2] : X1[ax2];\n"
+                    + "            boundary = pl < 1e-3 || pl > 0.999; }\n"
+                    + "        } else if (kind == 2) {\n"
+                    + "          vec3 o = g - vec3(cell); float best = 1e9; int bf = -1;\n"
+                    + "          for (int k = 0; k < 2; k++) {\n"
+                    + "            float num = k == 0 ? -(o.x - o.z) : 1.0 - (o.x + o.z), den = k == 0 ? dir.x - dir.z : dir.x + dir.z;\n"
+                    + "            if (abs(den) < 1e-6) continue;\n"
+                    + "            float tt = num / den;\n"
+                    + "            if (tt < tEnter - 1e-4 || tt > tExit + 1e-4 || tt >= best) continue;\n"
+                    + "            vec3 lp = o + dir * tt;\n"
+                    + "            if (lp.y < 0.0 || lp.y > 1.0 || lp.x < 0.0 || lp.x > 1.0) continue;\n"
+                    + "            bool an; vec4 tc = faceTex(mi, k, lp.xy, cell, tt, 0.7, an);\n"
+                    + "            if (an && tc.a >= 0.1) { best = tt; bf = k; } }\n"
+                    + "          if (bf >= 0) { th = best; f = bf; }\n"
+                    + "        }\n"
+                    + "        if (th >= 0.0) {\n"
+                    + "          vec3 lc = clamp(g + dir * th - vec3(cell), 0.0, 1.0);\n"
+                    + "          vec2 ab = kind == 2 ? lc.xy : (f >= 4 ? vec2(lc.z, lc.y) : (f <= 1 ? vec2(lc.x, lc.z) : vec2(lc.x, lc.y)));\n"
+                    + "          int fa = f <= 1 ? 1 : (f <= 3 ? 2 : 0);\n"
+                    + "          float cosI = kind == 2 ? 0.7 : abs(dir[fa]);\n"
+                    + "          bool an; vec4 col = faceTex(mi, f, ab, cell, th, cosI, an);\n"
+                    + "          if (an && (col.a >= 0.1 || transl)) {\n"
+                    + "            if (mode == 2 && !transl) { discard; }\n"
+                    + "            uint lb = (boundary && kind != 2) ? ((prev >> 16) & 0xFFu) : ((c >> 16) & 0xFFu);\n"
+                    + "            vec3 light = (aoOn != 0 && kind == 0 && boundary) ? smoothLight(cell, f, ab) : lm(float(lb & 15u), float(lb >> 4));\n"
+                    + "            col.rgb *= light;\n"
+                    + "            vec3 rel = p0 + dir * th;\n"
+                    + "            if (fogP.x > 0.5) { float k = clamp((fogP.z - length(rel)) / max(fogP.z - fogP.y, 1e-3), 0.0, 1.0); col.rgb = mix(fogC.rgb, col.rgb, k); }\n"
+                    + "            vec4 clip = VP * vec4(rel, 1.0); float d = clip.z / clip.w * 0.5 + 0.5;\n"
+                    + "            gl_FragDepth = d;\n"
+                    + "            color = mode == 1 ? vec4(d, 0.0, 0.0, 1.0) : (mode == 2 ? col : vec4(col.rgb, 1.0));\n"
+                    + "            return;\n"
+                    + "          }\n"
+                    + "        }\n"
+                    + "      }\n"
+                    + "    }\n"
+                    + "    prev = c; prevMat = m; prevMf = mf;\n"
+                    + "    if (nx.x < nx.y && nx.x < nx.z) { tEnter = nx.x; cell.x += st.x; nx.x += dt.x; axis = 0; }\n"
+                    + "    else if (nx.y < nx.z) { tEnter = nx.y; cell.y += st.y; nx.y += dt.y; axis = 1; }\n"
+                    + "    else { tEnter = nx.z; cell.z += st.z; nx.z += dt.z; axis = 2; }\n"
+                    + "    if (cell.x < 0 || cell.y < 0 || cell.z < 0 || cell.x >= WB || cell.y >= 256 || cell.z >= WB) break;\n"
+                    + "  }\n"
+                    + "  miss();\n"
+                    + "}\n";
 
-    private static final String FS_VCMP = "#version 150\n"
-            + "uniform sampler2D realD; uniform sampler2D voxD; uniform sampler2D realC; uniform sampler2D voxC;\n"
-            + "uniform vec2 size; uniform vec2 P; uniform vec4 vrect; out vec4 color;\n"
-            + "float dist(float d) { return P.y / ((d * 2.0 - 1.0) + P.x); }\n"
-            + "void main() {\n"
-            + "  ivec2 p = ivec2(vrect.xy + (gl_FragCoord.xy - 0.5) / vec2(" + (CW - 1) + ".0, " + (CH - 1) + ".0) * (vrect.zw - vrect.xy - 1.0));\n"
-            + "  float a = texelFetch(realD, p, 0).r, b = texelFetch(voxD, p, 0).r;\n"
-            + "  if (b >= 0.999999) { color = vec4(0.0); return; }\n"
-            + "  float da = a >= 0.999999 ? 1e9 : dist(a), db = dist(b);\n"
-            + "  float rel = (db - da) / max(da, 1e-3);\n"
-            + "  float same = abs(rel) < 0.01 ? 1.0 : 0.0;\n"
-            + "  float gameNearer = rel > 0.02 ? 1.0 : 0.0;\n"
-            + "  vec3 cd = abs(texelFetch(realC, p, 0).rgb - texelFetch(voxC, p, 0).rgb);\n"
-            + "  float col = (same > 0.5 && max(cd.r, max(cd.g, cd.b)) < 0.06) ? 1.0 : 0.0;\n"
-            + "  color = vec4(1.0, same, gameNearer, col);\n"
-            + "}\n";
+    private static final String FS_VCMP =
+            "#version 150\n"
+                    + "uniform sampler2D realD; uniform sampler2D voxD; uniform sampler2D realC; uniform sampler2D voxC;\n"
+                    + "uniform vec2 size; uniform vec2 P; uniform vec4 vrect; out vec4 color;\n"
+                    + "float dist(float d) { return P.y / ((d * 2.0 - 1.0) + P.x); }\n"
+                    + "void main() {\n"
+                    + "  ivec2 p = ivec2(vrect.xy + (gl_FragCoord.xy - 0.5) / vec2("
+                    + (CW - 1)
+                    + ".0, "
+                    + (CH - 1)
+                    + ".0) * (vrect.zw - vrect.xy - 1.0));\n"
+                    + "  float a = texelFetch(realD, p, 0).r, b = texelFetch(voxD, p, 0).r;\n"
+                    + "  if (b >= 0.999999) { color = vec4(0.0); return; }\n"
+                    + "  float da = a >= 0.999999 ? 1e9 : dist(a), db = dist(b);\n"
+                    + "  float rel = (db - da) / max(da, 1e-3);\n"
+                    + "  float same = abs(rel) < 0.01 ? 1.0 : 0.0;\n"
+                    + "  float gameNearer = rel > 0.02 ? 1.0 : 0.0;\n"
+                    + "  vec3 cd = abs(texelFetch(realC, p, 0).rgb - texelFetch(voxC, p, 0).rgb);\n"
+                    + "  float col = (same > 0.5 && max(cd.r, max(cd.g, cd.b)) < 0.06) ? 1.0 : 0.0;\n"
+                    + "  color = vec4(1.0, same, gameNearer, col);\n"
+                    + "}\n";
 
     private static int uloc(int prog, String name) throws Throwable {
         return (int) GL20C.glGetUniformLocation(prog, (CharSequence) name);
@@ -2901,7 +3453,8 @@ public final class Hitchless {
         GL45C.glTextureStorage3D(vInd2, 1, 0x8236, W, H, W);
         curInd = vInd;
         vBricks = (int) GL45C.glCreateTextures(0x806F);
-        GL45C.glTextureStorage3D(vBricks, 1, 0x8236, VoxelWorld.BX * 16, VoxelWorld.BY * 16, VoxelWorld.BZ * 16);
+        GL45C.glTextureStorage3D(
+                vBricks, 1, 0x8236, VoxelWorld.BX * 16, VoxelWorld.BY * 16, VoxelWorld.BZ * 16);
         vMats = (int) GL45C.glCreateTextures(GL_TEXTURE_2D);
         GL45C.glTextureStorage2D(vMats, 1, 0x8814, VoxelWorld.MAT_TEXELS, VoxelWorld.MAT_MAX);
         vTG = (int) GL45C.glCreateTextures(GL_TEXTURE_2D);
@@ -2915,13 +3468,20 @@ public final class Hitchless {
             GL45C.glTextureParameteri(t, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
         }
         vBuf = java.nio.ByteBuffer.allocateDirect(4096 * 4).order(java.nio.ByteOrder.nativeOrder());
-        vTintBuf = java.nio.ByteBuffer.allocateDirect(256 * 4).order(java.nio.ByteOrder.nativeOrder());
-        vIndBuf = java.nio.ByteBuffer.allocateDirect(W * H * W * 4).order(java.nio.ByteOrder.nativeOrder());
-        vMatBuf = java.nio.ByteBuffer.allocateDirect(VoxelWorld.MAT_MAX * VoxelWorld.MAT_TEXELS * 16).order(java.nio.ByteOrder.nativeOrder());
+        vTintBuf =
+                java.nio.ByteBuffer.allocateDirect(256 * 4).order(java.nio.ByteOrder.nativeOrder());
+        vIndBuf =
+                java.nio.ByteBuffer.allocateDirect(W * H * W * 4)
+                        .order(java.nio.ByteOrder.nativeOrder());
+        vMatBuf =
+                java.nio.ByteBuffer.allocateDirect(VoxelWorld.MAT_MAX * VoxelWorld.MAT_TEXELS * 16)
+                        .order(java.nio.ByteOrder.nativeOrder());
         cmpTex = (int) GL45C.glCreateTextures(GL_TEXTURE_2D);
         GL45C.glTextureStorage2D(cmpTex, 1, GL_RGBA8, CW, CH);
         cmpFbo = fboOf(cmpTex, 0);
-        checkOut = java.nio.ByteBuffer.allocateDirect(CW * CH * 4).order(java.nio.ByteOrder.nativeOrder());
+        checkOut =
+                java.nio.ByteBuffer.allocateDirect(CW * CH * 4)
+                        .order(java.nio.ByteOrder.nativeOrder());
         return true;
     }
 
@@ -2952,8 +3512,11 @@ public final class Hitchless {
                 vBuf.clear();
                 vBuf.asIntBuffer().put(b.cells);
                 vBuf.limit(4096 * 4);
-                final int bx = b.slot % VoxelWorld.BX, by = b.slot / VoxelWorld.BX % VoxelWorld.BY, bz = b.slot / (VoxelWorld.BX * VoxelWorld.BY);
-                GL45C.glTextureSubImage3D(vBricks, 0, bx * 16, by * 16, bz * 16, 16, 16, 16, 0x8D94, 0x1405, vBuf);
+                final int bx = b.slot % VoxelWorld.BX,
+                        by = b.slot / VoxelWorld.BX % VoxelWorld.BY,
+                        bz = b.slot / (VoxelWorld.BX * VoxelWorld.BY);
+                GL45C.glTextureSubImage3D(
+                        vBricks, 0, bx * 16, by * 16, bz * 16, 16, 16, 16, 0x8D94, 0x1405, vBuf);
                 gpuBrickSeq = b.seq;
             }
             for (int n = 0; n < 64; n++) {
@@ -2962,7 +3525,8 @@ public final class Hitchless {
                     break;
                 }
                 up = true;
-                final int xo = Math.floorMod(t.x0, VoxelWorld.WB), zo = Math.floorMod(t.z0, VoxelWorld.WB);
+                final int xo = Math.floorMod(t.x0, VoxelWorld.WB),
+                        zo = Math.floorMod(t.z0, VoxelWorld.WB);
                 final int[][] all = {t.grass, t.foliage, t.water};
                 final int[] tex = {vTG, vTF, vTW};
                 for (int k = 0; k < 3; k++) {
@@ -2977,7 +3541,8 @@ public final class Hitchless {
                 vMatBuf.clear();
                 vMatBuf.asFloatBuffer().put(VoxelWorld.mats, 0, mc * VoxelWorld.MAT_TEXELS * 4);
                 vMatBuf.limit(mc * VoxelWorld.MAT_TEXELS * 16);
-                GL45C.glTextureSubImage2D(vMats, 0, 0, 0, VoxelWorld.MAT_TEXELS, mc, 0x1908, 0x1406, vMatBuf);
+                GL45C.glTextureSubImage2D(
+                        vMats, 0, 0, 0, VoxelWorld.MAT_TEXELS, mc, 0x1908, 0x1406, vMatBuf);
                 vMatsUp = mc;
                 up = true;
             }
@@ -2991,7 +3556,18 @@ public final class Hitchless {
                 vIndBuf.asIntBuffer().put(idx.ind);
                 vIndBuf.limit(idx.ind.length * 4);
                 final int next = curInd == vInd ? vInd2 : vInd;
-                GL45C.glTextureSubImage3D(next, 0, 0, 0, 0, VoxelWorld.W, VoxelWorld.H, VoxelWorld.W, 0x8D94, 0x1405, vIndBuf);
+                GL45C.glTextureSubImage3D(
+                        next,
+                        0,
+                        0,
+                        0,
+                        0,
+                        VoxelWorld.W,
+                        VoxelWorld.H,
+                        VoxelWorld.W,
+                        0x8D94,
+                        0x1405,
+                        vIndBuf);
                 curInd = next;
                 vIdx = idx;
                 VoxelWorld.gpuIndexVersion = idx.version;
@@ -3000,7 +3576,17 @@ public final class Hitchless {
             if (up && vIdx != null) {
                 final long fence = (long) GL32C.glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
                 GL11C.glFlush();
-                final BeamGpu g = new BeamGpu(curInd, vBricks, vMats, vTG, vTF, vTW, VoxelWorld.originX(vIdx), VoxelWorld.originZ(vIdx), fence);
+                final BeamGpu g =
+                        new BeamGpu(
+                                curInd,
+                                vBricks,
+                                vMats,
+                                vTG,
+                                vTF,
+                                vTW,
+                                VoxelWorld.originX(vIdx),
+                                VoxelWorld.originZ(vIdx),
+                                fence);
                 beamPending = g;
                 OLD_FENCES.add(fence);
                 while (OLD_FENCES.size() > 16) {
@@ -3017,7 +3603,8 @@ public final class Hitchless {
         return !voxBroken && progBeam != 0 && vIdx != null && (beamOk);
     }
 
-    private static boolean beamPass(Slot s, float[] mv, float[] pj, double cx, double cy, double cz, int mode, int w, int h)
+    private static boolean beamPass(
+            Slot s, float[] mv, float[] pj, double cx, double cy, double cz, int mode, int w, int h)
             throws Throwable {
         final VoxelWorld.Index idx = vIdx;
         if (idx == null) {
@@ -3029,7 +3616,8 @@ public final class Hitchless {
             return false;
         }
         final int ox = VoxelWorld.originX(idx), oz = VoxelWorld.originZ(idx);
-        final net.minecraft.client.options.GameOptions o = net.minecraft.client.Minecraft.getInstance().options;
+        final net.minecraft.client.options.GameOptions o =
+                net.minecraft.client.Minecraft.getInstance().options;
         GL20C.glUseProgram(progBeam);
         GL20C.glUniformMatrix4fv(uBIvp, false, toF(ivp));
         GL20C.glUniformMatrix4fv(uBVp, false, toF(vp));
@@ -3037,8 +3625,12 @@ public final class Hitchless {
         GL20C.glUniform2f(uBSize, (float) w, (float) h);
         GL20C.glUniform1i(uBMode, mode);
         uniform4f(uBFogC, s.fog.r, s.fog.g, s.fog.b, 1.0F);
-        GL20C.glUniform3f(uBFogP, s.fog.on && s.fog.mode == 9729 ? 1.0F : 0.0F, s.fog.start, s.fog.end);
-        GL20C.glUniform2f(uBTint, (float) Math.floorMod(ox, VoxelWorld.WB), (float) Math.floorMod(oz, VoxelWorld.WB));
+        GL20C.glUniform3f(
+                uBFogP, s.fog.on && s.fog.mode == 9729 ? 1.0F : 0.0F, s.fog.start, s.fog.end);
+        GL20C.glUniform2f(
+                uBTint,
+                (float) Math.floorMod(ox, VoxelWorld.WB),
+                (float) Math.floorMod(oz, VoxelWorld.WB));
         GL20C.glUniform1f(uBMaxT, (float) (Math.max(2, o.viewDistance) * 16 + 8));
         GL20C.glUniform1f(uBPix, (float) (2.0 / (Math.abs(pj[5]) * h)));
         GL20C.glUniform1i(uBAo, o.ambientOcclusion > 0 ? 1 : 0);
@@ -3062,7 +3654,9 @@ public final class Hitchless {
         return true;
     }
 
-    private static boolean beamDraw(Slot s, float[] mv, float[] pj, double cx, double cy, double cz, int mode) throws Throwable {
+    private static boolean beamDraw(
+            Slot s, float[] mv, float[] pj, double cx, double cy, double cz, int mode)
+            throws Throwable {
         GL11C.glDisable(GL_CULL_FACE);
         GL11C.glEnable(GL_DEPTH_TEST);
         if (mode == 2) {
@@ -3109,7 +3703,14 @@ public final class Hitchless {
                 GL11C.glViewport(0, 0, s.bw, s.bh);
                 final float[] clr = {pass == 0 ? 0.0F : 1.0F, 0.0F, 0.0F, 0.0F};
                 if (clearBufferfv == null) {
-                    clearBufferfv = h("GL30C", "glClearBufferfv", void.class, int.class, int.class, float[].class);
+                    clearBufferfv =
+                            h(
+                                    "GL30C",
+                                    "glClearBufferfv",
+                                    void.class,
+                                    int.class,
+                                    int.class,
+                                    float[].class);
                 }
                 clearBufferfv.invoke(0x1800, 0, clr);
                 if (!beamPass(s, s.tMv, s.tPj, s.tx, s.ty, s.tz, pass, s.bw, s.bh)) {
@@ -3150,7 +3751,9 @@ public final class Hitchless {
                     col += (checkOut.get(i * 4 + 3) & 0xFF) > 127 ? 1 : 0;
                 }
             }
-            final double cover = 100.0 * hit / (CW * CH), pSame = 100.0 * same / Math.max(1, hit), pNear = 100.0 * near / Math.max(1, hit);
+            final double cover = 100.0 * hit / (CW * CH),
+                    pSame = 100.0 * same / Math.max(1, hit),
+                    pNear = 100.0 * near / Math.max(1, hit);
             final double pCol = 100.0 * col / Math.max(1, same);
             if (cover < 5.0) {
                 return;
@@ -3160,8 +3763,13 @@ public final class Hitchless {
             vAvgCol = vAvgCol < 0 ? pCol : vAvgCol + (pCol - vAvgCol) * k;
             vChecks++;
             final boolean was = beamOk;
-            beamOk = was ? vAvgDepth >= 94.0 && vAvgCol >= 86.0
-                    : vChecks >= 3 && vAvgDepth >= 96.0 && vAvgCol >= 90.0 && VoxelWorld.dirtyLeft < 256;
+            beamOk =
+                    was
+                            ? vAvgDepth >= 94.0 && vAvgCol >= 86.0
+                            : vChecks >= 3
+                                    && vAvgDepth >= 96.0
+                                    && vAvgCol >= 90.0
+                                    && VoxelWorld.dirtyLeft < 256;
         } catch (Throwable t) {
             voxBroken = true;
             Apex.LOG.warn("Beam check off after an error", t);
@@ -3180,10 +3788,19 @@ public final class Hitchless {
     private static double drawYaw, drawPitch;
 
     private static boolean raceUsable(Slot s) {
-        if (s == null || !Native.LINUX || BeamRace.front != 1 && ScanOut.state != 1 && !swapOk() || raceOff) {
+        if (s == null
+                || !Native.LINUX
+                || BeamRace.front != 1 && ScanOut.state != 1 && !swapOk()
+                || raceOff) {
             return false;
         }
-        return Vblank.ready() && Vblank.period() > 0.0 && s.worldValid && s.turnable && !s.gui && grabbed && RawMouse.ok()
+        return Vblank.ready()
+                && Vblank.period() > 0.0
+                && s.worldValid
+                && s.turnable
+                && !s.gui
+                && grabbed
+                && RawMouse.ok()
                 && firstPerson();
     }
 
@@ -3215,7 +3832,6 @@ public final class Hitchless {
     private static long c2Until;
     private static final long[] c2N = new long[2], c2Ns = new long[2];
     private static int bandY0 = -1, bandY1;
-
     private static int vkFbo, vkTex, vkW, vkH, vkPhase;
     private static boolean vkUse;
     private static long vkUntil;
@@ -3233,7 +3849,8 @@ public final class Hitchless {
             vkPhase = 2;
             vkUntil = now + 3_000_000_000L;
         } else if (vkPhase == 2 && now >= vkUntil) {
-            final double z = vkNs[0] / 1.0e6 / Math.max(1L, vkN[0]), v = vkNs[1] / 1.0e6 / Math.max(1L, vkN[1]);
+            final double z = vkNs[0] / 1.0e6 / Math.max(1L, vkN[0]),
+                    v = vkNs[1] / 1.0e6 / Math.max(1L, vkN[1]);
             vkUse = vkN[1] > 30 && v < z * 0.9;
             vkPhase = 3;
             if (!vkUse) {
@@ -3268,7 +3885,19 @@ public final class Hitchless {
                 vkW = ringW;
                 vkH = ringH;
             }
-            blit.invoke(0, vkFbo, 0, 0, ringW, ringH, 0, 0, ringW, ringH, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+            blit.invoke(
+                    0,
+                    vkFbo,
+                    0,
+                    0,
+                    ringW,
+                    ringH,
+                    0,
+                    0,
+                    ringW,
+                    ringH,
+                    GL_COLOR_BUFFER_BIT,
+                    GL_NEAREST);
             done = ScanOut.present(vkTex, ringW, ringH);
         }
         if (!done && !(vk && ScanOut.presentReady)) {
@@ -3294,7 +3923,8 @@ public final class Hitchless {
             return;
         }
         if (scissorH == null) {
-            scissorH = h("GL11C", "glScissor", void.class, int.class, int.class, int.class, int.class);
+            scissorH =
+                    h("GL11C", "glScissor", void.class, int.class, int.class, int.class, int.class);
         }
         GL11C.glEnable(GL_SCISSOR_TEST);
         scissorH.invoke(0, bandY0 + shift - 1, width, bandY1 - bandY0 + 2);
@@ -3319,7 +3949,8 @@ public final class Hitchless {
                 c2Phase = 2;
                 c2Until = now + 2_000_000_000L;
             } else if (c2Phase == 2 && now >= c2Until) {
-                final double f = c2Ns[0] / 1.0e6 / Math.max(1L, c2N[0]), w = c2Ns[1] / 1.0e6 / Math.max(1L, c2N[1]);
+                final double f = c2Ns[0] / 1.0e6 / Math.max(1L, c2N[0]),
+                        w = c2Ns[1] / 1.0e6 / Math.max(1L, c2N[1]);
                 c2Pick = c2N[1] > 0 && (c2N[0] == 0 || w < f) ? OUT_SWAP : OUT_FRONT;
                 c2Phase = 3;
             }
@@ -3330,7 +3961,8 @@ public final class Hitchless {
 
     private static boolean race(Slot s, boolean real) throws Throwable {
         if (namedDrawBuffer == null) {
-            namedDrawBuffer = h("GL45C", "glNamedFramebufferDrawBuffer", void.class, int.class, int.class);
+            namedDrawBuffer =
+                    h("GL45C", "glNamedFramebufferDrawBuffer", void.class, int.class, int.class);
         }
         if (raceFbo == 0 || raceW != s.w || raceH != s.h) {
             raceTex = (int) GL45C.glCreateTextures(GL_TEXTURE_2D);
@@ -3389,9 +4021,11 @@ public final class Hitchless {
         return true;
     }
 
-    private static void bandsRefresh(Slot s, int out, long t0, double period, double lineNs, int hgt) throws Throwable {
+    private static void bandsRefresh(
+            Slot s, int out, long t0, double period, double lineNs, int hgt) throws Throwable {
         final long lead = raceLeadNs < 0L ? 2_000_000L : raceLeadNs;
-        final int bands = (int) Math.max(1L, Math.min(RACE_MAX_BANDS, (long) (period * 0.8 / lead)));
+        final int bands =
+                (int) Math.max(1L, Math.min(RACE_MAX_BANDS, (long) (period * 0.8 / lead)));
         long worst = 0L, free = System.nanoTime();
         for (int b = 0; b < bands && !stop; b++) {
             final int y0 = b * hgt / bands, y1 = (b + 1) * hgt / bands;
@@ -3415,11 +4049,35 @@ public final class Hitchless {
             }
             final long od = System.nanoTime();
             if (out == OUT_FRONT) {
-                blit.invoke(raceFbo, 0, 0, hgt - y1, s.w, hgt - y0, 0, hgt - y1, s.w, hgt - y0, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+                blit.invoke(
+                        raceFbo,
+                        0,
+                        0,
+                        hgt - y1,
+                        s.w,
+                        hgt - y0,
+                        0,
+                        hgt - y1,
+                        s.w,
+                        hgt - y0,
+                        GL_COLOR_BUFFER_BIT,
+                        GL_NEAREST);
                 GL11C.glFlush();
                 fenceWait(50_000_000L);
             } else if (out == OUT_SWAP) {
-                blit.invoke(raceFbo, 0, 0, 0, s.w, s.h, 0, 0, s.w, s.h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+                blit.invoke(
+                        raceFbo,
+                        0,
+                        0,
+                        0,
+                        s.w,
+                        s.h,
+                        0,
+                        0,
+                        s.w,
+                        s.h,
+                        GL_COLOR_BUFFER_BIT,
+                        GL_NEAREST);
                 surface.swapBuffers();
             } else if (ScanOut.state == 1) {
                 try {
@@ -3449,20 +4107,36 @@ public final class Hitchless {
         }
         if (worst > 0L) {
             final long want = (long) (worst * 1.25) + 150_000L;
-            raceLeadNs = raceLeadNs < 0L || want > raceLeadNs ? want : (long) (raceLeadNs * 0.95 + want * 0.05);
+            raceLeadNs =
+                    raceLeadNs < 0L || want > raceLeadNs
+                            ? want
+                            : (long) (raceLeadNs * 0.95 + want * 0.05);
         }
     }
 
     private static final float[] aimM = new float[9];
 
     private static float[] aimNow(Slot s, double picYaw, double picPitch) {
-        final net.minecraft.client.options.GameOptions o = net.minecraft.client.Minecraft.getInstance().options;
+        final net.minecraft.client.options.GameOptions o =
+                net.minecraft.client.Minecraft.getInstance().options;
         final float sf = o.mouseSensitivity * 0.6F + 0.2F;
         final double k = sf * sf * sf * 8.0 * 0.15;
         final double yawNow = s.yaw + (s.turnable ? (RawMouse.x() - s.rawX) * k : 0.0);
-        final double pitchNow = Math.max(-90.0, Math.min(90.0,
-                s.pitch + (s.turnable ? (RawMouse.y() - s.rawY) * k * (o.invertMouseY ? -1.0 : 1.0) : 0.0)));
-        final double[] m = mul(mul(rx(Math.toRadians(picPitch)), ry(Math.toRadians(picYaw - yawNow))), rx(Math.toRadians(-pitchNow)));
+        final double pitchNow =
+                Math.max(
+                        -90.0,
+                        Math.min(
+                                90.0,
+                                s.pitch
+                                        + (s.turnable
+                                                ? (RawMouse.y() - s.rawY)
+                                                        * k
+                                                        * (o.invertMouseY ? -1.0 : 1.0)
+                                                : 0.0)));
+        final double[] m =
+                mul(
+                        mul(rx(Math.toRadians(picPitch)), ry(Math.toRadians(picYaw - yawNow))),
+                        rx(Math.toRadians(-pitchNow)));
         for (int c = 0; c < 3; c++) {
             for (int r = 0; r < 3; r++) {
                 aimM[c * 3 + r] = (float) m[r * 3 + c];
@@ -3488,13 +4162,24 @@ public final class Hitchless {
             tx = 1.0 / s.pj[0];
             ty = 1.0 / s.pj[5];
         }
-        return ScanOut.publish(warpTex, s.bw, s.bh, raceTex, (float) tx, (float) ty, (float) s.om, s.vrect, drawYaw, drawPitch,
+        return ScanOut.publish(
+                warpTex,
+                s.bw,
+                s.bh,
+                raceTex,
+                (float) tx,
+                (float) ty,
+                (float) s.om,
+                s.vrect,
+                drawYaw,
+                drawPitch,
                 aimNow(s, drawYaw, drawPitch));
     }
 
     private static boolean chaseHave;
 
-    private static boolean chaseRefresh(Slot s, long t0, double period, double lineNs) throws Throwable {
+    private static boolean chaseRefresh(Slot s, long t0, double period, double lineNs)
+            throws Throwable {
         if (!chaseHave) {
             chaseHave = chasePicture(s, t0);
             if (!chaseHave) {
@@ -3528,7 +4213,10 @@ public final class Hitchless {
         }
         if (worst > 0L) {
             final long want = (long) (worst * 1.25) + 300_000L;
-            raceLeadNs = raceLeadNs < 0L || want > raceLeadNs ? want : (long) (raceLeadNs * 0.95 + want * 0.05);
+            raceLeadNs =
+                    raceLeadNs < 0L || want > raceLeadNs
+                            ? want
+                            : (long) (raceLeadNs * 0.95 + want * 0.05);
         }
         ScanOut.lateBands();
         return true;
@@ -3545,13 +4233,34 @@ public final class Hitchless {
         raceTestAt = now + 2_000_000_000L;
         try {
             if (namedDrawBuffer == null) {
-                namedDrawBuffer = h("GL45C", "glNamedFramebufferDrawBuffer", void.class, int.class, int.class);
+                namedDrawBuffer =
+                        h(
+                                "GL45C",
+                                "glNamedFramebufferDrawBuffer",
+                                void.class,
+                                int.class,
+                                int.class);
             }
             if (scissorH == null) {
-                scissorH = h("GL11C", "glScissor", void.class, int.class, int.class, int.class, int.class);
+                scissorH =
+                        h(
+                                "GL11C",
+                                "glScissor",
+                                void.class,
+                                int.class,
+                                int.class,
+                                int.class,
+                                int.class);
             }
             if (clearBufferfv == null) {
-                clearBufferfv = h("GL30C", "glClearBufferfv", void.class, int.class, int.class, float[].class);
+                clearBufferfv =
+                        h(
+                                "GL30C",
+                                "glClearBufferfv",
+                                void.class,
+                                int.class,
+                                int.class,
+                                float[].class);
             }
             final float[][] cols = {{1.0F, 0.0F, 1.0F, 1.0F}, {0.0F, 1.0F, 1.0F, 1.0F}};
             final int[][] want = {{255, 0, 255}, {0, 255, 255}};
@@ -3607,8 +4316,13 @@ public final class Hitchless {
         return (active && bound && !dead) && progGui != 0;
     }
 
-    public static void guiBegin(net.minecraft.client.gui.screen.Screen screen, net.minecraft.inventory.menu.InventoryMenu menu, int left,
-                                int top, int mouseX, int mouseY) {
+    public static void guiBegin(
+            net.minecraft.client.gui.screen.Screen screen,
+            net.minecraft.inventory.menu.InventoryMenu menu,
+            int left,
+            int top,
+            int mouseX,
+            int mouseY) {
         if (!guiLatch()) {
             return;
         }
@@ -3627,11 +4341,16 @@ public final class Hitchless {
         if (menu != null) {
             for (int pass = 0; pass < 2; pass++) {
                 for (Object o : menu.slots) {
-                    if (!(o instanceof net.minecraft.inventory.slot.InventorySlot sl) || !sl.isActive()) {
+                    if (!(o instanceof net.minecraft.inventory.slot.InventorySlot sl)
+                            || !sl.isActive()) {
                         continue;
                     }
                     final int sx = sl.x + left, sy = sl.y + top;
-                    final boolean under = mouseX >= sx - 1 && mouseX < sx + 17 && mouseY >= sy - 1 && mouseY < sy + 17;
+                    final boolean under =
+                            mouseX >= sx - 1
+                                    && mouseX < sx + 17
+                                    && mouseY >= sy - 1
+                                    && mouseY < sy + 17;
                     if (pass == 0) {
                         if (under && sl.hasStack() && (rendered == 0)) {
                             tip(screen, sl, mc);
@@ -3648,7 +4367,9 @@ public final class Hitchless {
                     if (sl.hasStack()) {
                         t = tips.get(sl);
                         final net.minecraft.item.ItemStack st = sl.getStack();
-                        if ((t == null || t.key != key(st)) && rendered < 3 && System.nanoTime() < budgetEnd) {
+                        if ((t == null || t.key != key(st))
+                                && rendered < 3
+                                && System.nanoTime() < budgetEnd) {
                             t = tip(screen, sl, mc);
                             rendered++;
                         } else if (t != null && t.key != key(st)) {
@@ -3675,12 +4396,16 @@ public final class Hitchless {
     }
 
     private static Object cacheScreen;
-    private static final java.util.IdentityHashMap<Object, Tip> tips = new java.util.IdentityHashMap<>();
-    private static final java.util.IdentityHashMap<Object, Btn> btns = new java.util.IdentityHashMap<>();
+    private static final java.util.IdentityHashMap<Object, Tip> tips =
+            new java.util.IdentityHashMap<>();
+    private static final java.util.IdentityHashMap<Object, Btn> btns =
+            new java.util.IdentityHashMap<>();
     private static final java.util.ArrayDeque<long[]> retired = new java.util.ArrayDeque<>();
     private static int offFbo, guiW, guiH, guiBtnN;
     private static boolean guiHeldNone;
-    private static final int[] guiTipTex = new int[192], guiTipW = new int[192], guiTipH = new int[192];
+    private static final int[] guiTipTex = new int[192],
+            guiTipW = new int[192],
+            guiTipH = new int[192];
     private static final int[] guiBtnRect = new int[4 * 64], guiBtnTex = new int[64];
 
     private static int key(net.minecraft.item.ItemStack st) {
@@ -3725,14 +4450,16 @@ public final class Hitchless {
 
     public static boolean offscreen;
 
-    private static void renderInto(int tex, int gx, int gy, int gh, Runnable draw) throws Throwable {
+    private static void renderInto(int tex, int gx, int gy, int gh, Runnable draw)
+            throws Throwable {
         final net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         final int sc = guiScale, w = mc.width, hh = mc.height;
         if (offFbo == 0) {
             offFbo = (int) GL45C.glCreateFramebuffers();
         }
         if (clearBufferfv == null) {
-            clearBufferfv = h("GL30C", "glClearBufferfv", void.class, int.class, int.class, float[].class);
+            clearBufferfv =
+                    h("GL30C", "glClearBufferfv", void.class, int.class, int.class, float[].class);
         }
         GL45C.glNamedFramebufferTexture(offFbo, GL_COLOR_ATTACHMENT0, tex, 0);
         GL30C.glBindFramebuffer(GL_FRAMEBUFFER, offFbo);
@@ -3748,8 +4475,10 @@ public final class Hitchless {
         }
     }
 
-    private static Tip tip(net.minecraft.client.gui.screen.Screen screen, net.minecraft.inventory.slot.InventorySlot sl,
-                           net.minecraft.client.Minecraft mc) {
+    private static Tip tip(
+            net.minecraft.client.gui.screen.Screen screen,
+            net.minecraft.inventory.slot.InventorySlot sl,
+            net.minecraft.client.Minecraft mc) {
         try {
             final net.minecraft.item.ItemStack st = sl.getStack();
             if (st == null || mc.player == null) {
@@ -3760,7 +4489,8 @@ public final class Hitchless {
             if (t != null && t.key == k0) {
                 return t;
             }
-            final java.util.List<String> lines = st.getTooltip(mc.player, mc.options.advancedItemTooltips);
+            final java.util.List<String> lines =
+                    st.getTooltip(mc.player, mc.options.advancedItemTooltips);
             if (lines == null || lines.isEmpty()) {
                 return null;
             }
@@ -3773,7 +4503,12 @@ public final class Hitchless {
                 return null;
             }
             final int tex = newTex(GL_RGBA8, (iw + 8) * guiScale, (ih + 8) * guiScale);
-            renderInto(tex, 0, 0, ih + 8, () -> ((dev.apex.mixin.ScreenTooltipInvoker) screen).nyxel$tooltip(st, -8, 16));
+            renderInto(
+                    tex,
+                    0,
+                    0,
+                    ih + 8,
+                    () -> ((dev.apex.mixin.ScreenTooltipInvoker) screen).nyxel$tooltip(st, -8, 16));
             if (t == null) {
                 t = new Tip();
                 tips.put(sl, t);
@@ -3802,9 +4537,14 @@ public final class Hitchless {
         return false;
     }
 
-    public static boolean button(net.minecraft.client.gui.screen.Screen screen, net.minecraft.client.gui.widget.ButtonWidget b, Runnable hovered) {
-        if (!guiLatch() || (b.getClass() != net.minecraft.client.gui.widget.ButtonWidget.class
-                && b.getClass() != net.minecraft.client.gui.widget.OptionButtonWidget.class)) {
+    public static boolean button(
+            net.minecraft.client.gui.screen.Screen screen,
+            net.minecraft.client.gui.widget.ButtonWidget b,
+            Runnable hovered) {
+        if (!guiLatch()
+                || (b.getClass() != net.minecraft.client.gui.widget.ButtonWidget.class
+                        && b.getClass()
+                                != net.minecraft.client.gui.widget.OptionButtonWidget.class)) {
             return false;
         }
         if (!b.visible) {
@@ -3820,7 +4560,8 @@ public final class Hitchless {
             return true;
         }
         try {
-            final int bw = ((dev.apex.mixin.ButtonHoverAccessor) b).nyxel$width(), bh = ((dev.apex.mixin.ButtonHoverAccessor) b).nyxel$height();
+            final int bw = ((dev.apex.mixin.ButtonHoverAccessor) b).nyxel$width(),
+                    bh = ((dev.apex.mixin.ButtonHoverAccessor) b).nyxel$height();
             final String k = b.message + "|" + bw + "x" + bh;
             Btn e = btns.get(b);
             if (e == null || !e.key.equals(k)) {
@@ -3878,13 +4619,26 @@ public final class Hitchless {
                 s.curDepth = (int) GL45C.glCreateRenderbuffers();
                 GL45C.glNamedRenderbufferStorage(s.curDepth, GL_DEPTH_COMPONENT24, size, size);
                 s.curFbo = fboOf(s.curTex, 0);
-                GL45C.glNamedFramebufferRenderbuffer(s.curFbo, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, s.curDepth);
+                GL45C.glNamedFramebufferRenderbuffer(
+                        s.curFbo, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, s.curDepth);
                 s.curFboSize = size;
                 if (clearBufferfv == null) {
-                    clearBufferfv = h("GL30C", "glClearBufferfv", void.class, int.class, int.class, float[].class);
+                    clearBufferfv =
+                            h(
+                                    "GL30C",
+                                    "glClearBufferfv",
+                                    void.class,
+                                    int.class,
+                                    int.class,
+                                    float[].class);
                 }
             }
-            final int ix = x + left, iy = y + top, px0 = ix * scale, py0 = iy * scale, w = mc.width, hh = mc.height;
+            final int ix = x + left,
+                    iy = y + top,
+                    px0 = ix * scale,
+                    py0 = iy * scale,
+                    w = mc.width,
+                    hh = mc.height;
             GL30C.glBindFramebuffer(GL_FRAMEBUFFER, s.curFbo);
             GL11C.glViewport(-px0, -(hh - py0 - size), w, hh);
             com.mojang.blaze3d.platform.GlStateManager.depthMask(true);
@@ -3909,6 +4663,7 @@ public final class Hitchless {
 
     static final class Atlas {
         static final String CHARS;
+
         static {
             final StringBuilder b = new StringBuilder();
             for (char c = 32; c < 127; c++) {
@@ -3917,6 +4672,7 @@ public final class Hitchless {
             b.append("АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяЄІЇҐєіїґ");
             CHARS = b.toString();
         }
+
         static final int CELL = 12, COLS = 16;
         int tex, color, scale;
         final int[] adv = new int[CHARS.length()];
@@ -3933,14 +4689,22 @@ public final class Hitchless {
         if (!active) {
             return;
         }
-        RawMouse.consume(key == 14 ? -1 : key == 28 || key == 156 || key == 1 ? -2 : c >= 32 ? c : 0);
+        RawMouse.consume(
+                key == 14 ? -1 : key == 28 || key == 156 || key == 1 ? -2 : c >= 32 ? c : 0);
     }
 
     private static Object fWho;
     private static long fSince;
 
-    public static boolean field(Object who, net.minecraft.client.render.TextRenderer tr, int caretX, int caretY, boolean bar, boolean echo,
-                                int color, int limit) {
+    public static boolean field(
+            Object who,
+            net.minecraft.client.render.TextRenderer tr,
+            int caretX,
+            int caretY,
+            boolean bar,
+            boolean echo,
+            int color,
+            int limit) {
         if (!guiLatch()) {
             return false;
         }
@@ -3973,7 +4737,8 @@ public final class Hitchless {
         }
     }
 
-    private static Atlas atlas(net.minecraft.client.render.TextRenderer tr, int color) throws Throwable {
+    private static Atlas atlas(net.minecraft.client.render.TextRenderer tr, int color)
+            throws Throwable {
         final long k = ((long) color << 8) | guiScale;
         Atlas a = atlases.get(k);
         if (a != null) {
@@ -3985,18 +4750,28 @@ public final class Hitchless {
         final int rows = (Atlas.CHARS.length() + Atlas.COLS - 1) / Atlas.COLS;
         a.tex = newTex(GL_RGBA8, Atlas.COLS * Atlas.CELL * guiScale, rows * Atlas.CELL * guiScale);
         final Atlas at = a;
-        renderInto(a.tex, 0, 0, rows * Atlas.CELL, () -> {
-            for (int i = 0; i < Atlas.CHARS.length(); i++) {
-                final String c = String.valueOf(Atlas.CHARS.charAt(i));
-                tr.drawWithShadow(c, (i % Atlas.COLS) * Atlas.CELL, (i / Atlas.COLS) * Atlas.CELL, color);
-                at.adv[i] = tr.getWidth(c);
-            }
-        });
+        renderInto(
+                a.tex,
+                0,
+                0,
+                rows * Atlas.CELL,
+                () -> {
+                    for (int i = 0; i < Atlas.CHARS.length(); i++) {
+                        final String c = String.valueOf(Atlas.CHARS.charAt(i));
+                        tr.drawWithShadow(
+                                c,
+                                (i % Atlas.COLS) * Atlas.CELL,
+                                (i / Atlas.COLS) * Atlas.CELL,
+                                color);
+                        at.adv[i] = tr.getWidth(c);
+                    }
+                });
         atlases.put(k, a);
         return a;
     }
 
-    public static boolean sliderKnob(net.minecraft.client.gui.widget.ButtonWidget b, boolean dragging, Object option) {
+    public static boolean sliderKnob(
+            net.minecraft.client.gui.widget.ButtonWidget b, boolean dragging, Object option) {
         if (!guiLatch() || !dragging || !b.visible) {
             return false;
         }
@@ -4011,10 +4786,15 @@ public final class Hitchless {
             guiH = mc.screen.height;
             if (knobTex == 0) {
                 knobTex = newTex(GL_RGBA8, 8 * guiScale, 20 * guiScale);
-                renderInto(knobTex, 0, 0, 20, () -> {
-                    b.drawTexture(0, 0, 0, 66, 4, 20);
-                    b.drawTexture(4, 0, 196, 66, 4, 20);
-                });
+                renderInto(
+                        knobTex,
+                        0,
+                        0,
+                        20,
+                        () -> {
+                            b.drawTexture(0, 0, 0, 66, 4, 20);
+                            b.drawTexture(4, 0, 196, 66, 4, 20);
+                        });
             }
             sDrag = true;
             sOpt = option;
@@ -4043,7 +4823,19 @@ public final class Hitchless {
             if (s == null) {
                 return;
             }
-            blit.invoke(rt.frameBufferId, s.worldFbo, 0, 0, s.w, s.h, s.om, s.om, s.om + s.w, s.om + s.h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+            blit.invoke(
+                    rt.frameBufferId,
+                    s.worldFbo,
+                    0,
+                    0,
+                    s.w,
+                    s.h,
+                    s.om,
+                    s.om,
+                    s.om + s.w,
+                    s.om + s.h,
+                    GL_COLOR_BUFFER_BIT,
+                    GL_NEAREST);
             s.vrect[0] = s.om;
             s.vrect[1] = s.om;
             s.vrect[2] = s.om + s.w;
@@ -4059,14 +4851,16 @@ public final class Hitchless {
     private static final int[] PTR = new int[2];
     private static int uGUvr;
 
-    private static final String VS_GUI = "#version 150\n"
-            + "uniform vec4 rect; uniform vec2 size; out vec2 uv;\n"
-            + "void main() { vec2 c = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)); uv = c;"
-            + " gl_Position = vec4(mix(rect.xy, rect.zw, c) / size * 2.0 - 1.0, 0.0, 1.0); }\n";
-    private static final String FS_GUI = "#version 150\n"
-            + "uniform sampler2D tex; uniform int mode; uniform vec4 col; uniform vec4 uvr; in vec2 uv; out vec4 color;\n"
-            + "void main() { color = mode == 0 ? vec4(1.0, 1.0, 1.0, 0.5) : mode == 2 ? col"
-            + " : texture(tex, mode == 3 ? mix(uvr.xy, uvr.zw, uv) : uv); }\n";
+    private static final String VS_GUI =
+            "#version 150\n"
+                    + "uniform vec4 rect; uniform vec2 size; out vec2 uv;\n"
+                    + "void main() { vec2 c = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)); uv = c;"
+                    + " gl_Position = vec4(mix(rect.xy, rect.zw, c) / size * 2.0 - 1.0, 0.0, 1.0); }\n";
+    private static final String FS_GUI =
+            "#version 150\n"
+                    + "uniform sampler2D tex; uniform int mode; uniform vec4 col; uniform vec4 uvr; in vec2 uv; out vec4 color;\n"
+                    + "void main() { color = mode == 0 ? vec4(1.0, 1.0, 1.0, 0.5) : mode == 2 ? col"
+                    + " : texture(tex, mode == 3 ? mix(uvr.xy, uvr.zw, uv) : uv); }\n";
 
     private static void initGui() {
         try {
@@ -4114,7 +4908,10 @@ public final class Hitchless {
         GL30C.glBindVertexArray(vao);
         GL20C.glUniform2f(uGSize, (float) s.w, (float) hh);
         for (int i = 0; i < s.btnN; i++) {
-            final int bx = s.btnRect[i * 4], by = s.btnRect[i * 4 + 1], bw = s.btnRect[i * 4 + 2], bh = s.btnRect[i * 4 + 3];
+            final int bx = s.btnRect[i * 4],
+                    by = s.btnRect[i * 4 + 1],
+                    bw = s.btnRect[i * 4 + 2],
+                    bh = s.btnRect[i * 4 + 3];
             if (gx >= bx && gy >= by && gx < bx + bw && gy < by + bh) {
                 texQuad(s.btnTex[i], bx * sc, hh - (by + bh) * sc, (bx + bw) * sc, hh - by * sc);
                 break;
@@ -4137,12 +4934,22 @@ public final class Hitchless {
             texQuad(s.curTex, ix, hh - iy - size, ix + size, hh - iy);
         }
         if (s.sliderDrag && knobTex != 0) {
-            float v = Math.max(0.0F, Math.min(1.0F, (gx - (s.sliderX + 4)) / (float) Math.max(1, s.sliderW - 8)));
+            float v =
+                    Math.max(
+                            0.0F,
+                            Math.min(
+                                    1.0F,
+                                    (gx - (s.sliderX + 4)) / (float) Math.max(1, s.sliderW - 8)));
             if (s.sliderOpt instanceof net.minecraft.client.options.GameOptions.Option o) {
                 v = o.normalize(o.denormalize(v));
             }
             final int kx = s.sliderX + (int) (v * (s.sliderW - 8));
-            texQuad(knobTex, kx * sc, hh - (s.sliderY + 20) * sc, (kx + 8) * sc, hh - s.sliderY * sc);
+            texQuad(
+                    knobTex,
+                    kx * sc,
+                    hh - (s.sliderY + 20) * sc,
+                    (kx + 8) * sc,
+                    hh - s.sliderY * sc);
         }
         if (s.field && s.atlas != null) {
             final Atlas a = s.atlas;
@@ -4179,10 +4986,19 @@ public final class Hitchless {
                     if (idx < 0 || px + a.adv[idx] > s.fieldLimit) {
                         break;
                     }
-                    final int cx = (idx % Atlas.COLS) * Atlas.CELL, cy = (idx / Atlas.COLS) * Atlas.CELL;
-                    final float u0 = cx / tw, u1 = (cx + Atlas.CELL) / tw, v1 = 1.0F - cy / th, v0 = 1.0F - (cy + Atlas.CELL) / th;
+                    final int cx = (idx % Atlas.COLS) * Atlas.CELL,
+                            cy = (idx / Atlas.COLS) * Atlas.CELL;
+                    final float u0 = cx / tw,
+                            u1 = (cx + Atlas.CELL) / tw,
+                            v1 = 1.0F - cy / th,
+                            v0 = 1.0F - (cy + Atlas.CELL) / th;
                     uniform4f(uGUvr, u0, v0, u1, v1);
-                    uniform4f(uGRect, px * sc, hh - (s.fieldY + Atlas.CELL) * sc, (px + Atlas.CELL) * sc, hh - s.fieldY * sc);
+                    uniform4f(
+                            uGRect,
+                            px * sc,
+                            hh - (s.fieldY + Atlas.CELL) * sc,
+                            (px + Atlas.CELL) * sc,
+                            hh - s.fieldY * sc);
                     GL11C.glDrawArrays(5, 0, 4);
                     px += a.adv[idx];
                     echoW += a.adv[idx];
@@ -4194,19 +5010,35 @@ public final class Hitchless {
                     GL20C.glUniform1i(uGMode, 2);
                     GL11C.glBlendFunc(770, 771);
                     uniform4f(uGCol, 0xD0 / 255.0F, 0xD0 / 255.0F, 0xD0 / 255.0F, 1.0F);
-                    uniform4f(uGRect, x * sc, hh - (s.fieldY + 1 + s.fieldFont) * sc, (x + 1) * sc, hh - (s.fieldY - 1) * sc);
+                    uniform4f(
+                            uGRect,
+                            x * sc,
+                            hh - (s.fieldY + 1 + s.fieldFont) * sc,
+                            (x + 1) * sc,
+                            hh - (s.fieldY - 1) * sc);
                     GL11C.glDrawArrays(5, 0, 4);
                 } else {
                     final int idx = Atlas.CHARS.indexOf('_');
                     final int rows = (Atlas.CHARS.length() + Atlas.COLS - 1) / Atlas.COLS;
                     final float tw = Atlas.COLS * Atlas.CELL, th = rows * Atlas.CELL;
-                    final int cx = (idx % Atlas.COLS) * Atlas.CELL, cy = (idx / Atlas.COLS) * Atlas.CELL;
+                    final int cx = (idx % Atlas.COLS) * Atlas.CELL,
+                            cy = (idx / Atlas.COLS) * Atlas.CELL;
                     bindUnit(0, a.tex);
                     GL13C.glActiveTexture(GL_TEXTURE0);
                     GL11C.glBlendFunc(1, 771);
                     GL20C.glUniform1i(uGMode, 3);
-                    uniform4f(uGUvr, cx / tw, 1.0F - (cy + Atlas.CELL) / th, (cx + Atlas.CELL) / tw, 1.0F - cy / th);
-                    uniform4f(uGRect, x * sc, hh - (s.fieldY + Atlas.CELL) * sc, (x + Atlas.CELL) * sc, hh - s.fieldY * sc);
+                    uniform4f(
+                            uGUvr,
+                            cx / tw,
+                            1.0F - (cy + Atlas.CELL) / th,
+                            (cx + Atlas.CELL) / tw,
+                            1.0F - cy / th);
+                    uniform4f(
+                            uGRect,
+                            x * sc,
+                            hh - (s.fieldY + Atlas.CELL) * sc,
+                            (x + Atlas.CELL) * sc,
+                            hh - s.fieldY * sc);
                     GL11C.glDrawArrays(5, 0, 4);
                 }
             }
@@ -4239,31 +5071,43 @@ public final class Hitchless {
     }
 
     private static volatile double panRate = Double.NaN;
-    private static int panTries, panRef, panRefFbo, panSrcFbo, panW, panH, progSad, uSSize, sadFbo, sadTex;
+    private static int panTries,
+            panRef,
+            panRefFbo,
+            panSrcFbo,
+            panW,
+            panH,
+            progSad,
+            uSSize,
+            sadFbo,
+            sadTex;
     private static long panRefAt;
     private static java.nio.ByteBuffer sadOut;
     private static final int SAD_N = 193;
 
-    private static final String FS_SAD = "#version 150\n"
-            + "uniform sampler2D ref; uniform sampler2D cur; uniform vec2 size; uniform vec2 off; uniform vec4 vrect; out vec4 color;\n"
-            + "void main() {\n"
-            + "  float shift = floor(gl_FragCoord.x) - 96.0; float sum = 0.0;\n"
-            + "  for (int iy = 0; iy < 8; iy++) for (int ix = 0; ix < 32; ix++) {\n"
-            + "    vec2 p = off + vec2(0.15 + 0.7 * float(ix) / 31.0, 0.3 + 0.4 * float(iy) / 7.0) * size;\n"
-            + "    vec3 a = texelFetch(ref, ivec2(p), 0).rgb;\n"
-            + "    vec3 b = texelFetch(cur, ivec2(clamp(p + vec2(shift, 0.0), vrect.xy, vrect.zw - 1.0)), 0).rgb;\n"
-            + "    sum += dot(abs(a - b), vec3(1.0));\n"
-            + "  }\n"
-            + "  color = vec4(sum / 256.0, 0.0, 0.0, 1.0);\n"
-            + "}\n";
+    private static final String FS_SAD =
+            "#version 150\n"
+                    + "uniform sampler2D ref; uniform sampler2D cur; uniform vec2 size; uniform vec2 off; uniform vec4 vrect; out vec4 color;\n"
+                    + "void main() {\n"
+                    + "  float shift = floor(gl_FragCoord.x) - 96.0; float sum = 0.0;\n"
+                    + "  for (int iy = 0; iy < 8; iy++) for (int ix = 0; ix < 32; ix++) {\n"
+                    + "    vec2 p = off + vec2(0.15 + 0.7 * float(ix) / 31.0, 0.3 + 0.4 * float(iy) / 7.0) * size;\n"
+                    + "    vec3 a = texelFetch(ref, ivec2(p), 0).rgb;\n"
+                    + "    vec3 b = texelFetch(cur, ivec2(clamp(p + vec2(shift, 0.0), vrect.xy, vrect.zw - 1.0)), 0).rgb;\n"
+                    + "    sum += dot(abs(a - b), vec3(1.0));\n"
+                    + "  }\n"
+                    + "  color = vec4(sum / 256.0, 0.0, 0.0, 1.0);\n"
+                    + "}\n";
 
     private static void panoramaMeasure(Slot s) {
         try {
             if (progSad == 0) {
                 progSad = program(VS, FS_SAD);
                 GL20C.glUseProgram(progSad);
-                GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progSad, (CharSequence) "ref"), 1);
-                GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progSad, (CharSequence) "cur"), 2);
+                GL20C.glUniform1i(
+                        (int) GL20C.glGetUniformLocation(progSad, (CharSequence) "ref"), 1);
+                GL20C.glUniform1i(
+                        (int) GL20C.glGetUniformLocation(progSad, (CharSequence) "cur"), 2);
                 uSSize = (int) GL20C.glGetUniformLocation(progSad, (CharSequence) "size");
                 uSOff = (int) GL20C.glGetUniformLocation(progSad, (CharSequence) "off");
                 uSVrect = (int) GL20C.glGetUniformLocation(progSad, (CharSequence) "vrect");
@@ -4271,7 +5115,9 @@ public final class Hitchless {
                 sadTex = (int) GL45C.glCreateTextures(GL_TEXTURE_2D);
                 GL45C.glTextureStorage2D(sadTex, 1, 0x8814, SAD_N, 1);
                 sadFbo = fboOf(sadTex, 0);
-                sadOut = java.nio.ByteBuffer.allocateDirect(SAD_N * 16).order(java.nio.ByteOrder.nativeOrder());
+                sadOut =
+                        java.nio.ByteBuffer.allocateDirect(SAD_N * 16)
+                                .order(java.nio.ByteOrder.nativeOrder());
                 panSrcFbo = (int) GL45C.glCreateFramebuffers();
             }
             if (panRef == 0 || panW != s.bw || panH != s.bh) {
@@ -4289,7 +5135,19 @@ public final class Hitchless {
             if (panRefAt == 0L) {
                 GL45C.glNamedFramebufferTexture(panSrcFbo, GL_COLOR_ATTACHMENT0, 0, 0);
                 GL45C.glNamedFramebufferTexture(panSrcFbo, GL_COLOR_ATTACHMENT0, s.worldTex, 0);
-                blit.invoke(panSrcFbo, panRefFbo, 0, 0, s.bw, s.bh, 0, 0, s.bw, s.bh, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+                blit.invoke(
+                        panSrcFbo,
+                        panRefFbo,
+                        0,
+                        0,
+                        s.bw,
+                        s.bh,
+                        0,
+                        0,
+                        s.bw,
+                        s.bh,
+                        GL_COLOR_BUFFER_BIT,
+                        GL_NEAREST);
                 panRefAt = s.t0;
                 return;
             }
@@ -4348,7 +5206,8 @@ public final class Hitchless {
         GL20C.glUniform2f(uLSize, (float) s.w, (float) s.h);
         worldUniforms(s, true);
         GL20C.glUniform1i(uLMode, 5);
-        GL20C.glUniform1f(uLShift, (float) (panRate * Math.min(3.0, (System.nanoTime() - s.t0) / 1.0e9)));
+        GL20C.glUniform1f(
+                uLShift, (float) (panRate * Math.min(3.0, (System.nanoTime() - s.t0) / 1.0e9)));
         GL30C.glBindVertexArray(vao);
         GL11C.glDrawArrays(GL_TRIANGLES, 0, 3);
         GL30C.glBindVertexArray(0);
@@ -4359,7 +5218,16 @@ public final class Hitchless {
 
     private static void uniform4f(int loc, float a, float b, float c, float d) throws Throwable {
         if (uniform4fH == null) {
-            uniform4fH = h("GL20C", "glUniform4f", void.class, int.class, float.class, float.class, float.class, float.class);
+            uniform4fH =
+                    h(
+                            "GL20C",
+                            "glUniform4f",
+                            void.class,
+                            int.class,
+                            float.class,
+                            float.class,
+                            float.class,
+                            float.class);
         }
         uniform4fH.invoke(loc, a, b, c, d);
     }
@@ -4395,17 +5263,27 @@ public final class Hitchless {
             if (k < 0) {
                 continue;
             }
-            double ex = lerpOn(ts.pos[k * 6], ts.pos[k * 6 + 3], tsP), ey = lerpOn(ts.pos[k * 6 + 1], ts.pos[k * 6 + 4], tsP),
+            double ex = lerpOn(ts.pos[k * 6], ts.pos[k * 6 + 3], tsP),
+                    ey = lerpOn(ts.pos[k * 6 + 1], ts.pos[k * 6 + 4], tsP),
                     ez = lerpOn(ts.pos[k * 6 + 2], ts.pos[k * 6 + 5], tsP);
             final float pf = (float) Math.min(tsP, 1.0);
             float body = ts.yaw[k * 4] + wrapDeg(ts.yaw[k * 4 + 1] - ts.yaw[k * 4]) * pf;
             float head = ts.yaw[k * 4 + 2] + wrapDeg(ts.yaw[k * 4 + 3] - ts.yaw[k * 4 + 2]) * pf;
             final long nowP = System.nanoTime();
             if (ts.ids != null && nowP - s.publishedAt > 50_000_000L) {
-                final double[] tg = PacketTrack.target(ts.ids[k], ts.pkt[k * 3], ts.pkt[k * 3 + 1], ts.pkt[k * 3 + 2]);
+                final double[] tg =
+                        PacketTrack.target(
+                                ts.ids[k], ts.pkt[k * 3], ts.pkt[k * 3 + 1], ts.pkt[k * 3 + 2]);
                 if (tg != null) {
-                    final double f = Math.max(0.0, Math.min(1.0, (nowP - (long) tg[3]) * 20.0e-9 / 3.0 + 1.0 / 3.0));
-                    final double cx = ts.pos[k * 6 + 3], cy = ts.pos[k * 6 + 4], cz = ts.pos[k * 6 + 5];
+                    final double f =
+                            Math.max(
+                                    0.0,
+                                    Math.min(
+                                            1.0,
+                                            (nowP - (long) tg[3]) * 20.0e-9 / 3.0 + 1.0 / 3.0));
+                    final double cx = ts.pos[k * 6 + 3],
+                            cy = ts.pos[k * 6 + 4],
+                            cz = ts.pos[k * 6 + 5];
                     ex = cx + (tg[0] - cx) * f;
                     ey = cy + (tg[1] - cy) * f;
                     ez = cz + (tg[2] - cz) * f;
@@ -4437,59 +5315,94 @@ public final class Hitchless {
             entRot[j] += spin;
             entRot[j + 1] += spin;
             final double h = s.entHover[i];
-            entMove[j + 1] += (float) (0.1 * (Math.sin((t0 + tk) / 10.0 + h) - Math.sin(t0 / 10.0 + h)));
+            entMove[j + 1] +=
+                    (float) (0.1 * (Math.sin((t0 + tk) / 10.0 + h) - Math.sin(t0 / 10.0 + h)));
         }
     }
 
     private static final int FLOW_LEVELS = 4;
-    private static int progLuma, progFlow, progMedian, uLuSize, uFlLvl, uFlTop, uFlRad, uFlSize, uMdSize;
-    private static int lumaA, lumaB, lumaFboA, lumaFboB, lumaW, lumaH, pwFbo, pwTex, pwDepth, pwW, pwH, flowFinal, flowFinalFbo;
-    private static final int[] flowTex = new int[FLOW_LEVELS], flowFbo = new int[FLOW_LEVELS], flowW = new int[FLOW_LEVELS],
+    private static int progLuma,
+            progFlow,
+            progMedian,
+            uLuSize,
+            uFlLvl,
+            uFlTop,
+            uFlRad,
+            uFlSize,
+            uMdSize;
+    private static int lumaA,
+            lumaB,
+            lumaFboA,
+            lumaFboB,
+            lumaW,
+            lumaH,
+            pwFbo,
+            pwTex,
+            pwDepth,
+            pwW,
+            pwH,
+            flowFinal,
+            flowFinalFbo;
+    private static final int[] flowTex = new int[FLOW_LEVELS],
+            flowFbo = new int[FLOW_LEVELS],
+            flowW = new int[FLOW_LEVELS],
             flowH = new int[FLOW_LEVELS];
     private static volatile Slot flowFor;
     private static double flowDt;
     private static boolean flowBroken;
 
-    private static final String FS_LUMA = "#version 150\n"
-            + "uniform sampler2D src; uniform ivec2 srcSize; out vec4 o;\n"
-            + "float y(ivec2 p) { return dot(texelFetch(src, clamp(p, ivec2(0), srcSize - 1), 0).rgb, vec3(0.2126, 0.7152, 0.0722)); }\n"
-            + "void main() { ivec2 p = ivec2(gl_FragCoord.xy) * 2;"
-            + " o = vec4((y(p) + y(p + ivec2(1, 0)) + y(p + ivec2(0, 1)) + y(p + ivec2(1, 1))) * 0.25, 0.0, 0.0, 1.0); }\n";
-    private static final String FS_FLOW = "#version 150\n"
-            + "uniform sampler2D cur; uniform sampler2D prv; uniform sampler2D coarse; uniform int lvl; uniform int top; uniform int radius;"
-            + " uniform ivec2 lsize; out vec4 o;\n"
-            + "float L(sampler2D t, ivec2 p) { return texelFetch(t, clamp(p, ivec2(0), lsize - 1), lvl).r; }\n"
-            + "float sad(ivec2 b, ivec2 off) { float s = 0.0;"
-            + " for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++) s += abs(L(cur, b + ivec2(x, y)) - L(prv, b + ivec2(x, y) + off));"
-            + " return s; }\n"
-            + "void main() {\n"
-            + "  ivec2 bi = ivec2(gl_FragCoord.xy); ivec2 b = bi * 8; ivec2 init = ivec2(0);\n"
-            + "  if (top == 0) {\n"
-            + "    ivec2 c = bi / 2; ivec2 d = ivec2((bi.x & 1) * 2 - 1, (bi.y & 1) * 2 - 1); float bs = 1e9;\n"
-            + "    for (int k = 0; k < 4; k++) { ivec2 q = c + ivec2((k & 1) * d.x, (k >> 1) * d.y);"
-            + " ivec2 v = ivec2(texelFetch(coarse, max(q, ivec2(0)), 0).xy) * 2; float s0 = sad(b, v); if (s0 < bs) { bs = s0; init = v; } }\n"
-            + "  }\n"
-            + "  float best = 1e9; ivec2 bo = init;\n"
-            + "  for (int y = -radius; y <= radius; y++) for (int x = -radius; x <= radius; x++) {"
-            + " ivec2 v = init + ivec2(x, y); float s0 = sad(b, v); if (s0 < best) { best = s0; bo = v; } }\n"
-            + "  float zero = sad(b, ivec2(0));\n"
-            + "  if (lvl == 0 && zero <= best * 1.02) bo = ivec2(0);\n"
-            + "  o = vec4(vec2(bo), best, zero);\n"
-            + "}\n";
-    private static final String FS_MEDIAN = "#version 150\n"
-            + "uniform sampler2D f; uniform ivec2 fsize; out vec4 o;\n"
-            + "void main() { ivec2 p = ivec2(gl_FragCoord.xy); vec2 v[9]; int n = 0;\n"
-            + "  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { v[n] = texelFetch(f, clamp(p + ivec2(x, y), ivec2(0), fsize - 1), 0).xy; n++; }\n"
-            + "  int bi = 0; float bs = 1e30;\n"
-            + "  for (int i = 0; i < 9; i++) { float t = 0.0; for (int j = 0; j < 9; j++) { vec2 d = v[i] - v[j]; t += dot(d, d); }"
-            + " if (t < bs) { bs = t; bi = i; } }\n"
-            + "  o = vec4(v[bi], 0.0, 1.0); }\n";
+    private static final String FS_LUMA =
+            "#version 150\n"
+                    + "uniform sampler2D src; uniform ivec2 srcSize; out vec4 o;\n"
+                    + "float y(ivec2 p) { return dot(texelFetch(src, clamp(p, ivec2(0), srcSize - 1), 0).rgb, vec3(0.2126, 0.7152, 0.0722)); }\n"
+                    + "void main() { ivec2 p = ivec2(gl_FragCoord.xy) * 2;"
+                    + " o = vec4((y(p) + y(p + ivec2(1, 0)) + y(p + ivec2(0, 1)) + y(p + ivec2(1, 1))) * 0.25, 0.0, 0.0, 1.0); }\n";
+    private static final String FS_FLOW =
+            "#version 150\n"
+                    + "uniform sampler2D cur; uniform sampler2D prv; uniform sampler2D coarse; uniform int lvl; uniform int top; uniform int radius;"
+                    + " uniform ivec2 lsize; out vec4 o;\n"
+                    + "float L(sampler2D t, ivec2 p) { return texelFetch(t, clamp(p, ivec2(0), lsize - 1), lvl).r; }\n"
+                    + "float sad(ivec2 b, ivec2 off) { float s = 0.0;"
+                    + " for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++) s += abs(L(cur, b + ivec2(x, y)) - L(prv, b + ivec2(x, y) + off));"
+                    + " return s; }\n"
+                    + "void main() {\n"
+                    + "  ivec2 bi = ivec2(gl_FragCoord.xy); ivec2 b = bi * 8; ivec2 init = ivec2(0);\n"
+                    + "  if (top == 0) {\n"
+                    + "    ivec2 c = bi / 2; ivec2 d = ivec2((bi.x & 1) * 2 - 1, (bi.y & 1) * 2 - 1); float bs = 1e9;\n"
+                    + "    for (int k = 0; k < 4; k++) { ivec2 q = c + ivec2((k & 1) * d.x, (k >> 1) * d.y);"
+                    + " ivec2 v = ivec2(texelFetch(coarse, max(q, ivec2(0)), 0).xy) * 2; float s0 = sad(b, v); if (s0 < bs) { bs = s0; init = v; } }\n"
+                    + "  }\n"
+                    + "  float best = 1e9; ivec2 bo = init;\n"
+                    + "  for (int y = -radius; y <= radius; y++) for (int x = -radius; x <= radius; x++) {"
+                    + " ivec2 v = init + ivec2(x, y); float s0 = sad(b, v); if (s0 < best) { best = s0; bo = v; } }\n"
+                    + "  float zero = sad(b, ivec2(0));\n"
+                    + "  if (lvl == 0 && zero <= best * 1.02) bo = ivec2(0);\n"
+                    + "  o = vec4(vec2(bo), best, zero);\n"
+                    + "}\n";
+    private static final String FS_MEDIAN =
+            "#version 150\n"
+                    + "uniform sampler2D f; uniform ivec2 fsize; out vec4 o;\n"
+                    + "void main() { ivec2 p = ivec2(gl_FragCoord.xy); vec2 v[9]; int n = 0;\n"
+                    + "  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { v[n] = texelFetch(f, clamp(p + ivec2(x, y), ivec2(0), fsize - 1), 0).xy; n++; }\n"
+                    + "  int bi = 0; float bs = 1e30;\n"
+                    + "  for (int i = 0; i < 9; i++) { float t = 0.0; for (int j = 0; j < 9; j++) { vec2 d = v[i] - v[j]; t += dot(d, d); }"
+                    + " if (t < bs) { bs = t; bi = i; } }\n"
+                    + "  o = vec4(v[bi], 0.0, 1.0); }\n";
 
     private static boolean flowWanted(Slot p, Slot c) {
-        if (flowBroken || !meshOk || !p.worldValid || !c.worldValid || !p.depthValid || !p.mats || !c.mats || p.bw != c.bw || p.bh != c.bh) {
+        if (flowBroken
+                || !meshOk
+                || !p.worldValid
+                || !c.worldValid
+                || !p.depthValid
+                || !p.mats
+                || !c.mats
+                || p.bw != c.bw
+                || p.bh != c.bh) {
             return false;
         }
-        final double period = Vblank.ready() && Vblank.period() > 0.0 ? Vblank.period() : 1.0e9 / 60.0;
+        final double period =
+                Vblank.ready() && Vblank.period() > 0.0 ? Vblank.period() : 1.0e9 / 60.0;
         final long gap = c.tf - p.tf;
         return gap > period * 1.2 && gap < 250_000_000L;
     }
@@ -4518,7 +5431,8 @@ public final class Hitchless {
             GL20C.glUseProgram(progFlow);
             GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progFlow, (CharSequence) "cur"), 1);
             GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progFlow, (CharSequence) "prv"), 2);
-            GL20C.glUniform1i((int) GL20C.glGetUniformLocation(progFlow, (CharSequence) "coarse"), 3);
+            GL20C.glUniform1i(
+                    (int) GL20C.glGetUniformLocation(progFlow, (CharSequence) "coarse"), 3);
             uFlLvl = (int) GL20C.glGetUniformLocation(progFlow, (CharSequence) "lvl");
             uFlTop = (int) GL20C.glGetUniformLocation(progFlow, (CharSequence) "top");
             uFlRad = (int) GL20C.glGetUniformLocation(progFlow, (CharSequence) "radius");
@@ -4614,7 +5528,10 @@ public final class Hitchless {
     }
 
     private static boolean moveFrame(Slot p, Slot c) throws Throwable {
-        final double[] m = mul(mul(rx(Math.toRadians(p.pitch)), ry(Math.toRadians(p.yaw - c.yaw))), rx(Math.toRadians(-c.pitch)));
+        final double[] m =
+                mul(
+                        mul(rx(Math.toRadians(p.pitch)), ry(Math.toRadians(p.yaw - c.yaw))),
+                        rx(Math.toRadians(-c.pitch)));
         final double[] rd = rot4(m);
         final double[] mv = toD(p.mv), pj = toD(p.pj);
         final double[] ivp = inv4(mul4(pj, mv));
@@ -4636,7 +5553,10 @@ public final class Hitchless {
                     entMove[j + 1] = (float) (c.entPos[q * 3 + 1] - p.entPos[j + 1]);
                     entMove[j + 2] = (float) (c.entPos[q * 3 + 2] - p.entPos[j + 2]);
                     entRot[j] = (float) Math.toRadians(-wrapDeg(c.entYaw[q * 2] - p.entYaw[i * 2]));
-                    entRot[j + 1] = (float) Math.toRadians(-wrapDeg(c.entYaw[q * 2 + 1] - p.entYaw[i * 2 + 1]));
+                    entRot[j + 1] =
+                            (float)
+                                    Math.toRadians(
+                                            -wrapDeg(c.entYaw[q * 2 + 1] - p.entYaw[i * 2 + 1]));
                     break;
                 }
             }
@@ -4650,7 +5570,11 @@ public final class Hitchless {
         GL20C.glUseProgram(progMesh);
         GL20C.glUniformMatrix4fv(uMIvp, false, toF(ivp));
         GL20C.glUniformMatrix4fv(uMW, false, toF(mul4(pj, mul4(rd, mv))));
-        GL20C.glUniform3f(uMDelta, (float) (c.camX - p.camX), (float) (c.camY - p.camY), (float) (c.camZ - p.camZ));
+        GL20C.glUniform3f(
+                uMDelta,
+                (float) (c.camX - p.camX),
+                (float) (c.camY - p.camY),
+                (float) (c.camZ - p.camZ));
         GL20C.glUniformMatrix4fv(uMMv0, false, p.mv);
         final int step = Math.max(2, Math.round(p.h / 540.0F));
         final int vw = p.vrect[2] - p.vrect[0], vh = p.vrect[3] - p.vrect[1];
@@ -4689,8 +5613,10 @@ public final class Hitchless {
     private static double gameGapNs = 16_000_000.0;
     private static volatile long drawDue;
     private static MethodHandle clearNamedFb;
-    private static final java.nio.FloatBuffer ZERO4 = java.nio.ByteBuffer.allocateDirect(16).order(java.nio.ByteOrder.nativeOrder())
-            .asFloatBuffer();
+    private static final java.nio.FloatBuffer ZERO4 =
+            java.nio.ByteBuffer.allocateDirect(16)
+                    .order(java.nio.ByteOrder.nativeOrder())
+                    .asFloatBuffer();
 
     public static boolean layerPass() {
         return layerPass;
@@ -4708,14 +5634,23 @@ public final class Hitchless {
         lyN = 0;
         lySlot = null;
         if (((!active || !bound || lyBroken) || !ApexConfig.hitchlessFrameGen)
-                || terrainTest != 1 || depthFmt == 0 || depthBroken || !dev.apex.mc.FramePasses.worldActive() || !Vblank.ready() || Vblank.period() <= 0.0) {
+                || terrainTest != 1
+                || depthFmt == 0
+                || depthBroken
+                || !dev.apex.mc.FramePasses.worldActive()
+                || !Vblank.ready()
+                || Vblank.period() <= 0.0) {
             return 0;
         }
         try {
             final net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
             final net.minecraft.entity.Entity e = mc.getCamera();
             final TickSnap ts = tickSnap;
-            if (mc.world == null || e == null || ts == null || ts.cam != e || System.nanoTime() - ts.at > 200_000_000L
+            if (mc.world == null
+                    || e == null
+                    || ts == null
+                    || ts.cam != e
+                    || System.nanoTime() - ts.at > 200_000_000L
                     || Math.abs(ts.partial - partial) > 1.0e-4F) {
                 return 0;
             }
@@ -4725,7 +5660,9 @@ public final class Hitchless {
                 return 0;
             }
             final Slot s = drawSlot();
-            if (s == null || dev.apex.mc.FramePasses.worldWidth() != s.bw || dev.apex.mc.FramePasses.worldHeight() != s.bh) {
+            if (s == null
+                    || dev.apex.mc.FramePasses.worldWidth() != s.bw
+                    || dev.apex.mc.FramePasses.worldHeight() != s.bh) {
                 return 0;
             }
             int n = 0;
@@ -4742,8 +5679,15 @@ public final class Hitchless {
                     s.lyFbo[n] = fboOf(s.lyColor[n], 0);
                     GL45C.glNamedFramebufferTexture(s.lyFbo[n], depthAttach, s.lyDepth[n], 0);
                     if (clearNamedFb == null) {
-                        clearNamedFb = h("GL45C", "glClearNamedFramebufferfv", void.class, int.class, int.class, int.class,
-                                java.nio.FloatBuffer.class);
+                        clearNamedFb =
+                                h(
+                                        "GL45C",
+                                        "glClearNamedFramebufferfv",
+                                        void.class,
+                                        int.class,
+                                        int.class,
+                                        int.class,
+                                        java.nio.FloatBuffer.class);
                     }
                 }
                 s.lyAt[n] = ts.at + Math.round(j * per);
@@ -4770,7 +5714,19 @@ public final class Hitchless {
         }
         try {
             if (clear) {
-                blit.invoke(dev.apex.mc.FramePasses.worldFbo(), s.lyFbo[j], 0, 0, s.bw, s.bh, 0, 0, s.bw, s.bh, GL_DEPTH_BUFFER_BIT, GL_NEAREST);
+                blit.invoke(
+                        dev.apex.mc.FramePasses.worldFbo(),
+                        s.lyFbo[j],
+                        0,
+                        0,
+                        s.bw,
+                        s.bh,
+                        0,
+                        0,
+                        s.bw,
+                        s.bh,
+                        GL_DEPTH_BUFFER_BIT,
+                        GL_NEAREST);
                 clearNamedFb.invoke(s.lyFbo[j], 0x1800, 0, ZERO4);
             }
             GL30C.glBindFramebuffer(GL_FRAMEBUFFER, s.lyFbo[j]);
@@ -4797,7 +5753,13 @@ public final class Hitchless {
 
     private static boolean partsTouched;
     private static int uLHandLOn = -1, handLayNow = -1;
-    private static int uLHandOn = -1, uLHandShift = -1, uLChatRect = -1, uLChatShift = -1, uLErase0 = -1, uLErase1 = -1, uLCenter = -1,
+    private static int uLHandOn = -1,
+            uLHandShift = -1,
+            uLChatRect = -1,
+            uLChatShift = -1,
+            uLErase0 = -1,
+            uLErase1 = -1,
+            uLCenter = -1,
             uLKeepR = -1;
     private static float handSX, handSY;
     private static boolean handNow;
@@ -4812,8 +5774,14 @@ public final class Hitchless {
         GL20C.glUniform1i(uLHandOn, on && !lay && handNow && s.handValid ? 1 : 0);
         GL20C.glUniform2f(uLHandShift, handSX, handSY);
         GL20C.glUniform1f(uLChatShift, on ? HitchWorld.chatShift : 0.0F);
-        uniform4f(uLChatRect, HitchWorld.chatRect[0], HitchWorld.chatRect[1], HitchWorld.chatRect[2], HitchWorld.chatRect[3]);
-        final float[] e0 = on ? HitchWorld.erase0 : new float[4], e1 = on ? HitchWorld.erase1 : new float[4];
+        uniform4f(
+                uLChatRect,
+                HitchWorld.chatRect[0],
+                HitchWorld.chatRect[1],
+                HitchWorld.chatRect[2],
+                HitchWorld.chatRect[3]);
+        final float[] e0 = on ? HitchWorld.erase0 : new float[4],
+                e1 = on ? HitchWorld.erase1 : new float[4];
         uniform4f(uLErase0, e0[0], e0[1], e0[2], e0[3]);
         uniform4f(uLErase1, e1[0], e1[1], e1[2], e1[3]);
         GL20C.glUniform2f(uLCenter, s.w / 2.0F, s.h / 2.0F);
@@ -4828,7 +5796,9 @@ public final class Hitchless {
         }
         final double amt = s.bobAmtPrev + (s.bobAmt - s.bobAmtPrev) * pin;
         final double f = -walk;
-        return new double[] {Math.sin(f * Math.PI) * amt * 0.5, -Math.abs(Math.cos(f * Math.PI) * amt)};
+        return new double[] {
+            Math.sin(f * Math.PI) * amt * 0.5, -Math.abs(Math.cos(f * Math.PI) * amt)
+        };
     }
 
     private static boolean rainLayerOk(Slot s, long nowC) {
@@ -4838,6 +5808,7 @@ public final class Hitchless {
         final double per = Vblank.ready() && Vblank.period() > 0.0 ? Vblank.period() : 1.0e9 / 60.0;
         return nowC - s.tf > (s.lyCount + 0.3) * per;
     }
+
     private static long fireUvAt;
 
     static HitchShadow.Parts shadowParts() {
@@ -4854,9 +5825,12 @@ public final class Hitchless {
 
     private static final boolean[] shDrawn = new boolean[ENT_MAX], shGone = new boolean[ENT_MAX];
     private static final double[] shPos = new double[ENT_MAX * 3], shSpeed = new double[ENT_MAX];
-    private static final float[] shBody = new float[ENT_MAX], shHead = new float[ENT_MAX], shMin = new float[ENT_MAX * 3];
+    private static final float[] shBody = new float[ENT_MAX],
+            shHead = new float[ENT_MAX],
+            shMin = new float[ENT_MAX * 3];
 
-    private static int shadowEntities(Slot s, double[] rdmv, double cx, double cy, double cz, long nowC, double viewYaw) {
+    private static int shadowEntities(
+            Slot s, double[] rdmv, double cx, double cy, double cz, long nowC, double viewYaw) {
         final double ticks = Math.max(0.0, (nowC - s.tf) * 20.0e-9);
         java.util.Arrays.fill(shDrawn, false);
         for (int i = 0; i < s.entCount; i++) {
@@ -4866,11 +5840,32 @@ public final class Hitchless {
             shPos[j + 2] = s.entPos[j + 2] + entMove[j + 2];
             shBody[i] = (float) (s.entYaw[i * 2] - Math.toDegrees(entRot[j]));
             shHead[i] = (float) (s.entYaw[i * 2 + 1] - Math.toDegrees(entRot[j + 1]));
-            shSpeed[i] = ticks >= 0.5 ? Math.hypot(entMove[j], entMove[j + 2]) / ticks
-                    : Math.hypot(s.entVel[j], s.entVel[j + 2]) / 20.0;
+            shSpeed[i] =
+                    ticks >= 0.5
+                            ? Math.hypot(entMove[j], entMove[j + 2]) / ticks
+                            : Math.hypot(s.entVel[j], s.entVel[j + 2]) / 20.0;
         }
-        final int drew = HitchShadow.drawEntities(s.shadow, s.entCount, rdmv, s.pj, cx, cy, cz, shPos, shBody, shHead, shSpeed, ticks,
-                s.lightTex, s.fog, shDrawn, viewYaw, s.atlasTex, nowC, shGone);
+        final int drew =
+                HitchShadow.drawEntities(
+                        s.shadow,
+                        s.entCount,
+                        rdmv,
+                        s.pj,
+                        cx,
+                        cy,
+                        cz,
+                        shPos,
+                        shBody,
+                        shHead,
+                        shSpeed,
+                        ticks,
+                        s.lightTex,
+                        s.fog,
+                        shDrawn,
+                        viewYaw,
+                        s.atlasTex,
+                        nowC,
+                        shGone);
         ReplayGame.publish(s.entRef, s.shadow, shDrawn, s.entCount, s.skippedIds);
         return drew;
     }
@@ -4879,13 +5874,17 @@ public final class Hitchless {
     private static boolean rainDone;
 
     public static boolean beginRain() {
-        if ((!active || lyBroken || !dev.apex.mc.FramePasses.worldActive()) || terrainTest != 1
-                || depthFmt == 0 || depthBroken) {
+        if ((!active || lyBroken || !dev.apex.mc.FramePasses.worldActive())
+                || terrainTest != 1
+                || depthFmt == 0
+                || depthBroken) {
             return false;
         }
         try {
             final Slot s = drawSlot();
-            if (s == null || dev.apex.mc.FramePasses.worldWidth() != s.bw || dev.apex.mc.FramePasses.worldHeight() != s.bh) {
+            if (s == null
+                    || dev.apex.mc.FramePasses.worldWidth() != s.bw
+                    || dev.apex.mc.FramePasses.worldHeight() != s.bh) {
                 return false;
             }
             if (s.rainFbo == 0) {
@@ -4894,10 +5893,30 @@ public final class Hitchless {
                 s.rainFbo = fboOf(s.rainColor, 0);
                 GL45C.glNamedFramebufferTexture(s.rainFbo, depthAttach, s.rainDepth, 0);
                 if (clearNamedFb == null) {
-                    clearNamedFb = h("GL45C", "glClearNamedFramebufferfv", void.class, int.class, int.class, int.class, java.nio.FloatBuffer.class);
+                    clearNamedFb =
+                            h(
+                                    "GL45C",
+                                    "glClearNamedFramebufferfv",
+                                    void.class,
+                                    int.class,
+                                    int.class,
+                                    int.class,
+                                    java.nio.FloatBuffer.class);
                 }
             }
-            blit.invoke(dev.apex.mc.FramePasses.worldFbo(), s.rainFbo, 0, 0, s.bw, s.bh, 0, 0, s.bw, s.bh, GL_DEPTH_BUFFER_BIT, GL_NEAREST);
+            blit.invoke(
+                    dev.apex.mc.FramePasses.worldFbo(),
+                    s.rainFbo,
+                    0,
+                    0,
+                    s.bw,
+                    s.bh,
+                    0,
+                    0,
+                    s.bw,
+                    s.bh,
+                    GL_DEPTH_BUFFER_BIT,
+                    GL_NEAREST);
             clearNamedFb.invoke(s.rainFbo, 0x1800, 0, ZERO4);
             GL30C.glBindFramebuffer(GL_FRAMEBUFFER, s.rainFbo);
             lyBound = s.rainFbo;
@@ -4918,8 +5937,11 @@ public final class Hitchless {
 
     private static Slot handLaySlot;
     private static int handLayDone, handLayPrev;
-    private static final java.nio.FloatBuffer ONE1 = java.nio.ByteBuffer.allocateDirect(4).order(java.nio.ByteOrder.nativeOrder())
-            .asFloatBuffer().put(0, 1.0F);
+    private static final java.nio.FloatBuffer ONE1 =
+            java.nio.ByteBuffer.allocateDirect(4)
+                    .order(java.nio.ByteOrder.nativeOrder())
+                    .asFloatBuffer()
+                    .put(0, 1.0F);
 
     public static boolean beginHandLayer(int j) {
         final Slot s = lySlot;
@@ -4939,9 +5961,18 @@ public final class Hitchless {
             if (s.handLayFbo[j] == 0) {
                 s.handLay[j] = newTex(GL_RGBA8, s.w, s.h);
                 s.handLayFbo[j] = fboOf(s.handLay[j], 0);
-                GL45C.glNamedFramebufferRenderbuffer(s.handLayFbo[j], GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, s.handLayDepth);
+                GL45C.glNamedFramebufferRenderbuffer(
+                        s.handLayFbo[j], GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, s.handLayDepth);
                 if (clearNamedFb == null) {
-                    clearNamedFb = h("GL45C", "glClearNamedFramebufferfv", void.class, int.class, int.class, int.class, java.nio.FloatBuffer.class);
+                    clearNamedFb =
+                            h(
+                                    "GL45C",
+                                    "glClearNamedFramebufferfv",
+                                    void.class,
+                                    int.class,
+                                    int.class,
+                                    int.class,
+                                    java.nio.FloatBuffer.class);
                 }
             }
             clearNamedFb.invoke(s.handLayFbo[j], 0x1800, 0, ZERO4);
@@ -5016,22 +6047,118 @@ public final class Hitchless {
 
     static double[] inv4(double[] m) {
         final double[] inv = new double[16];
-        inv[0] = m[5] * m[10] * m[15] - m[5] * m[11] * m[14] - m[9] * m[6] * m[15] + m[9] * m[7] * m[14] + m[13] * m[6] * m[11] - m[13] * m[7] * m[10];
-        inv[4] = -m[4] * m[10] * m[15] + m[4] * m[11] * m[14] + m[8] * m[6] * m[15] - m[8] * m[7] * m[14] - m[12] * m[6] * m[11] + m[12] * m[7] * m[10];
-        inv[8] = m[4] * m[9] * m[15] - m[4] * m[11] * m[13] - m[8] * m[5] * m[15] + m[8] * m[7] * m[13] + m[12] * m[5] * m[11] - m[12] * m[7] * m[9];
-        inv[12] = -m[4] * m[9] * m[14] + m[4] * m[10] * m[13] + m[8] * m[5] * m[14] - m[8] * m[6] * m[13] - m[12] * m[5] * m[10] + m[12] * m[6] * m[9];
-        inv[1] = -m[1] * m[10] * m[15] + m[1] * m[11] * m[14] + m[9] * m[2] * m[15] - m[9] * m[3] * m[14] - m[13] * m[2] * m[11] + m[13] * m[3] * m[10];
-        inv[5] = m[0] * m[10] * m[15] - m[0] * m[11] * m[14] - m[8] * m[2] * m[15] + m[8] * m[3] * m[14] + m[12] * m[2] * m[11] - m[12] * m[3] * m[10];
-        inv[9] = -m[0] * m[9] * m[15] + m[0] * m[11] * m[13] + m[8] * m[1] * m[15] - m[8] * m[3] * m[13] - m[12] * m[1] * m[11] + m[12] * m[3] * m[9];
-        inv[13] = m[0] * m[9] * m[14] - m[0] * m[10] * m[13] - m[8] * m[1] * m[14] + m[8] * m[2] * m[13] + m[12] * m[1] * m[10] - m[12] * m[2] * m[9];
-        inv[2] = m[1] * m[6] * m[15] - m[1] * m[7] * m[14] - m[5] * m[2] * m[15] + m[5] * m[3] * m[14] + m[13] * m[2] * m[7] - m[13] * m[3] * m[6];
-        inv[6] = -m[0] * m[6] * m[15] + m[0] * m[7] * m[14] + m[4] * m[2] * m[15] - m[4] * m[3] * m[14] - m[12] * m[2] * m[7] + m[12] * m[3] * m[6];
-        inv[10] = m[0] * m[5] * m[15] - m[0] * m[7] * m[13] - m[4] * m[1] * m[15] + m[4] * m[3] * m[13] + m[12] * m[1] * m[7] - m[12] * m[3] * m[5];
-        inv[14] = -m[0] * m[5] * m[14] + m[0] * m[6] * m[13] + m[4] * m[1] * m[14] - m[4] * m[2] * m[13] - m[12] * m[1] * m[6] + m[12] * m[2] * m[5];
-        inv[3] = -m[1] * m[6] * m[11] + m[1] * m[7] * m[10] + m[5] * m[2] * m[11] - m[5] * m[3] * m[10] - m[9] * m[2] * m[7] + m[9] * m[3] * m[6];
-        inv[7] = m[0] * m[6] * m[11] - m[0] * m[7] * m[10] - m[4] * m[2] * m[11] + m[4] * m[3] * m[10] + m[8] * m[2] * m[7] - m[8] * m[3] * m[6];
-        inv[11] = -m[0] * m[5] * m[11] + m[0] * m[7] * m[9] + m[4] * m[1] * m[11] - m[4] * m[3] * m[9] - m[8] * m[1] * m[7] + m[8] * m[3] * m[5];
-        inv[15] = m[0] * m[5] * m[10] - m[0] * m[6] * m[9] - m[4] * m[1] * m[10] + m[4] * m[2] * m[9] + m[8] * m[1] * m[6] - m[8] * m[2] * m[5];
+        inv[0] =
+                m[5] * m[10] * m[15]
+                        - m[5] * m[11] * m[14]
+                        - m[9] * m[6] * m[15]
+                        + m[9] * m[7] * m[14]
+                        + m[13] * m[6] * m[11]
+                        - m[13] * m[7] * m[10];
+        inv[4] =
+                -m[4] * m[10] * m[15]
+                        + m[4] * m[11] * m[14]
+                        + m[8] * m[6] * m[15]
+                        - m[8] * m[7] * m[14]
+                        - m[12] * m[6] * m[11]
+                        + m[12] * m[7] * m[10];
+        inv[8] =
+                m[4] * m[9] * m[15]
+                        - m[4] * m[11] * m[13]
+                        - m[8] * m[5] * m[15]
+                        + m[8] * m[7] * m[13]
+                        + m[12] * m[5] * m[11]
+                        - m[12] * m[7] * m[9];
+        inv[12] =
+                -m[4] * m[9] * m[14]
+                        + m[4] * m[10] * m[13]
+                        + m[8] * m[5] * m[14]
+                        - m[8] * m[6] * m[13]
+                        - m[12] * m[5] * m[10]
+                        + m[12] * m[6] * m[9];
+        inv[1] =
+                -m[1] * m[10] * m[15]
+                        + m[1] * m[11] * m[14]
+                        + m[9] * m[2] * m[15]
+                        - m[9] * m[3] * m[14]
+                        - m[13] * m[2] * m[11]
+                        + m[13] * m[3] * m[10];
+        inv[5] =
+                m[0] * m[10] * m[15]
+                        - m[0] * m[11] * m[14]
+                        - m[8] * m[2] * m[15]
+                        + m[8] * m[3] * m[14]
+                        + m[12] * m[2] * m[11]
+                        - m[12] * m[3] * m[10];
+        inv[9] =
+                -m[0] * m[9] * m[15]
+                        + m[0] * m[11] * m[13]
+                        + m[8] * m[1] * m[15]
+                        - m[8] * m[3] * m[13]
+                        - m[12] * m[1] * m[11]
+                        + m[12] * m[3] * m[9];
+        inv[13] =
+                m[0] * m[9] * m[14]
+                        - m[0] * m[10] * m[13]
+                        - m[8] * m[1] * m[14]
+                        + m[8] * m[2] * m[13]
+                        + m[12] * m[1] * m[10]
+                        - m[12] * m[2] * m[9];
+        inv[2] =
+                m[1] * m[6] * m[15]
+                        - m[1] * m[7] * m[14]
+                        - m[5] * m[2] * m[15]
+                        + m[5] * m[3] * m[14]
+                        + m[13] * m[2] * m[7]
+                        - m[13] * m[3] * m[6];
+        inv[6] =
+                -m[0] * m[6] * m[15]
+                        + m[0] * m[7] * m[14]
+                        + m[4] * m[2] * m[15]
+                        - m[4] * m[3] * m[14]
+                        - m[12] * m[2] * m[7]
+                        + m[12] * m[3] * m[6];
+        inv[10] =
+                m[0] * m[5] * m[15]
+                        - m[0] * m[7] * m[13]
+                        - m[4] * m[1] * m[15]
+                        + m[4] * m[3] * m[13]
+                        + m[12] * m[1] * m[7]
+                        - m[12] * m[3] * m[5];
+        inv[14] =
+                -m[0] * m[5] * m[14]
+                        + m[0] * m[6] * m[13]
+                        + m[4] * m[1] * m[14]
+                        - m[4] * m[2] * m[13]
+                        - m[12] * m[1] * m[6]
+                        + m[12] * m[2] * m[5];
+        inv[3] =
+                -m[1] * m[6] * m[11]
+                        + m[1] * m[7] * m[10]
+                        + m[5] * m[2] * m[11]
+                        - m[5] * m[3] * m[10]
+                        - m[9] * m[2] * m[7]
+                        + m[9] * m[3] * m[6];
+        inv[7] =
+                m[0] * m[6] * m[11]
+                        - m[0] * m[7] * m[10]
+                        - m[4] * m[2] * m[11]
+                        + m[4] * m[3] * m[10]
+                        + m[8] * m[2] * m[7]
+                        - m[8] * m[3] * m[6];
+        inv[11] =
+                -m[0] * m[5] * m[11]
+                        + m[0] * m[7] * m[9]
+                        + m[4] * m[1] * m[11]
+                        - m[4] * m[3] * m[9]
+                        - m[8] * m[1] * m[7]
+                        + m[8] * m[3] * m[5];
+        inv[15] =
+                m[0] * m[5] * m[10]
+                        - m[0] * m[6] * m[9]
+                        - m[4] * m[1] * m[10]
+                        + m[4] * m[2] * m[9]
+                        + m[8] * m[1] * m[6]
+                        - m[8] * m[2] * m[5];
         final double det = m[0] * inv[0] + m[1] * inv[4] + m[2] * inv[8] + m[3] * inv[12];
         if (Math.abs(det) < 1.0e-30) {
             return null;

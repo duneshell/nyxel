@@ -2,19 +2,20 @@ package dev.apex.misc;
 
 import dev.apex.mc.McHost;
 import dev.apex.terrain.Mesh;
+import java.util.ArrayList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.WorldChunkSection;
-
-import java.util.ArrayList;
 
 final class MeshWarm {
     private MeshWarm() {}
 
     private static boolean started;
     private static final int CX = 400000, CZ = 400000, SY = 4;
-    private static final int[] BLOCKS = {1, 2, 3, 12, 13, 17, 18, 20, 31, 37, 38, 44, 50, 53, 79, 81, 85, 102, 106, 9};
+    private static final int[] BLOCKS = {
+        1, 2, 3, 12, 13, 17, 18, 20, 31, 37, 38, 44, 50, 53, 79, 81, 85, 102, 106, 9
+    };
 
     static void start(World world) {
         if (started) {
@@ -56,7 +57,10 @@ final class MeshWarm {
                 for (int k = 0; k < 24; k++) {
                     final int at = (r * 977 + k * 331) & 4095;
                     final int y = at >> 8;
-                    st[at] = y > 9 ? (char) (BLOCKS[(r + k) % BLOCKS.length] << 4 | (k & 3)) : y == 9 ? (char) (2 << 4) : st[at];
+                    st[at] =
+                            y > 9
+                                    ? (char) (BLOCKS[(r + k) % BLOCKS.length] << 4 | (k & 3))
+                                    : y == 9 ? (char) (2 << 4) : st[at];
                 }
                 final Mesh out = new Mesh();
                 out.gpuAllowed = (r & 1) == 0;

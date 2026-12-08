@@ -75,7 +75,8 @@ public final class HitReg {
         if (mc.getNetworkHandler() == null || mc.player == null) {
             return -1;
         }
-        final net.minecraft.client.network.PlayerInfo info = mc.getNetworkHandler().getOnlinePlayer(mc.player.getUuid());
+        final net.minecraft.client.network.PlayerInfo info =
+                mc.getNetworkHandler().getOnlinePlayer(mc.player.getUuid());
         return info == null ? -1 : info.getPing();
     }
 }

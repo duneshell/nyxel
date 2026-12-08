@@ -2,13 +2,11 @@ package dev.apex.terrain;
 
 import dev.apex.gl.FrameFence;
 import dev.apex.gl.Sync;
-import org.lwjgl.opengl.GL15;
-import org.lwjgl.opengl.GL30;
-import org.lwjgl.opengl.GL31;
-
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.util.ArrayDeque;
+import org.lwjgl.opengl.GL15;
+import org.lwjgl.opengl.GL30;
 
 final class Staging {
     static final int OK = 0;
@@ -76,7 +74,9 @@ final class Staging {
             GL15.glBindBuffer(36662, 0);
             return map != null;
         } catch (Throwable t) {
-            dev.apex.Apex.LOG.warn("terrain: persistent upload ring unavailable ({}), using glBufferSubData", t.toString());
+            dev.apex.Apex.LOG.warn(
+                    "terrain: persistent upload ring unavailable ({}), using glBufferSubData",
+                    t.toString());
             return false;
         }
     }
@@ -118,7 +118,8 @@ final class Staging {
 
     private long lastStart;
 
-    private int write(int dst, long dstOffset, int[] words, int at, IntBuffer src, int n, boolean noCopy) {
+    private int write(
+            int dst, long dstOffset, int[] words, int at, IntBuffer src, int n, boolean noCopy) {
         final int bytes = n * 4;
         if (dead || buf == 0 && map != null || bytes > MAX / 2) {
             return OFF;
@@ -179,7 +180,9 @@ final class Staging {
             return OK;
         } catch (Throwable t) {
             dead = true;
-            dev.apex.Apex.LOG.warn("terrain: persistent upload failed ({}), using glBufferSubData from now on", t.toString());
+            dev.apex.Apex.LOG.warn(
+                    "terrain: persistent upload failed ({}), using glBufferSubData from now on",
+                    t.toString());
             return OFF;
         }
     }
@@ -251,7 +254,8 @@ final class Staging {
         try {
             final int nc = cap * 4 > MAX ? MAX : cap * 4;
             final int nb = create(nc);
-            final ByteBuffer nm = GL30.glMapBufferRange(36662, 0L, (long) nc, 0x2 | 0x40 | 0x80, null);
+            final ByteBuffer nm =
+                    GL30.glMapBufferRange(36662, 0L, (long) nc, 0x2 | 0x40 | 0x80, null);
             GL15.glBindBuffer(36662, 0);
             if (nm == null) {
                 dev.apex.gl.Del.buffer(nb);
@@ -272,7 +276,9 @@ final class Staging {
             head = 0;
         } catch (Throwable t) {
             dead = true;
-            dev.apex.Apex.LOG.warn("terrain: upload ring could not grow ({}), using glBufferSubData from now on", t.toString());
+            dev.apex.Apex.LOG.warn(
+                    "terrain: upload ring could not grow ({}), using glBufferSubData from now on",
+                    t.toString());
         }
     }
 

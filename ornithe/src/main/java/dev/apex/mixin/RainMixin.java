@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tessellator;
 import dev.apex.Apex;
 import dev.apex.ApexConfig;
+import java.util.Random;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.entity.Entity;
@@ -23,27 +24,15 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.Random;
-
 @Mixin(GameRenderer.class)
 public abstract class RainMixin {
-    @Shadow
-    @Final
-    private Minecraft minecraft;
-    @Shadow
-    private Random random;
-    @Shadow
-    private int ticks;
-    @Shadow
-    private float[] weatherChunkDistanceNormalizedX;
-    @Shadow
-    private float[] weatherChunkDistanceNormalizedY;
-    @Shadow
-    @Final
-    private static Identifier RAIN_TEXTURE_LOCATION;
-    @Shadow
-    @Final
-    private static Identifier SNOW_TEXTURE_LOCATION;
+    @Shadow @Final private Minecraft minecraft;
+    @Shadow private Random random;
+    @Shadow private int ticks;
+    @Shadow private float[] weatherChunkDistanceNormalizedX;
+    @Shadow private float[] weatherChunkDistanceNormalizedY;
+    @Shadow @Final private static Identifier RAIN_TEXTURE_LOCATION;
+    @Shadow @Final private static Identifier SNOW_TEXTURE_LOCATION;
 
     @Shadow
     public abstract void enableLightMap();
@@ -52,16 +41,17 @@ public abstract class RainMixin {
     public abstract void disableLightMap();
 
     @Unique
-    private final int[] apex$cq = new int[1024], apex$cp = new int[1024], apex$cj = new int[1024], apex$cl = new int[1024],
-            apex$stamp = new int[1024], apex$u = new int[1024], apex$light = new int[1024];
-    @Unique
-    private final byte[] apex$type = new byte[1024];
-    @Unique
-    private final double[] apex$r = new double[4 * 1024];
-    @Unique
-    private World apex$world;
-    @Unique
-    private boolean apex$failed;
+    private final int[] apex$cq = new int[1024],
+            apex$cp = new int[1024],
+            apex$cj = new int[1024],
+            apex$cl = new int[1024],
+            apex$stamp = new int[1024],
+            apex$u = new int[1024],
+            apex$light = new int[1024];
+    @Unique private final byte[] apex$type = new byte[1024];
+    @Unique private final double[] apex$r = new double[4 * 1024];
+    @Unique private World apex$world;
+    @Unique private boolean apex$failed;
 
     @Inject(method = "renderSnowAndRain(F)V", at = @At("HEAD"), cancellable = true, require = 0)
     private void apex$rain(float f, CallbackInfo ci) {
@@ -115,9 +105,13 @@ public abstract class RainMixin {
                     double s = this.weatherChunkDistanceNormalizedX[r] * 0.5;
                     double t = this.weatherChunkDistanceNormalizedY[r] * 0.5;
                     int slot = (p & 31) << 5 | (q & 31);
-                    if (this.apex$type[slot] == -2 || this.apex$cq[slot] != q || this.apex$cp[slot] != p
-                            || this.apex$cj[slot] != j || this.apex$cl[slot] != l
-                            || this.ticks - this.apex$stamp[slot] >= 5 || this.ticks < this.apex$stamp[slot]) {
+                    if (this.apex$type[slot] == -2
+                            || this.apex$cq[slot] != q
+                            || this.apex$cp[slot] != p
+                            || this.apex$cj[slot] != j
+                            || this.apex$cl[slot] != l
+                            || this.ticks - this.apex$stamp[slot] >= 5
+                            || this.ticks < this.apex$stamp[slot]) {
                         this.apex$refresh(world, mutable, slot, q, p, j, l, m);
                     }
                     int type = this.apex$type[slot];
@@ -145,8 +139,17 @@ public abstract class RainMixin {
                             this.minecraft.getTextureManager().bind(RAIN_TEXTURE_LOCATION);
                             bufferBuilder.begin(7, DefaultVertexFormat.PARTICLE);
                         }
-                        double z = ((double) (this.ticks + q * q * 3121 + q * 45238971 + p * p * 418711 + p * 13761 & 31) + f) / 32.0
-                                * (3.0 + this.apex$r[slot * 4]);
+                        double z =
+                                ((double)
+                                                        (this.ticks
+                                                                        + q * q * 3121
+                                                                        + q * 45238971
+                                                                        + p * p * 418711
+                                                                        + p * 13761
+                                                                & 31)
+                                                + f)
+                                        / 32.0
+                                        * (3.0 + this.apex$r[slot * 4]);
                         double aa = q + 0.5F - entity.x;
                         double ab = p + 0.5F - entity.z;
                         float ac = MathHelper.sqrt(aa * aa + ab * ab) / m;
@@ -154,10 +157,30 @@ public abstract class RainMixin {
                         int ae = this.apex$light[slot];
                         int af = ae >> 16 & 65535;
                         int ag = ae & 65535;
-                        bufferBuilder.vertex(q - s + 0.5, v, p - t + 0.5).texture(0.0, v * 0.25 + z).color(1.0F, 1.0F, 1.0F, ad).texture2(af, ag).nextVertex();
-                        bufferBuilder.vertex(q + s + 0.5, v, p + t + 0.5).texture(1.0, v * 0.25 + z).color(1.0F, 1.0F, 1.0F, ad).texture2(af, ag).nextVertex();
-                        bufferBuilder.vertex(q + s + 0.5, w, p + t + 0.5).texture(1.0, w * 0.25 + z).color(1.0F, 1.0F, 1.0F, ad).texture2(af, ag).nextVertex();
-                        bufferBuilder.vertex(q - s + 0.5, w, p - t + 0.5).texture(0.0, w * 0.25 + z).color(1.0F, 1.0F, 1.0F, ad).texture2(af, ag).nextVertex();
+                        bufferBuilder
+                                .vertex(q - s + 0.5, v, p - t + 0.5)
+                                .texture(0.0, v * 0.25 + z)
+                                .color(1.0F, 1.0F, 1.0F, ad)
+                                .texture2(af, ag)
+                                .nextVertex();
+                        bufferBuilder
+                                .vertex(q + s + 0.5, v, p + t + 0.5)
+                                .texture(1.0, v * 0.25 + z)
+                                .color(1.0F, 1.0F, 1.0F, ad)
+                                .texture2(af, ag)
+                                .nextVertex();
+                        bufferBuilder
+                                .vertex(q + s + 0.5, w, p + t + 0.5)
+                                .texture(1.0, w * 0.25 + z)
+                                .color(1.0F, 1.0F, 1.0F, ad)
+                                .texture2(af, ag)
+                                .nextVertex();
+                        bufferBuilder
+                                .vertex(q - s + 0.5, w, p - t + 0.5)
+                                .texture(0.0, w * 0.25 + z)
+                                .color(1.0F, 1.0F, 1.0F, ad)
+                                .texture2(af, ag)
+                                .nextVertex();
                     } else {
                         if (n != 1) {
                             if (n >= 0) {
@@ -168,8 +191,12 @@ public abstract class RainMixin {
                             bufferBuilder.begin(7, DefaultVertexFormat.PARTICLE);
                         }
                         double z = ((this.ticks & 511) + f) / 512.0F;
-                        double aa = this.apex$r[slot * 4] + o * 0.01 * (float) this.apex$r[slot * 4 + 1];
-                        double ab = this.apex$r[slot * 4 + 2] + o * (float) this.apex$r[slot * 4 + 3] * 0.001;
+                        double aa =
+                                this.apex$r[slot * 4]
+                                        + o * 0.01 * (float) this.apex$r[slot * 4 + 1];
+                        double ab =
+                                this.apex$r[slot * 4 + 2]
+                                        + o * (float) this.apex$r[slot * 4 + 3] * 0.001;
                         double ah = q + 0.5F - entity.x;
                         double ai = p + 0.5F - entity.z;
                         float aj = MathHelper.sqrt(ah * ah + ai * ai) / m;
@@ -177,10 +204,30 @@ public abstract class RainMixin {
                         int al = (this.apex$light[slot] * 3 + 15728880) / 4;
                         int am = al >> 16 & 65535;
                         int an = al & 65535;
-                        bufferBuilder.vertex(q - s + 0.5, v, p - t + 0.5).texture(0.0 + aa, v * 0.25 + z + ab).color(1.0F, 1.0F, 1.0F, ak).texture2(am, an).nextVertex();
-                        bufferBuilder.vertex(q + s + 0.5, v, p + t + 0.5).texture(1.0 + aa, v * 0.25 + z + ab).color(1.0F, 1.0F, 1.0F, ak).texture2(am, an).nextVertex();
-                        bufferBuilder.vertex(q + s + 0.5, w, p + t + 0.5).texture(1.0 + aa, w * 0.25 + z + ab).color(1.0F, 1.0F, 1.0F, ak).texture2(am, an).nextVertex();
-                        bufferBuilder.vertex(q - s + 0.5, w, p - t + 0.5).texture(0.0 + aa, w * 0.25 + z + ab).color(1.0F, 1.0F, 1.0F, ak).texture2(am, an).nextVertex();
+                        bufferBuilder
+                                .vertex(q - s + 0.5, v, p - t + 0.5)
+                                .texture(0.0 + aa, v * 0.25 + z + ab)
+                                .color(1.0F, 1.0F, 1.0F, ak)
+                                .texture2(am, an)
+                                .nextVertex();
+                        bufferBuilder
+                                .vertex(q + s + 0.5, v, p + t + 0.5)
+                                .texture(1.0 + aa, v * 0.25 + z + ab)
+                                .color(1.0F, 1.0F, 1.0F, ak)
+                                .texture2(am, an)
+                                .nextVertex();
+                        bufferBuilder
+                                .vertex(q + s + 0.5, w, p + t + 0.5)
+                                .texture(1.0 + aa, w * 0.25 + z + ab)
+                                .color(1.0F, 1.0F, 1.0F, ak)
+                                .texture2(am, an)
+                                .nextVertex();
+                        bufferBuilder
+                                .vertex(q - s + 0.5, w, p - t + 0.5)
+                                .texture(0.0 + aa, w * 0.25 + z + ab)
+                                .color(1.0F, 1.0F, 1.0F, ak)
+                                .texture2(am, an)
+                                .nextVertex();
                     }
                 }
             }
@@ -200,7 +247,8 @@ public abstract class RainMixin {
     }
 
     @Unique
-    private void apex$refresh(World world, BlockPos.Mutable mutable, int slot, int q, int p, int j, int l, int m) {
+    private void apex$refresh(
+            World world, BlockPos.Mutable mutable, int slot, int q, int p, int j, int l, int m) {
         this.apex$cq[slot] = q;
         this.apex$cp[slot] = p;
         this.apex$cj[slot] = j;

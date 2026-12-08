@@ -1,6 +1,10 @@
 package dev.apex.misc;
 
 import dev.apex.Apex;
+import dev.apex.terrain.Mesh;
+import java.nio.IntBuffer;
+import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.CobwebBlock;
@@ -21,11 +25,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldView;
-import dev.apex.terrain.Mesh;
-
-import java.nio.IntBuffer;
-import java.util.List;
-import java.util.concurrent.ConcurrentHashMap;
 
 public final class PlantMesh {
     private static volatile Object anchor;
@@ -33,36 +32,46 @@ public final class PlantMesh {
     private static final ConcurrentHashMap<BlockState, Template> TPL = new ConcurrentHashMap<>(512);
     private static final Direction[] DIRS = Direction.values();
 
-    private static final ClassValue<Boolean> ELIGIBLE = new ClassValue<>() {
-        @Override
-        protected Boolean computeValue(Class<?> c) {
-            if (!c.getName().startsWith("net.minecraft.") || LiquidBlock.class.isAssignableFrom(c)) {
-                return Boolean.FALSE;
-            }
-            final boolean family = PlantBlock.class.isAssignableFrom(c) || SugarCaneBlock.class.isAssignableFrom(c)
-                    || TorchBlock.class.isAssignableFrom(c) || AbstractRailBlock.class.isAssignableFrom(c)
-                    || LadderBlock.class.isAssignableFrom(c) || RedstoneWireBlock.class.isAssignableFrom(c)
-                    || CobwebBlock.class.isAssignableFrom(c);
-            return family && BlockMesh.plainLight(c);
-        }
-    };
-
-    private static final ClassValue<Boolean> VIRTUAL = new ClassValue<>() {
-        @Override
-        protected Boolean computeValue(Class<?> type) {
-            for (Class<?> c = type; c != null && c != Block.class; c = c.getSuperclass()) {
-                for (java.lang.reflect.Method m : c.getDeclaredMethods()) {
-                    final Class<?>[] p = m.getParameterTypes();
-                    if (m.getReturnType() == BlockState.class && p.length == 3 && p[0] == BlockState.class
-                            && p[1] == WorldView.class && p[2] == BlockPos.class
-                            && !java.lang.reflect.Modifier.isStatic(m.getModifiers())) {
-                        return Boolean.TRUE;
+    private static final ClassValue<Boolean> ELIGIBLE =
+            new ClassValue<>() {
+                @Override
+                protected Boolean computeValue(Class<?> c) {
+                    if (!c.getName().startsWith("net.minecraft.")
+                            || LiquidBlock.class.isAssignableFrom(c)) {
+                        return Boolean.FALSE;
                     }
+                    final boolean family =
+                            PlantBlock.class.isAssignableFrom(c)
+                                    || SugarCaneBlock.class.isAssignableFrom(c)
+                                    || TorchBlock.class.isAssignableFrom(c)
+                                    || AbstractRailBlock.class.isAssignableFrom(c)
+                                    || LadderBlock.class.isAssignableFrom(c)
+                                    || RedstoneWireBlock.class.isAssignableFrom(c)
+                                    || CobwebBlock.class.isAssignableFrom(c);
+                    return family && BlockMesh.plainLight(c);
                 }
-            }
-            return Boolean.FALSE;
-        }
-    };
+            };
+
+    private static final ClassValue<Boolean> VIRTUAL =
+            new ClassValue<>() {
+                @Override
+                protected Boolean computeValue(Class<?> type) {
+                    for (Class<?> c = type; c != null && c != Block.class; c = c.getSuperclass()) {
+                        for (java.lang.reflect.Method m : c.getDeclaredMethods()) {
+                            final Class<?>[] p = m.getParameterTypes();
+                            if (m.getReturnType() == BlockState.class
+                                    && p.length == 3
+                                    && p[0] == BlockState.class
+                                    && p[1] == WorldView.class
+                                    && p[2] == BlockPos.class
+                                    && !java.lang.reflect.Modifier.isStatic(m.getModifiers())) {
+                                return Boolean.TRUE;
+                            }
+                        }
+                    }
+                    return Boolean.FALSE;
+                }
+            };
 
     private static final class Template {
         final Object anchor;
@@ -100,8 +109,16 @@ public final class PlantMesh {
         }
     }
 
-    public boolean mesh(BlockRenderDispatcher dispatcher, Block block, BlockState state, BlockPos pos, int x, int y,
-                        int z, Mesh sink, int layer) {
+    public boolean mesh(
+            BlockRenderDispatcher dispatcher,
+            Block block,
+            BlockState state,
+            BlockPos pos,
+            int x,
+            int y,
+            int z,
+            Mesh sink,
+            int layer) {
         if (failed) {
             return false;
         }
@@ -114,7 +131,8 @@ public final class PlantMesh {
                 return false;
             }
             final WorldView world = this.bm.world();
-            final BlockState st = VIRTUAL.get(cls) ? block.resolveVirtualProperties(state, world, pos) : state;
+            final BlockState st =
+                    VIRTUAL.get(cls) ? block.resolveVirtualProperties(state, world, pos) : state;
             final Object an = anchor;
             Template t = TPL.get(st);
             if (t == null || t.anchor != an) {
@@ -131,7 +149,8 @@ public final class PlantMesh {
 
             final int ox = this.bm.ox(), oy = this.bm.oy(), oz = this.bm.oz();
             final int rx = x - ox, ry = y - oy, rz = z - oz;
-            final boolean smooth = t.ao && block.getLightLevel() == 0 && Minecraft.isAmbientOcclusionEnabled();
+            final boolean smooth =
+                    t.ao && block.getLightLevel() == 0 && Minecraft.isAmbientOcclusionEnabled();
 
             double bx = x, by = y, bz = z;
             final Block.OffsetType ot = block.getOffsetType();
@@ -194,7 +213,17 @@ public final class PlantMesh {
                 final int base = t.col[q];
                 final int pq = q * 12, uq = q * 8;
                 if (smooth) {
-                    AoMath.compute(this.bm, rx, ry, rz, t.face[q], t.fs[q], t.b0[q], t.b1[q], this.bright, this.lmap,
+                    AoMath.compute(
+                            this.bm,
+                            rx,
+                            ry,
+                            rz,
+                            t.face[q],
+                            t.fs[q],
+                            t.b0[q],
+                            t.b1[q],
+                            this.bright,
+                            this.lmap,
                             this.wt);
                     for (int j = 0; j < 4; j++) {
                         final int v = at + j * 7;
@@ -202,7 +231,10 @@ public final class PlantMesh {
                         a[v + 1] = Float.floatToRawIntBits(fy + px[pq + j * 3 + 1]);
                         a[v + 2] = Float.floatToRawIntBits(fz + px[pq + j * 3 + 2]);
                         final float br = this.bright[j];
-                        a[v + 3] = tn >= 0 ? mul(base, br * tr, br * tg, br * tb) : mul(base, br, br, br);
+                        a[v + 3] =
+                                tn >= 0
+                                        ? mul(base, br * tr, br * tg, br * tb)
+                                        : mul(base, br, br, br);
                         a[v + 4] = uv[uq + j * 2];
                         a[v + 5] = uv[uq + j * 2 + 1];
                         a[v + 6] = this.lmap[j];
@@ -216,7 +248,9 @@ public final class PlantMesh {
                         }
                         light = own;
                     } else {
-                        light = this.bm.light(rx + AoMath.DX[ld], ry + AoMath.DY[ld], rz + AoMath.DZ[ld]);
+                        light =
+                                this.bm.light(
+                                        rx + AoMath.DX[ld], ry + AoMath.DY[ld], rz + AoMath.DZ[ld]);
                     }
                     final int color = tn >= 0 ? mul(base, tr, tg, tb) : base;
                     for (int j = 0; j < 4; j++) {
@@ -247,11 +281,17 @@ public final class PlantMesh {
         return (k & -16777216) | n << 16 | m << 8 | l;
     }
 
-    private Template build(BlockRenderDispatcher d, Block block, BlockState original, BlockState st, BlockPos pos,
-                           Object an) {
+    private Template build(
+            BlockRenderDispatcher d,
+            Block block,
+            BlockState original,
+            BlockState st,
+            BlockPos pos,
+            Object an) {
         final Template t = new Template(an);
         try {
-            if (block.isFullCube() || d.getModelShaper().getModel(st) instanceof WeightedBakedModel) {
+            if (block.isFullCube()
+                    || d.getModelShaper().getModel(st) instanceof WeightedBakedModel) {
                 return t;
             }
             final BakedModel model = d.getModel(original, this.bm.world(), pos);

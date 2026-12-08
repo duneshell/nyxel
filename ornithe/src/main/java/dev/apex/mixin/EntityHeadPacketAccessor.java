@@ -6,6 +6,9 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(EntityHeadAnglesS2CPacket.class)
 public interface EntityHeadPacketAccessor {
-    @Accessor("id") int nyxel$id();
-    @Accessor("headYaw") byte nyxel$headYaw();
+    @Accessor("id")
+    int nyxel$id();
+
+    @Accessor("headYaw")
+    byte nyxel$headYaw();
 }

@@ -1,16 +1,14 @@
 package dev.apex.misc;
 
-import dev.apex.Apex;
-import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.resource.manager.ResourceManager;
-import net.minecraft.resource.Identifier;
-
-import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import javax.imageio.ImageIO;
+import net.minecraft.client.render.texture.TextureManager;
+import net.minecraft.client.resource.manager.ResourceManager;
+import net.minecraft.resource.Identifier;
 
 public final class TexturePredecode {
     private TexturePredecode() {}
@@ -18,12 +16,14 @@ public final class TexturePredecode {
     private static final File LIST = listFile();
 
     private static File listFile() {
-        final File now = new File("config/nyxel-textures.txt"), old = new File("config/apex-textures.txt");
+        final File now = new File("config/nyxel-textures.txt"),
+                old = new File("config/apex-textures.txt");
         if (!now.isFile() && old.isFile()) {
             old.renameTo(now);
         }
         return now;
     }
+
     private static final long MAX_PIXELS = 144L << 20;
     private static final Map<String, BufferedImage> READY = new ConcurrentHashMap<>();
     private static final Set<String> SEEN = Collections.newSetFromMap(new ConcurrentHashMap<>());
@@ -107,7 +107,11 @@ public final class TexturePredecode {
                 if (!loadedList) {
                     loadedList = true;
                     if (LIST.isFile()) {
-                        try (BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream(LIST), StandardCharsets.UTF_8))) {
+                        try (BufferedReader r =
+                                new BufferedReader(
+                                        new InputStreamReader(
+                                                new FileInputStream(LIST),
+                                                StandardCharsets.UTF_8))) {
                             String line;
                             while ((line = r.readLine()) != null) {
                                 line = line.trim();
@@ -170,19 +174,25 @@ public final class TexturePredecode {
         lastSave = now;
         dirty = false;
         final List<String> copy = new ArrayList<>(SEEN);
-        Thread t = new Thread(() -> {
-            try {
-                Collections.sort(copy);
-                LIST.getParentFile().mkdirs();
-                try (Writer w = new OutputStreamWriter(new FileOutputStream(LIST), StandardCharsets.UTF_8)) {
-                    for (String s : copy) {
-                        w.write(s);
-                        w.write('\n');
-                    }
-                }
-            } catch (Throwable ignored) {
-            }
-        }, "Apex-TexList");
+        Thread t =
+                new Thread(
+                        () -> {
+                            try {
+                                Collections.sort(copy);
+                                LIST.getParentFile().mkdirs();
+                                try (Writer w =
+                                        new OutputStreamWriter(
+                                                new FileOutputStream(LIST),
+                                                StandardCharsets.UTF_8)) {
+                                    for (String s : copy) {
+                                        w.write(s);
+                                        w.write('\n');
+                                    }
+                                }
+                            } catch (Throwable ignored) {
+                            }
+                        },
+                        "Apex-TexList");
         t.setDaemon(true);
         t.start();
     }

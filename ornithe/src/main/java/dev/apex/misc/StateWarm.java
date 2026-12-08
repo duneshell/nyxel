@@ -79,9 +79,16 @@ final class StateWarm {
     }
 
     private static void sky(int i) {
-        final boolean wBlend = LegionState.blend, wAlpha = LegionState.alpha, wCull = LegionState.cull, wFog = dev.apex.terrain.Fog.fogEnabled(),
-                wTex = LegionState.tex0On, wMask = LegionState.depthMask;
-        final int wS = LegionState.blendSrc, wD = LegionState.blendDst, wSA = LegionState.blendSrcA, wDA = LegionState.blendDstA;
+        final boolean wBlend = LegionState.blend,
+                wAlpha = LegionState.alpha,
+                wCull = LegionState.cull,
+                wFog = dev.apex.terrain.Fog.fogEnabled(),
+                wTex = LegionState.tex0On,
+                wMask = LegionState.depthMask;
+        final int wS = LegionState.blendSrc,
+                wD = LegionState.blendDst,
+                wSA = LegionState.blendSrcA,
+                wDA = LegionState.blendDstA;
         final boolean tex = i >= 2, fog = i == 0 || i >= 3;
         if (i == 1 || i == 2) {
             GlStateManager.enableBlend();
@@ -153,7 +160,11 @@ final class StateWarm {
         } else {
             GL11.glDisable(3042);
         }
-        GL14.glBlendFuncSeparate(LegionState.blendSrc, LegionState.blendDst, LegionState.blendSrcA, LegionState.blendDstA);
+        GL14.glBlendFuncSeparate(
+                LegionState.blendSrc,
+                LegionState.blendDst,
+                LegionState.blendSrcA,
+                LegionState.blendDstA);
         GL11.glDepthMask(LegionState.depthMask);
     }
 }

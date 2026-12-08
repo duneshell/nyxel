@@ -1,14 +1,6 @@
 package dev.apex.misc;
 
-import org.lwjgl.opengl.GL11C;
-import org.lwjgl.opengl.GL13C;
-import org.lwjgl.opengl.GL15C;
-import org.lwjgl.opengl.GL20C;
-import org.lwjgl.opengl.GL30C;
-import org.lwjgl.opengl.GL33C;
-import org.lwjgl.opengl.GL43C;
 import dev.apex.Apex;
-
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -17,6 +9,13 @@ import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.util.concurrent.locks.ReentrantLock;
+import org.lwjgl.opengl.GL11C;
+import org.lwjgl.opengl.GL13C;
+import org.lwjgl.opengl.GL15C;
+import org.lwjgl.opengl.GL20C;
+import org.lwjgl.opengl.GL30C;
+import org.lwjgl.opengl.GL33C;
+import org.lwjgl.opengl.GL43C;
 
 public final class HitchShadow {
     private HitchShadow() {}
@@ -32,7 +31,10 @@ public final class HitchShadow {
         int n;
         int[] pFirst = new int[256], pVerts = new int[256], pLeft = new int[256];
         float[] pVel = new float[256 * 3], pGrav = new float[256], pFloor = new float[256];
-        double[] sPos = new double[256 * 3], sPrev = new double[256 * 3], sVel = new double[256 * 3], s0 = new double[256 * 3];
+        double[] sPos = new double[256 * 3],
+                sPrev = new double[256 * 3],
+                sVel = new double[256 * 3],
+                s0 = new double[256 * 3];
         int[] sTick = new int[256];
         double[] pCx = new double[256], pCy = new double[256], pCz = new double[256];
         boolean[] pGround = new boolean[256];
@@ -73,7 +75,10 @@ public final class HitchShadow {
         }
         try {
             final int count = wr.getVertexCount();
-            if (wr.getFormat().getVertexSize() != 28 || count == 0 || p.lnb == p.lFirst.length || wr.getDrawMode() != 7) {
+            if (wr.getFormat().getVertexSize() != 28
+                    || count == 0
+                    || p.lnb == p.lFirst.length
+                    || wr.getDrawMode() != 7) {
                 return;
             }
             final int bytes = count * 28;
@@ -122,7 +127,9 @@ public final class HitchShadow {
         }
     }
 
-    public static void particleAfter(net.minecraft.client.entity.particle.Particle fx, com.mojang.blaze3d.vertex.BufferBuilder wr) {
+    public static void particleAfter(
+            net.minecraft.client.entity.particle.Particle fx,
+            com.mojang.blaze3d.vertex.BufferBuilder wr) {
         if (!on) {
             return;
         }
@@ -171,7 +178,9 @@ public final class HitchShadow {
         p.sVel[j] = p.pVel[j];
         p.sVel[j + 1] = p.pVel[j + 1];
         p.sVel[j + 2] = p.pVel[j + 2];
-        p.pLeft[i] = ((dev.apex.mixin.ParticleShadowAccessor) fx).nyxel$lifetime() - ((dev.apex.mixin.ParticleShadowAccessor) fx).nyxel$age();
+        p.pLeft[i] =
+                ((dev.apex.mixin.ParticleShadowAccessor) fx).nyxel$lifetime()
+                        - ((dev.apex.mixin.ParticleShadowAccessor) fx).nyxel$age();
     }
 
     public static void batchEnd(com.mojang.blaze3d.vertex.BufferBuilder wr) {
@@ -192,7 +201,9 @@ public final class HitchShadow {
             }
             final int bytes = count * 28;
             if (p.verts.length < (p.vcount + count) * 28) {
-                p.verts = java.util.Arrays.copyOf(p.verts, Math.max((p.vcount + count) * 28 * 2, 1 << 16));
+                p.verts =
+                        java.util.Arrays.copyOf(
+                                p.verts, Math.max((p.vcount + count) * 28 * 2, 1 << 16));
             }
             final ByteBuffer b = wr.getBuffer().duplicate();
             b.position(0).limit(bytes);
@@ -218,7 +229,12 @@ public final class HitchShadow {
     static final class Extras {
         byte[] v = new byte[32 * 256];
         int vc, nb;
-        int[] bFirst = new int[16], bCount = new int[16], bTex = new int[16], bMode = new int[16], bSrc = new int[16], bDst = new int[16],
+        int[] bFirst = new int[16],
+                bCount = new int[16],
+                bTex = new int[16],
+                bMode = new int[16],
+                bSrc = new int[16],
+                bDst = new int[16],
                 bAtt = new int[16];
         boolean[] bBlend = new boolean[16], bMask = new boolean[16];
         long t;
@@ -226,14 +242,17 @@ public final class HitchShadow {
     }
 
     private static float mse(Extras a, Extras b, float turn) {
-        final ByteBuffer x = ByteBuffer.wrap(a.v).order(ByteOrder.nativeOrder()), y = ByteBuffer.wrap(b.v).order(ByteOrder.nativeOrder());
+        final ByteBuffer x = ByteBuffer.wrap(a.v).order(ByteOrder.nativeOrder()),
+                y = ByteBuffer.wrap(b.v).order(ByteOrder.nativeOrder());
         final double r = Math.toRadians(turn), c = Math.cos(r), s = Math.sin(r);
         double e = 0.0;
         int n = 0;
         for (int i = 0; i < a.vc; i += 7) {
             final int o = i * 32;
             final double bx = y.getFloat(o), bz = y.getFloat(o + 8);
-            final double dx = x.getFloat(o) - (c * bx + s * bz), dy = x.getFloat(o + 4) - y.getFloat(o + 4), dz = x.getFloat(o + 8) - (-s * bx + c * bz);
+            final double dx = x.getFloat(o) - (c * bx + s * bz),
+                    dy = x.getFloat(o + 4) - y.getFloat(o + 4),
+                    dz = x.getFloat(o + 8) - (-s * bx + c * bz);
             e += dx * dx + dy * dy + dz * dz;
             n++;
         }
@@ -262,7 +281,11 @@ public final class HitchShadow {
             float best = Float.MAX_VALUE;
             Extras bestE = null;
             for (Extras e : s.ring) {
-                if (e == null || e == last || e.t >= last.t || last.t - e.t < 120_000_000L || !same(last, e)) {
+                if (e == null
+                        || e == last
+                        || e.t >= last.t
+                        || last.t - e.t < 120_000_000L
+                        || !same(last, e)) {
                     continue;
                 }
                 final float err = mse(last, e, last.capB - e.capB);
@@ -318,14 +341,22 @@ public final class HitchShadow {
         out.t = last.t;
         out.capB = last.capB;
         final float w = b.t == a.t ? 0.0F : (float) (target - a.t) / (float) (b.t - a.t);
-        final ByteBuffer A0 = ByteBuffer.wrap(a.v).order(ByteOrder.nativeOrder()), B0 = ByteBuffer.wrap(b.v).order(ByteOrder.nativeOrder()),
+        final ByteBuffer A0 = ByteBuffer.wrap(a.v).order(ByteOrder.nativeOrder()),
+                B0 = ByteBuffer.wrap(b.v).order(ByteOrder.nativeOrder()),
                 O = ByteBuffer.wrap(out.v).order(ByteOrder.nativeOrder());
-        final double ra = Math.toRadians(last.capB - a.capB), rb = Math.toRadians(last.capB - b.capB);
+        final double ra = Math.toRadians(last.capB - a.capB),
+                rb = Math.toRadians(last.capB - b.capB);
         final double ca = Math.cos(ra), sa = Math.sin(ra), cb = Math.cos(rb), sb = Math.sin(rb);
         for (int i = 0; i < out.vc; i++) {
             final int o = i * 32;
-            final double ax = A0.getFloat(o), az = A0.getFloat(o + 8), bx = B0.getFloat(o), bz = B0.getFloat(o + 8);
-            final double x0 = ca * ax + sa * az, z0 = -sa * ax + ca * az, x1 = cb * bx + sb * bz, z1 = -sb * bx + cb * bz;
+            final double ax = A0.getFloat(o),
+                    az = A0.getFloat(o + 8),
+                    bx = B0.getFloat(o),
+                    bz = B0.getFloat(o + 8);
+            final double x0 = ca * ax + sa * az,
+                    z0 = -sa * ax + ca * az,
+                    x1 = cb * bx + sb * bz,
+                    z1 = -sb * bx + cb * bz;
             O.putFloat(o, (float) (x0 + (x1 - x0) * w));
             O.putFloat(o + 4, A0.getFloat(o + 4) + (B0.getFloat(o + 4) - A0.getFloat(o + 4)) * w);
             O.putFloat(o + 8, (float) (z0 + (z1 - z0) * w));
@@ -336,13 +367,18 @@ public final class HitchShadow {
     private static Extras cur;
 
     private static int rgba(float r, float g, float b, float a) {
-        final int R = Math.round(Math.max(0.0F, Math.min(1.0F, r)) * 255.0F), G = Math.round(Math.max(0.0F, Math.min(1.0F, g)) * 255.0F),
-                B = Math.round(Math.max(0.0F, Math.min(1.0F, b)) * 255.0F), A = Math.round(Math.max(0.0F, Math.min(1.0F, a)) * 255.0F);
-        return ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN ? R | G << 8 | B << 16 | A << 24 : R << 24 | G << 16 | B << 8 | A;
+        final int R = Math.round(Math.max(0.0F, Math.min(1.0F, r)) * 255.0F),
+                G = Math.round(Math.max(0.0F, Math.min(1.0F, g)) * 255.0F),
+                B = Math.round(Math.max(0.0F, Math.min(1.0F, b)) * 255.0F),
+                A = Math.round(Math.max(0.0F, Math.min(1.0F, a)) * 255.0F);
+        return ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN
+                ? R | G << 8 | B << 16 | A << 24
+                : R << 24 | G << 16 | B << 8 | A;
     }
 
     private static final float[] INV = new float[12], A = new float[12];
-    private static final FloatBuffer MVB = ByteBuffer.allocateDirect(64).order(ByteOrder.nativeOrder()).asFloatBuffer();
+    private static final FloatBuffer MVB =
+            ByteBuffer.allocateDirect(64).order(ByteOrder.nativeOrder()).asFloatBuffer();
 
     static void extrasBegin(float[] capInv) {
         cur = new Extras();
@@ -392,7 +428,18 @@ public final class HitchShadow {
         return true;
     }
 
-    private static void put(float x, float y, float z, float u, float v, int rgba, float lu, float lv, float nx, float ny, float nz) {
+    private static void put(
+            float x,
+            float y,
+            float z,
+            float u,
+            float v,
+            int rgba,
+            float lu,
+            float lv,
+            float nx,
+            float ny,
+            float nz) {
         final Extras e = cur;
         final ByteBuffer b = ByteBuffer.wrap(e.v).order(ByteOrder.nativeOrder());
         final int o = e.vc * 32;
@@ -404,7 +451,9 @@ public final class HitchShadow {
         b.putInt(o + 20, rgba);
         b.putShort(o + 24, (short) lu);
         b.putShort(o + 26, (short) lv);
-        float qx = A[0] * nx + A[3] * ny + A[6] * nz, qy = A[1] * nx + A[4] * ny + A[7] * nz, qz = A[2] * nx + A[5] * ny + A[8] * nz;
+        float qx = A[0] * nx + A[3] * ny + A[6] * nz,
+                qy = A[1] * nx + A[4] * ny + A[7] * nz,
+                qz = A[2] * nx + A[5] * ny + A[8] * nz;
         final float l = (float) Math.sqrt(qx * qx + qy * qy + qz * qz);
         if (l > 1.0e-6F) {
             qx /= l;
@@ -429,22 +478,34 @@ public final class HitchShadow {
         try {
             final com.mojang.blaze3d.vertex.VertexFormat f = bb.getFormat();
             final int count = bb.getVertexCount(), mode = bb.getDrawMode();
-            if (count <= 0 || mode != 7 && mode != 4 || f.getVertexSize() < 12 || !batch(mode, count)) {
+            if (count <= 0
+                    || mode != 7 && mode != 4
+                    || f.getVertexSize() < 12
+                    || !batch(mode, count)) {
                 return;
             }
             toOrigin();
             final int stride = f.getVertexSize();
-            final int uvO = f.hasUv(0) ? f.getUvOffset(0) : -1, lmO = f.hasUv(1) ? f.getUvOffset(1) : -1;
-            final int colO = f.hasColor() ? f.getColorOffset() : -1, nO = f.hasNormal() ? f.getNormalOffset() : -1;
+            final int uvO = f.hasUv(0) ? f.getUvOffset(0) : -1,
+                    lmO = f.hasUv(1) ? f.getUvOffset(1) : -1;
+            final int colO = f.hasColor() ? f.getColorOffset() : -1,
+                    nO = f.hasNormal() ? f.getNormalOffset() : -1;
             final ByteBuffer d = bb.getBuffer().duplicate().order(ByteOrder.nativeOrder());
             final int sc = stateColor();
             for (int i = 0; i < count; i++) {
                 final int o = i * stride;
-                put(d.getFloat(o), d.getFloat(o + 4), d.getFloat(o + 8),
-                        uvO >= 0 ? d.getFloat(o + uvO) : 0.0F, uvO >= 0 ? d.getFloat(o + uvO + 4) : 0.0F,
+                put(
+                        d.getFloat(o),
+                        d.getFloat(o + 4),
+                        d.getFloat(o + 8),
+                        uvO >= 0 ? d.getFloat(o + uvO) : 0.0F,
+                        uvO >= 0 ? d.getFloat(o + uvO + 4) : 0.0F,
                         colO >= 0 ? d.getInt(o + colO) : sc,
-                        lmO >= 0 ? d.getShort(o + lmO) : LegionState.lu, lmO >= 0 ? d.getShort(o + lmO + 2) : LegionState.lv,
-                        nO >= 0 ? d.get(o + nO) / 127.0F : 0.0F, nO >= 0 ? d.get(o + nO + 1) / 127.0F : 0.0F, nO >= 0 ? d.get(o + nO + 2) / 127.0F : 0.0F);
+                        lmO >= 0 ? d.getShort(o + lmO) : LegionState.lu,
+                        lmO >= 0 ? d.getShort(o + lmO + 2) : LegionState.lv,
+                        nO >= 0 ? d.get(o + nO) / 127.0F : 0.0F,
+                        nO >= 0 ? d.get(o + nO + 1) / 127.0F : 0.0F,
+                        nO >= 0 ? d.get(o + nO + 2) / 127.0F : 0.0F);
             }
         } catch (Throwable t) {
             cur = null;
@@ -459,7 +520,18 @@ public final class HitchShadow {
         final int sc = stateColor();
         for (int i = 0; i < n; i++) {
             final int o = i * stride;
-            put(w[o], w[o + 1], w[o + 2], w[o + 3], w[o + 4], sc, LegionState.lu, LegionState.lv, w[o + 5], w[o + 6], w[o + 7]);
+            put(
+                    w[o],
+                    w[o + 1],
+                    w[o + 2],
+                    w[o + 3],
+                    w[o + 4],
+                    sc,
+                    LegionState.lu,
+                    LegionState.lv,
+                    w[o + 5],
+                    w[o + 6],
+                    w[o + 7]);
         }
     }
 
@@ -475,16 +547,28 @@ public final class HitchShadow {
         }
     }
 
-    private static void recordPart(net.minecraft.client.render.model.ModelPart part, float scale, float[] parent) {
+    private static void recordPart(
+            net.minecraft.client.render.model.ModelPart part, float scale, float[] parent) {
         if (part.invisible || !part.visible) {
             return;
         }
         final float cx = (float) Math.cos(part.rotationX), sx = (float) Math.sin(part.rotationX);
         final float cy = (float) Math.cos(part.rotationY), sy = (float) Math.sin(part.rotationY);
         final float cz = (float) Math.cos(part.rotationZ), sz = (float) Math.sin(part.rotationZ);
-        final float[] local = {cz * cy, sz * cy, -sy, cz * sy * sx - sz * cx, sz * sy * sx + cz * cx, cy * sx,
-                cz * sy * cx + sz * sx, sz * sy * cx - cz * sx, cy * cx,
-                part.translateX + part.pivotX * scale, part.translateY + part.pivotY * scale, part.translateZ + part.pivotZ * scale};
+        final float[] local = {
+            cz * cy,
+            sz * cy,
+            -sy,
+            cz * sy * sx - sz * cx,
+            sz * sy * sx + cz * cx,
+            cy * sx,
+            cz * sy * cx + sz * sx,
+            sz * sy * cx - cz * sx,
+            cy * cx,
+            part.translateX + part.pivotX * scale,
+            part.translateY + part.pivotY * scale,
+            part.translateZ + part.pivotZ * scale
+        };
         final float[] m = new float[12];
         mul(parent, local, 0, m);
         final float[] a = EntityEngine.mesh(part);
@@ -495,8 +579,18 @@ public final class HitchShadow {
                 final int sc = stateColor();
                 for (int i = 0; i < n; i++) {
                     final int o = i * 8;
-                    put(a[o] * scale, a[o + 1] * scale, a[o + 2] * scale, a[o + 3], a[o + 4], sc, LegionState.lu, LegionState.lv,
-                            a[o + 5], a[o + 6], a[o + 7]);
+                    put(
+                            a[o] * scale,
+                            a[o + 1] * scale,
+                            a[o + 2] * scale,
+                            a[o + 3],
+                            a[o + 4],
+                            sc,
+                            LegionState.lu,
+                            LegionState.lv,
+                            a[o + 5],
+                            a[o + 6],
+                            a[o + 7]);
                 }
             }
         }
@@ -519,14 +613,19 @@ public final class HitchShadow {
     private static volatile int shadowTexId;
     private static long shadowTexAt;
 
-    static void snapWorld(net.minecraft.client.Minecraft mc, WorldSnap w, Object[] refs, int count) {
+    static void snapWorld(
+            net.minecraft.client.Minecraft mc, WorldSnap w, Object[] refs, int count) {
         w.outline = false;
         w.cracks = 0;
         try {
             final net.minecraft.client.world.ClientWorld world = mc.world;
             final net.minecraft.world.HitResult hr = mc.crosshairTarget;
-            if (world != null && hr != null && hr.type == net.minecraft.world.HitResult.Type.BLOCK && !mc.options.hideGui
-                    && ((dev.apex.mixin.GameRendererLightInvoker) mc.gameRenderer).nyxel$outline()) {
+            if (world != null
+                    && hr != null
+                    && hr.type == net.minecraft.world.HitResult.Type.BLOCK
+                    && !mc.options.hideGui
+                    && ((dev.apex.mixin.GameRendererLightInvoker) mc.gameRenderer)
+                            .nyxel$outline()) {
                 final net.minecraft.util.math.BlockPos bp = hr.getPos();
                 final net.minecraft.block.state.BlockState st = world.getBlockState(bp);
                 final net.minecraft.block.Block b = st.getBlock();
@@ -545,9 +644,12 @@ public final class HitchShadow {
                 }
             }
             if (world != null) {
-                final dev.apex.mixin.ShadowWorldRendererAccessor wr = (dev.apex.mixin.ShadowWorldRendererAccessor) mc.worldRenderer;
-                final net.minecraft.client.render.texture.TextureAtlasSprite[] tex = wr.nyxel$cracks();
-                for (net.minecraft.client.render.world.BlockMiningProgress m : wr.nyxel$mining().values()) {
+                final dev.apex.mixin.ShadowWorldRendererAccessor wr =
+                        (dev.apex.mixin.ShadowWorldRendererAccessor) mc.worldRenderer;
+                final net.minecraft.client.render.texture.TextureAtlasSprite[] tex =
+                        wr.nyxel$cracks();
+                for (net.minecraft.client.render.world.BlockMiningProgress m :
+                        wr.nyxel$mining().values()) {
                     if (w.cracks == 8 || tex == null) {
                         break;
                     }
@@ -579,27 +681,37 @@ public final class HitchShadow {
                     w.crackUv[k * 4 + 3] = tex[stage].getVMax();
                 }
             }
-            final net.minecraft.client.render.entity.EntityRenderDispatcher d = mc.getEntityRenderDispatcher();
+            final net.minecraft.client.render.entity.EntityRenderDispatcher d =
+                    mc.getEntityRenderDispatcher();
             for (int i = 0; i < count && i < w.shR.length; i++) {
                 w.shR[i] = 0.0F;
                 if (refs[i] instanceof net.minecraft.entity.Entity) {
                     final net.minecraft.entity.Entity e = (net.minecraft.entity.Entity) refs[i];
                     final Object r = d.getRenderer(e);
-                    if (r instanceof dev.apex.mixin.ShadowEntityRendererAccessor && !e.isInvisible()) {
-                        float rad = ((dev.apex.mixin.ShadowEntityRendererAccessor) r).nyxel$shadowSize();
-                        if (e instanceof net.minecraft.entity.living.LivingEntity && ((net.minecraft.entity.living.LivingEntity) e).isBaby()) {
+                    if (r instanceof dev.apex.mixin.ShadowEntityRendererAccessor
+                            && !e.isInvisible()) {
+                        float rad =
+                                ((dev.apex.mixin.ShadowEntityRendererAccessor) r)
+                                        .nyxel$shadowSize();
+                        if (e instanceof net.minecraft.entity.living.LivingEntity
+                                && ((net.minecraft.entity.living.LivingEntity) e).isBaby()) {
                             rad *= 0.5F;
                         }
                         w.shR[i] = Math.min(rad, 32.0F);
-                        w.shA[i] = ((dev.apex.mixin.ShadowEntityRendererAccessor) r).nyxel$shadowDarkness();
+                        w.shA[i] =
+                                ((dev.apex.mixin.ShadowEntityRendererAccessor) r)
+                                        .nyxel$shadowDarkness();
                     }
                 }
             }
             final long now = System.nanoTime();
             if (now - shadowTexAt > 5_000_000_000L) {
                 shadowTexAt = now;
-                final net.minecraft.client.render.texture.Texture t = mc.getTextureManager().get(
-                        dev.apex.mixin.ShadowEntityRendererAccessor.nyxel$shadowTexture());
+                final net.minecraft.client.render.texture.Texture t =
+                        mc.getTextureManager()
+                                .get(
+                                        dev.apex.mixin.ShadowEntityRendererAccessor
+                                                .nyxel$shadowTexture());
                 shadowTexId = t == null ? 0 : t.getGlId();
             }
         } catch (Throwable t) {
@@ -631,12 +743,17 @@ public final class HitchShadow {
                         ((dev.apex.mixin.ShadowAtlasAccessor) mc.getBlocksAtlas()).nyxel$animated();
                 final java.util.ArrayList<Anim> out = new java.util.ArrayList<>();
                 for (net.minecraft.client.render.texture.TextureAtlasSprite sp : list) {
-                    if (sp.getClass() != net.minecraft.client.render.texture.TextureAtlasSprite.class
-                            || !dev.apex.misc.Extras.animAllowed(dev.apex.misc.Extras.animKind(sp.getName()))) {
+                    if (sp.getClass()
+                                    != net.minecraft.client.render.texture.TextureAtlasSprite.class
+                            || !dev.apex.misc.Extras.animAllowed(
+                                    dev.apex.misc.Extras.animKind(sp.getName()))) {
                         continue;
                     }
-                    final dev.apex.mixin.ShadowSpriteAccessor sa = (dev.apex.mixin.ShadowSpriteAccessor) sp;
-                    if (sa.nyxel$animation() == null || sa.nyxel$frames() == null || sa.nyxel$frames().size() < 2) {
+                    final dev.apex.mixin.ShadowSpriteAccessor sa =
+                            (dev.apex.mixin.ShadowSpriteAccessor) sp;
+                    if (sa.nyxel$animation() == null
+                            || sa.nyxel$frames() == null
+                            || sa.nyxel$frames().size() < 2) {
                         continue;
                     }
                     final Anim n = new Anim();
@@ -652,7 +769,8 @@ public final class HitchShadow {
                 a = out.toArray(new Anim[0]);
             }
             for (Anim n : a) {
-                final dev.apex.mixin.ShadowSpriteAccessor sa = (dev.apex.mixin.ShadowSpriteAccessor) n.sprite;
+                final dev.apex.mixin.ShadowSpriteAccessor sa =
+                        (dev.apex.mixin.ShadowSpriteAccessor) n.sprite;
                 n.index = sa.nyxel$frameIndex();
                 n.ticks = sa.nyxel$frameTicks();
             }
@@ -687,8 +805,20 @@ public final class HitchShadow {
             return;
         }
         if (texSub == null) {
-            texSub = h("GL11C", "glTexSubImage2D", void.class, int.class, int.class, int.class, int.class, int.class, int.class, int.class,
-                    int.class, int[].class);
+            texSub =
+                    h(
+                            "GL11C",
+                            "glTexSubImage2D",
+                            void.class,
+                            int.class,
+                            int.class,
+                            int.class,
+                            int.class,
+                            int.class,
+                            int.class,
+                            int.class,
+                            int.class,
+                            int[].class);
         }
         GL11C.glBindTexture(0x0DE1, atlas);
         final int[][] data = n.frames.get(frame);
@@ -747,16 +877,33 @@ public final class HitchShadow {
         }
     }
 
-    private static final ByteBuffer WB = ByteBuffer.allocateDirect(1 << 20).order(ByteOrder.nativeOrder());
+    private static final ByteBuffer WB =
+            ByteBuffer.allocateDirect(1 << 20).order(ByteOrder.nativeOrder());
     private static int wVbo, vaoW;
 
     private static void wv(double x, double y, double z, float u, float v, int rgba, int lm) {
-        WB.putFloat((float) x).putFloat((float) y).putFloat((float) z).putFloat(u).putFloat(v).putInt(rgba);
+        WB.putFloat((float) x)
+                .putFloat((float) y)
+                .putFloat((float) z)
+                .putFloat(u)
+                .putFloat(v)
+                .putInt(rgba);
         WB.putShort((short) (lm & 0xFFFF)).putShort((short) (lm >>> 16));
     }
 
-    static void drawWorld(WorldSnap w, int count, double[] pos, boolean[] gone, double[] mv, float[] pj, double cx, double cy, double cz,
-                          Hitchless.FogSnap fog, int lightTex, int atlasTex) {
+    static void drawWorld(
+            WorldSnap w,
+            int count,
+            double[] pos,
+            boolean[] gone,
+            double[] mv,
+            float[] pj,
+            double cx,
+            double cy,
+            double cz,
+            Hitchless.FogSnap fog,
+            int lightTex,
+            int atlasTex) {
         if (w == null || !ready()) {
             return;
         }
@@ -770,7 +917,8 @@ public final class HitchShadow {
                 layout(28);
             }
             WB.clear();
-            final net.minecraft.client.world.ClientWorld world = net.minecraft.client.Minecraft.getInstance().world;
+            final net.minecraft.client.world.ClientWorld world =
+                    net.minecraft.client.Minecraft.getInstance().world;
             if (shadowTexId != 0 && world != null) {
                 for (int i = 0; i < count && i < w.shR.length; i++) {
                     final float r = w.shR[i];
@@ -778,7 +926,10 @@ public final class HitchShadow {
                         continue;
                     }
                     final double ex = pos[i * 3], ey = pos[i * 3 + 1], ez = pos[i * 3 + 2];
-                    final int x0 = (int) Math.floor(ex - r), x1 = (int) Math.floor(ex + r), z0 = (int) Math.floor(ez - r), z1 = (int) Math.floor(ez + r);
+                    final int x0 = (int) Math.floor(ex - r),
+                            x1 = (int) Math.floor(ex + r),
+                            z0 = (int) Math.floor(ez - r),
+                            z1 = (int) Math.floor(ez + r);
                     final int y0 = (int) Math.floor(ey - r), y1 = (int) Math.floor(ey);
                     for (int bx = x0; bx <= x1; bx++) {
                         for (int bz = z0; bz <= z1; bz++) {
@@ -786,22 +937,30 @@ public final class HitchShadow {
                                 if (WB.remaining() < 4 * 28) {
                                     break;
                                 }
-                                final net.minecraft.util.math.BlockPos bp = new net.minecraft.util.math.BlockPos(bx, by, bz);
-                                final net.minecraft.block.state.BlockState st = world.getBlockState(bp);
+                                final net.minecraft.util.math.BlockPos bp =
+                                        new net.minecraft.util.math.BlockPos(bx, by, bz);
+                                final net.minecraft.block.state.BlockState st =
+                                        world.getBlockState(bp);
                                 final net.minecraft.block.Block b = st.getBlock();
                                 if (b.getRenderType() == -1 || !b.isFullCube()) {
                                     continue;
                                 }
                                 final double top = by + 1.0;
-                                final double alpha = (w.shA[i] - (ey - top) / 2.0) * 0.5 * world.getBrightness(bp.up());
+                                final double alpha =
+                                        (w.shA[i] - (ey - top) / 2.0)
+                                                * 0.5
+                                                * world.getBrightness(bp.up());
                                 if (alpha <= 0.0 || ey < top - 0.01) {
                                     continue;
                                 }
-                                final int col = rgba(1.0F, 1.0F, 1.0F, (float) Math.min(1.0, alpha));
+                                final int col =
+                                        rgba(1.0F, 1.0F, 1.0F, (float) Math.min(1.0, alpha));
                                 final double y = top + 0.015625 - cy;
                                 final double ax = bx, bx2 = bx + 1.0, az = bz, bz2 = bz + 1.0;
-                                final float u0 = (float) ((ex - ax) / 2.0 / r + 0.5), u1 = (float) ((ex - bx2) / 2.0 / r + 0.5);
-                                final float v0 = (float) ((ez - az) / 2.0 / r + 0.5), v1 = (float) ((ez - bz2) / 2.0 / r + 0.5);
+                                final float u0 = (float) ((ex - ax) / 2.0 / r + 0.5),
+                                        u1 = (float) ((ex - bx2) / 2.0 / r + 0.5);
+                                final float v0 = (float) ((ez - az) / 2.0 / r + 0.5),
+                                        v1 = (float) ((ez - bz2) / 2.0 / r + 0.5);
                                 wv(ax - cx, y, az - cz, u0, v0, col, 0xF000F0);
                                 wv(ax - cx, y, bz2 - cz, u0, v1, col, 0xF000F0);
                                 wv(bx2 - cx, y, bz2 - cz, u1, v1, col, 0xF000F0);
@@ -815,13 +974,25 @@ public final class HitchShadow {
             for (int k = 0; k < w.cracks; k++) {
                 final double[] q = w.crackBox;
                 final int o = k * 6;
-                final double xa = q[o] - cx, ya = q[o + 1] - cy, za = q[o + 2] - cz, xb = q[o + 3] - cx, yb = q[o + 4] - cy, zb = q[o + 5] - cz;
-                final float u0 = w.crackUv[k * 4], v0 = w.crackUv[k * 4 + 1], u1 = w.crackUv[k * 4 + 2], v1 = w.crackUv[k * 4 + 3];
+                final double xa = q[o] - cx,
+                        ya = q[o + 1] - cy,
+                        za = q[o + 2] - cz,
+                        xb = q[o + 3] - cx,
+                        yb = q[o + 4] - cy,
+                        zb = q[o + 5] - cz;
+                final float u0 = w.crackUv[k * 4],
+                        v0 = w.crackUv[k * 4 + 1],
+                        u1 = w.crackUv[k * 4 + 2],
+                        v1 = w.crackUv[k * 4 + 3];
                 final int col = rgba(1.0F, 1.0F, 1.0F, 0.5F);
                 final double[][] f = {
-                        {xa, ya, za, xb, ya, za, xb, ya, zb, xa, ya, zb}, {xa, yb, zb, xb, yb, zb, xb, yb, za, xa, yb, za},
-                        {xa, yb, za, xb, yb, za, xb, ya, za, xa, ya, za}, {xb, yb, zb, xa, yb, zb, xa, ya, zb, xb, ya, zb},
-                        {xa, yb, zb, xa, yb, za, xa, ya, za, xa, ya, zb}, {xb, yb, za, xb, yb, zb, xb, ya, zb, xb, ya, za}};
+                    {xa, ya, za, xb, ya, za, xb, ya, zb, xa, ya, zb},
+                    {xa, yb, zb, xb, yb, zb, xb, yb, za, xa, yb, za},
+                    {xa, yb, za, xb, yb, za, xb, ya, za, xa, ya, za},
+                    {xb, yb, zb, xa, yb, zb, xa, ya, zb, xb, ya, zb},
+                    {xa, yb, zb, xa, yb, za, xa, ya, za, xa, ya, zb},
+                    {xb, yb, za, xb, yb, zb, xb, ya, zb, xb, ya, za}
+                };
                 for (double[] fc : f) {
                     wv(fc[0], fc[1], fc[2], u0, v0, col, 0xF000F0);
                     wv(fc[3], fc[4], fc[5], u1, v0, col, 0xF000F0);
@@ -833,11 +1004,27 @@ public final class HitchShadow {
             final int lnFirst = WB.position() / 28;
             if (w.outline) {
                 final double[] q = w.box;
-                final double xa = q[0] - cx, ya = q[1] - cy, za = q[2] - cz, xb = q[3] - cx, yb = q[4] - cy, zb = q[5] - cz;
+                final double xa = q[0] - cx,
+                        ya = q[1] - cy,
+                        za = q[2] - cz,
+                        xb = q[3] - cx,
+                        yb = q[4] - cy,
+                        zb = q[5] - cz;
                 final int col = rgba(0.0F, 0.0F, 0.0F, 0.4F);
-                final double[][] e = {{xa, ya, za, xb, ya, za}, {xb, ya, za, xb, ya, zb}, {xb, ya, zb, xa, ya, zb}, {xa, ya, zb, xa, ya, za},
-                        {xa, yb, za, xb, yb, za}, {xb, yb, za, xb, yb, zb}, {xb, yb, zb, xa, yb, zb}, {xa, yb, zb, xa, yb, za},
-                        {xa, ya, za, xa, yb, za}, {xb, ya, za, xb, yb, za}, {xb, ya, zb, xb, yb, zb}, {xa, ya, zb, xa, yb, zb}};
+                final double[][] e = {
+                    {xa, ya, za, xb, ya, za},
+                    {xb, ya, za, xb, ya, zb},
+                    {xb, ya, zb, xa, ya, zb},
+                    {xa, ya, zb, xa, ya, za},
+                    {xa, yb, za, xb, yb, za},
+                    {xb, yb, za, xb, yb, zb},
+                    {xb, yb, zb, xa, yb, zb},
+                    {xa, yb, zb, xa, yb, za},
+                    {xa, ya, za, xa, yb, za},
+                    {xb, ya, za, xb, yb, za},
+                    {xb, ya, zb, xb, yb, zb},
+                    {xa, ya, zb, xa, yb, zb}
+                };
                 for (double[] l : e) {
                     wv(l[0], l[1], l[2], 0.0F, 0.0F, col, 0xF000F0);
                     wv(l[3], l[4], l[5], 0.0F, 0.0F, col, 0xF000F0);
@@ -903,8 +1090,22 @@ public final class HitchShadow {
         }
     }
 
-    static void geometry(ByteBuffer data, int bytes, int[] first, int[] cnt, int[] tex, int[] mode, boolean[] blend, int[] src, int[] dst,
-                         boolean[] mask, int n, double[] mv, float[] pj, Hitchless.FogSnap fog, int lightTex) {
+    static void geometry(
+            ByteBuffer data,
+            int bytes,
+            int[] first,
+            int[] cnt,
+            int[] tex,
+            int[] mode,
+            boolean[] blend,
+            int[] src,
+            int[] dst,
+            boolean[] mask,
+            int n,
+            double[] mv,
+            float[] pj,
+            Hitchless.FogSnap fog,
+            int lightTex) {
         if (n == 0 || bytes == 0 || !ready()) {
             return;
         }
@@ -953,8 +1154,13 @@ public final class HitchShadow {
 
     private static MethodHandle depthMask;
 
-    private static MethodHandle h(String cls, String name, Class<?> ret, Class<?>... args) throws Exception {
-        return MethodHandles.publicLookup().findStatic(Class.forName("org.lwjgl.opengl." + cls), name, MethodType.methodType(ret, args));
+    private static MethodHandle h(String cls, String name, Class<?> ret, Class<?>... args)
+            throws Exception {
+        return MethodHandles.publicLookup()
+                .findStatic(
+                        Class.forName("org.lwjgl.opengl." + cls),
+                        name,
+                        MethodType.methodType(ret, args));
     }
 
     private static boolean tried, ok, inited;
@@ -966,29 +1172,52 @@ public final class HitchShadow {
         fails++;
         failAt = System.nanoTime();
     }
-    private static int progX, vaoX, xVbo, whiteTex, xP, xL0, xL1, xFog, xFogMode, xFogS, xFogE, xFogD, xFogC, xAlphaRef;
-    private static final ByteBuffer XB = ByteBuffer.allocateDirect(4 << 20).order(ByteOrder.nativeOrder());
-    private static final int[] xFirst = new int[512], xCount = new int[512], xTex = new int[512], xMode = new int[512], xSrc = new int[512],
+
+    private static int progX,
+            vaoX,
+            xVbo,
+            whiteTex,
+            xP,
+            xL0,
+            xL1,
+            xFog,
+            xFogMode,
+            xFogS,
+            xFogE,
+            xFogD,
+            xFogC,
+            xAlphaRef;
+    private static final ByteBuffer XB =
+            ByteBuffer.allocateDirect(4 << 20).order(ByteOrder.nativeOrder());
+    private static final int[] xFirst = new int[512],
+            xCount = new int[512],
+            xTex = new int[512],
+            xMode = new int[512],
+            xSrc = new int[512],
             xDst = new int[512];
     private static final boolean[] xBlend = new boolean[512], xMask = new boolean[512];
     private static int xn;
-    private static final String VS_X = "#version 430 core\n"
-            + "layout(location = 0) in vec3 aPos; layout(location = 1) in vec2 aUv; layout(location = 2) in vec4 aCol; layout(location = 3) in vec2 aLm;"
-            + " layout(location = 4) in vec4 aN;\n"
-            + "uniform mat4 P; uniform vec3 L0; uniform vec3 L1; out vec2 vUv; out vec4 vCol; out vec2 vLm; out float vDist;\n"
-            + "void main() { gl_Position = P * vec4(aPos, 1.0); vUv = aUv; vLm = aLm; vDist = abs(aPos.z);\n"
-            + "  vec3 lit = vec3(1.0); if (aN.w > 0.5) { vec3 n = normalize(aN.xyz);"
-            + " lit = min(vec3(0.4) + vec3(0.6) * max(dot(n, L0), 0.0) + vec3(0.6) * max(dot(n, L1), 0.0), vec3(1.0)); }\n"
-            + "  vCol = vec4(aCol.rgb * lit, aCol.a); }\n";
-    private static final String FS_X_HEAD = "#version 430 core\n"
-            + "uniform sampler2D uTex; uniform sampler2D uLight; uniform float uAlphaRef;\n";
+    private static final String VS_X =
+            "#version 430 core\n"
+                    + "layout(location = 0) in vec3 aPos; layout(location = 1) in vec2 aUv; layout(location = 2) in vec4 aCol; layout(location = 3) in vec2 aLm;"
+                    + " layout(location = 4) in vec4 aN;\n"
+                    + "uniform mat4 P; uniform vec3 L0; uniform vec3 L1; out vec2 vUv; out vec4 vCol; out vec2 vLm; out float vDist;\n"
+                    + "void main() { gl_Position = P * vec4(aPos, 1.0); vUv = aUv; vLm = aLm; vDist = abs(aPos.z);\n"
+                    + "  vec3 lit = vec3(1.0); if (aN.w > 0.5) { vec3 n = normalize(aN.xyz);"
+                    + " lit = min(vec3(0.4) + vec3(0.6) * max(dot(n, L0), 0.0) + vec3(0.6) * max(dot(n, L1), 0.0), vec3(1.0)); }\n"
+                    + "  vCol = vec4(aCol.rgb * lit, aCol.a); }\n";
+    private static final String FS_X_HEAD =
+            "#version 430 core\n"
+                    + "uniform sampler2D uTex; uniform sampler2D uLight; uniform float uAlphaRef;\n";
     private static volatile float[] fireUv;
     private static int fireVbo, vaoF;
-    private static final ByteBuffer FIRE = ByteBuffer.allocateDirect(64 * 16 * 4 * 28).order(ByteOrder.nativeOrder());
+    private static final ByteBuffer FIRE =
+            ByteBuffer.allocateDirect(64 * 16 * 4 * 28).order(ByteOrder.nativeOrder());
 
     public static void fireSprites(float[] uv) {
         fireUv = uv;
     }
+
     private static int progE, progP, vaoE, vaoP, ssbo, instBuf, cmdBuf, pVbo;
     private static int eP, eL0, eL1, eFog, eFogMode, eFogS, eFogE, eFogD, eFogC, eAlphaRef, eGlint;
     private static int pMV, pP, pFog, pFogMode, pFogS, pFogE, pFogD, pFogC;
@@ -999,52 +1228,61 @@ public final class HitchShadow {
     private static float[] posed = new float[8192];
     private static final Legion.Pose POSE = new Legion.Pose();
 
-    private static final String VS_E = "#version 430 core\n"
-            + "layout(std430, binding = 0) readonly buffer Inst { float d[]; };\n"
-            + "layout(location = 0) in vec3 aPos; layout(location = 1) in vec2 aUv; layout(location = 2) in vec4 aN4;"
-            + " layout(location = 3) in float aBone; layout(location = 4) in int aRec;\n"
-            + "uniform mat4 P; uniform vec3 L0; uniform vec3 L1;\n"
-            + "out vec3 vUv; out vec4 vCol; out vec2 vLm; out float vDist; out float vOv;\n"
-            + "void main() {\n"
-            + "  int b = aRec;\n"
-            + "  mat4 mv = mat4(d[b], d[b+1], d[b+2], 0.0, d[b+3], d[b+4], d[b+5], 0.0, d[b+6], d[b+7], d[b+8], 0.0, d[b+9], d[b+10], d[b+11], 1.0);\n"
-            + "  int o = b + " + Legion.HEAD_FLOATS + " + int(aBone) * 12;\n"
-            + "  vec4 r0 = vec4(d[o], d[o+1], d[o+2], d[o+3]); vec4 r1 = vec4(d[o+4], d[o+5], d[o+6], d[o+7]);"
-            + " vec4 r2 = vec4(d[o+8], d[o+9], d[o+10], d[o+11]);\n"
-            + "  vec4 v4 = vec4(aPos, 1.0);\n"
-            + "  vec3 p = vec3(dot(r0, v4), dot(r1, v4), dot(r2, v4));\n"
-            + "  vec3 n = vec3(dot(r0.xyz, aN4.xyz), dot(r1.xyz, aN4.xyz), dot(r2.xyz, aN4.xyz));\n"
-            + "  vec4 e = mv * vec4(p, 1.0);\n"
-            + "  gl_Position = P * e;\n"
-            + "  vec4 col = vec4(d[b+16], d[b+17], d[b+18], d[b+19]);\n"
-            + "  vec2 uv = aUv;\n"
-            + "  if (d[b+15] > 0.5) { vCol = col; uv = vec2(d[b+20] * aUv.x + d[b+22] * aUv.y + d[b+24], d[b+21] * aUv.x + d[b+23] * aUv.y + d[b+25]); }\n"
-            + "  else { vec3 ne = mat3(mv) * n; float nl = length(ne); ne = nl > 0.0 ? ne / nl : vec3(0.0, 1.0, 0.0);\n"
-            + "    vec3 lit = vec3(0.4) + vec3(0.6) * max(dot(ne, L0), 0.0) + vec3(0.6) * max(dot(ne, L1), 0.0);\n"
-            + "    vCol = vec4(min(lit, vec3(1.0)) * col.rgb, col.a); }\n"
-            + "  vUv = vec3(uv, d[b+14]); vLm = vec2(d[b+12], d[b+13]); vDist = abs(e.z); vOv = d[b+15] > 0.5 ? 0.0 : d[b+26];\n"
-            + "}\n";
-    private static final String FOG = "uniform int uFog; uniform int uFogMode; uniform float fS; uniform float fE; uniform float fD; uniform vec3 fC;\n"
-            + "vec3 fog(vec3 c, float dist) { if (uFog == 0) return c; float f;\n"
-            + "  if (uFogMode == 9729) f = (fE - dist) / max(fE - fS, 1e-4); else if (uFogMode == 2049) { float x = fD * dist; f = exp(-x * x); }"
-            + " else f = exp(-fD * dist);\n"
-            + "  return mix(fC, c, clamp(f, 0.0, 1.0)); }\n";
-    private static final String FS_E = "#version 430 core\n"
-            + "uniform sampler2DArray uTex; uniform sampler2D uLight; uniform float uAlphaRef; uniform int uGlint;\n" + FOG
-            + "in vec3 vUv; in vec4 vCol; in vec2 vLm; in float vDist; in float vOv; out vec4 o;\n"
-            + "void main() { vec4 c = texture(uTex, vUv) * vCol; c.rgb = mix(c.rgb, vec3(1.0, 0.0, 0.0), vOv);\n"
-            + "  c.rgb *= texture(uLight, (vLm + 8.0) / 256.0).rgb;\n"
-            + "  if (uGlint == 0 && c.a <= uAlphaRef) discard;\n"
-            + "  c.rgb = fog(c.rgb, vDist); o = c; }\n";
-    private static final String VS_P = "#version 430 core\n"
-            + "layout(location = 0) in vec3 aPos; layout(location = 1) in vec2 aUv; layout(location = 2) in vec4 aCol; layout(location = 3) in vec2 aLm;\n"
-            + "uniform mat4 MV; uniform mat4 P; out vec2 vUv; out vec4 vCol; out vec2 vLm; out float vDist;\n"
-            + "void main() { vec4 e = MV * vec4(aPos, 1.0); gl_Position = P * e; vUv = aUv; vCol = aCol; vLm = aLm; vDist = abs(e.z); }\n";
-    private static final String FS_P = "#version 430 core\n"
-            + "uniform sampler2D uTex; uniform sampler2D uLight;\n" + FOG
-            + "in vec2 vUv; in vec4 vCol; in vec2 vLm; in float vDist; out vec4 o;\n"
-            + "void main() { vec4 c = texture(uTex, vUv) * vCol; c.rgb *= texture(uLight, (vLm + 8.0) / 256.0).rgb;\n"
-            + "  if (c.a <= 0.003921569) discard; c.rgb = fog(c.rgb, vDist); o = c; }\n";
+    private static final String VS_E =
+            "#version 430 core\n"
+                    + "layout(std430, binding = 0) readonly buffer Inst { float d[]; };\n"
+                    + "layout(location = 0) in vec3 aPos; layout(location = 1) in vec2 aUv; layout(location = 2) in vec4 aN4;"
+                    + " layout(location = 3) in float aBone; layout(location = 4) in int aRec;\n"
+                    + "uniform mat4 P; uniform vec3 L0; uniform vec3 L1;\n"
+                    + "out vec3 vUv; out vec4 vCol; out vec2 vLm; out float vDist; out float vOv;\n"
+                    + "void main() {\n"
+                    + "  int b = aRec;\n"
+                    + "  mat4 mv = mat4(d[b], d[b+1], d[b+2], 0.0, d[b+3], d[b+4], d[b+5], 0.0, d[b+6], d[b+7], d[b+8], 0.0, d[b+9], d[b+10], d[b+11], 1.0);\n"
+                    + "  int o = b + "
+                    + Legion.HEAD_FLOATS
+                    + " + int(aBone) * 12;\n"
+                    + "  vec4 r0 = vec4(d[o], d[o+1], d[o+2], d[o+3]); vec4 r1 = vec4(d[o+4], d[o+5], d[o+6], d[o+7]);"
+                    + " vec4 r2 = vec4(d[o+8], d[o+9], d[o+10], d[o+11]);\n"
+                    + "  vec4 v4 = vec4(aPos, 1.0);\n"
+                    + "  vec3 p = vec3(dot(r0, v4), dot(r1, v4), dot(r2, v4));\n"
+                    + "  vec3 n = vec3(dot(r0.xyz, aN4.xyz), dot(r1.xyz, aN4.xyz), dot(r2.xyz, aN4.xyz));\n"
+                    + "  vec4 e = mv * vec4(p, 1.0);\n"
+                    + "  gl_Position = P * e;\n"
+                    + "  vec4 col = vec4(d[b+16], d[b+17], d[b+18], d[b+19]);\n"
+                    + "  vec2 uv = aUv;\n"
+                    + "  if (d[b+15] > 0.5) { vCol = col; uv = vec2(d[b+20] * aUv.x + d[b+22] * aUv.y + d[b+24], d[b+21] * aUv.x + d[b+23] * aUv.y + d[b+25]); }\n"
+                    + "  else { vec3 ne = mat3(mv) * n; float nl = length(ne); ne = nl > 0.0 ? ne / nl : vec3(0.0, 1.0, 0.0);\n"
+                    + "    vec3 lit = vec3(0.4) + vec3(0.6) * max(dot(ne, L0), 0.0) + vec3(0.6) * max(dot(ne, L1), 0.0);\n"
+                    + "    vCol = vec4(min(lit, vec3(1.0)) * col.rgb, col.a); }\n"
+                    + "  vUv = vec3(uv, d[b+14]); vLm = vec2(d[b+12], d[b+13]); vDist = abs(e.z); vOv = d[b+15] > 0.5 ? 0.0 : d[b+26];\n"
+                    + "}\n";
+    private static final String FOG =
+            "uniform int uFog; uniform int uFogMode; uniform float fS; uniform float fE; uniform float fD; uniform vec3 fC;\n"
+                    + "vec3 fog(vec3 c, float dist) { if (uFog == 0) return c; float f;\n"
+                    + "  if (uFogMode == 9729) f = (fE - dist) / max(fE - fS, 1e-4); else if (uFogMode == 2049) { float x = fD * dist; f = exp(-x * x); }"
+                    + " else f = exp(-fD * dist);\n"
+                    + "  return mix(fC, c, clamp(f, 0.0, 1.0)); }\n";
+    private static final String FS_E =
+            "#version 430 core\n"
+                    + "uniform sampler2DArray uTex; uniform sampler2D uLight; uniform float uAlphaRef; uniform int uGlint;\n"
+                    + FOG
+                    + "in vec3 vUv; in vec4 vCol; in vec2 vLm; in float vDist; in float vOv; out vec4 o;\n"
+                    + "void main() { vec4 c = texture(uTex, vUv) * vCol; c.rgb = mix(c.rgb, vec3(1.0, 0.0, 0.0), vOv);\n"
+                    + "  c.rgb *= texture(uLight, (vLm + 8.0) / 256.0).rgb;\n"
+                    + "  if (uGlint == 0 && c.a <= uAlphaRef) discard;\n"
+                    + "  c.rgb = fog(c.rgb, vDist); o = c; }\n";
+    private static final String VS_P =
+            "#version 430 core\n"
+                    + "layout(location = 0) in vec3 aPos; layout(location = 1) in vec2 aUv; layout(location = 2) in vec4 aCol; layout(location = 3) in vec2 aLm;\n"
+                    + "uniform mat4 MV; uniform mat4 P; out vec2 vUv; out vec4 vCol; out vec2 vLm; out float vDist;\n"
+                    + "void main() { vec4 e = MV * vec4(aPos, 1.0); gl_Position = P * e; vUv = aUv; vCol = aCol; vLm = aLm; vDist = abs(e.z); }\n";
+    private static final String FS_P =
+            "#version 430 core\n"
+                    + "uniform sampler2D uTex; uniform sampler2D uLight;\n"
+                    + FOG
+                    + "in vec2 vUv; in vec4 vCol; in vec2 vLm; in float vDist; out vec4 o;\n"
+                    + "void main() { vec4 c = texture(uTex, vUv) * vCol; c.rgb *= texture(uLight, (vLm + 8.0) / 256.0).rgb;\n"
+                    + "  if (c.a <= 0.003921569) discard; c.rgb = fog(c.rgb, vDist); o = c; }\n";
 
     private static int shader(int type, String src) throws Throwable {
         final int s = (int) GL20C.glCreateShader(type);
@@ -1083,7 +1321,12 @@ public final class HitchShadow {
         }
         tried = true;
         try {
-            final Class<?> V = void.class, I = int.class, J = long.class, Z = boolean.class, F = float.class, S = CharSequence.class;
+            final Class<?> V = void.class,
+                    I = int.class,
+                    J = long.class,
+                    Z = boolean.class,
+                    F = float.class,
+                    S = CharSequence.class;
             depthMask = h("GL11C", "glDepthMask", V, Z);
 
             progE = program(VS_E, FS_E);
@@ -1155,9 +1398,14 @@ public final class HitchShadow {
             GL30C.glBindVertexArray(0);
             GL15C.glBindBuffer(0x8892, 0);
             pBytes = ByteBuffer.allocateDirect(4 << 20).order(ByteOrder.nativeOrder());
-            progX = program(VS_X, FS_X_HEAD + FOG + "in vec2 vUv; in vec4 vCol; in vec2 vLm; in float vDist; out vec4 o;\n"
-                    + "void main() { vec4 c = texture(uTex, vUv) * vCol; c.rgb *= texture(uLight, (vLm + 8.0) / 256.0).rgb;\n"
-                    + "  if (c.a <= uAlphaRef) discard; c.rgb = fog(c.rgb, vDist); o = c; }\n");
+            progX =
+                    program(
+                            VS_X,
+                            FS_X_HEAD
+                                    + FOG
+                                    + "in vec2 vUv; in vec4 vCol; in vec2 vLm; in float vDist; out vec4 o;\n"
+                                    + "void main() { vec4 c = texture(uTex, vUv) * vCol; c.rgb *= texture(uLight, (vLm + 8.0) / 256.0).rgb;\n"
+                                    + "  if (c.a <= uAlphaRef) discard; c.rgb = fog(c.rgb, vDist); o = c; }\n");
             GL20C.glUseProgram(progX);
             GL20C.glUniform1i(loc(progX, "uTex"), 0);
             GL20C.glUniform1i(loc(progX, "uLight"), 1);
@@ -1212,9 +1460,12 @@ public final class HitchShadow {
             final double[] Lk = LIGHTS[k];
             final double l = Math.sqrt(Lk[0] * Lk[0] + Lk[1] * Lk[1] + Lk[2] * Lk[2]);
             final double x = Lk[0] / l, y = Lk[1] / l, z = Lk[2] / l;
-            final double ox = mv[0] * x + mv[4] * y + mv[8] * z, oy = mv[1] * x + mv[5] * y + mv[9] * z, oz = mv[2] * x + mv[6] * y + mv[10] * z;
+            final double ox = mv[0] * x + mv[4] * y + mv[8] * z,
+                    oy = mv[1] * x + mv[5] * y + mv[9] * z,
+                    oz = mv[2] * x + mv[6] * y + mv[10] * z;
             final double ol = Math.max(1.0e-9, Math.sqrt(ox * ox + oy * oy + oz * oz));
-            GL20C.glUniform3f(k == 0 ? l0 : l1, (float) (ox / ol), (float) (oy / ol), (float) (oz / ol));
+            GL20C.glUniform3f(
+                    k == 0 ? l0 : l1, (float) (ox / ol), (float) (oy / ol), (float) (oz / ol));
         }
     }
 
@@ -1226,8 +1477,17 @@ public final class HitchShadow {
         return f;
     }
 
-    private static void drawBatches(int[] first, int[] cnt, int[] tex, int[] mode, boolean[] blend, int[] src, int[] dst, boolean[] mask,
-                                    int n) throws Throwable {
+    private static void drawBatches(
+            int[] first,
+            int[] cnt,
+            int[] tex,
+            int[] mode,
+            boolean[] blend,
+            int[] src,
+            int[] dst,
+            boolean[] mask,
+            int n)
+            throws Throwable {
         for (int b = 0; b < n; b++) {
             GL11C.glBindTexture(0x0DE1, tex[b] != 0 ? tex[b] : whiteTex);
             if (blend[b]) {
@@ -1260,7 +1520,8 @@ public final class HitchShadow {
         }
     }
 
-    private static void fogUniforms(int f, int m, int s0, int e0, int d0, int c0, Hitchless.FogSnap fs) throws Throwable {
+    private static void fogUniforms(
+            int f, int m, int s0, int e0, int d0, int c0, Hitchless.FogSnap fs) throws Throwable {
         GL20C.glUniform1i(f, fs.on ? 1 : 0);
         GL20C.glUniform1i(m, fs.mode);
         GL20C.glUniform1f(s0, fs.start);
@@ -1280,9 +1541,26 @@ public final class HitchShadow {
         }
     }
 
-    static int drawEntities(Tableau.Shadow[] sh, int count, double[] mv, float[] pj, double cx, double cy, double cz, double[] pos,
-                            float[] body, float[] head, double[] speed, double ticks, int lightTex, Hitchless.FogSnap fog,
-                            boolean[] drawn, double viewYaw, int atlasTex, long nowC, boolean[] gone) {
+    static int drawEntities(
+            Tableau.Shadow[] sh,
+            int count,
+            double[] mv,
+            float[] pj,
+            double cx,
+            double cy,
+            double cz,
+            double[] pos,
+            float[] body,
+            float[] head,
+            double[] speed,
+            double ticks,
+            int lightTex,
+            Hitchless.FogSnap fog,
+            boolean[] drawn,
+            double viewYaw,
+            int atlasTex,
+            long nowC,
+            boolean[] gone) {
         if (!ready() || !Legion.on() || ticks > 12000.0) {
             return 0;
         }
@@ -1295,10 +1573,22 @@ public final class HitchShadow {
             XB.clear();
             xn = 0;
             final int maxRec = 2048;
-            final int[] rMesh = new int[maxRec], rCls = new int[maxRec], rPass = new int[maxRec], rOff = new int[maxRec];
+            final int[] rMesh = new int[maxRec],
+                    rCls = new int[maxRec],
+                    rPass = new int[maxRec],
+                    rOff = new int[maxRec];
             int nr = 0;
-            final float[] rot = {(float) mv[0], (float) mv[1], (float) mv[2], (float) mv[4], (float) mv[5], (float) mv[6],
-                    (float) mv[8], (float) mv[9], (float) mv[10]};
+            final float[] rot = {
+                (float) mv[0],
+                (float) mv[1],
+                (float) mv[2],
+                (float) mv[4],
+                (float) mv[5],
+                (float) mv[6],
+                (float) mv[8],
+                (float) mv[9],
+                (float) mv[10]
+            };
             final long now = System.nanoTime();
             int noRec = 0, noPose = 0, noTex = 0;
             for (int i = 0; i < count; i++) {
@@ -1307,12 +1597,15 @@ public final class HitchShadow {
                     noRec++;
                     continue;
                 }
-                final double ex = pos[i * 3] - cx, ey = pos[i * 3 + 1] - cy, ez = pos[i * 3 + 2] - cz;
+                final double ex = pos[i * 3] - cx,
+                        ey = pos[i * 3 + 1] - cy,
+                        ez = pos[i * 3 + 2] - cz;
                 System.arraycopy(rot, 0, M12, 0, 9);
                 M12[9] = (float) (mv[0] * ex + mv[4] * ey + mv[8] * ez + mv[12]);
                 M12[10] = (float) (mv[1] * ex + mv[5] * ey + mv[9] * ez + mv[13]);
                 M12[11] = (float) (mv[2] * ex + mv[6] * ey + mv[10] * ez + mv[14]);
-                final Legion.Pose p = Tableau.shadowPose(s, ticks, body[i], head[i], speed[i], POSE, null);
+                final Legion.Pose p =
+                        Tableau.shadowPose(s, ticks, body[i], head[i], speed[i], POSE, null);
                 boolean fireNow = s.fire;
                 final PacketTrack.Track tr = s.id != 0 ? PacketTrack.get(s.id) : null;
                 if (tr != null) {
@@ -1345,7 +1638,8 @@ public final class HitchShadow {
                 }
                 boolean all = true;
                 for (int q = 0; q < rc; q++) {
-                    if (Legion.layerOf(Legion.tex(s.lg, q)) < 0 || Legion.pass(s.lg, q) == 1 && Float.isNaN(Legion.rate(s.lg, q * 2))) {
+                    if (Legion.layerOf(Legion.tex(s.lg, q)) < 0
+                            || Legion.pass(s.lg, q) == 1 && Float.isNaN(Legion.rate(s.lg, q * 2))) {
                         all = false;
                         break;
                     }
@@ -1372,7 +1666,10 @@ public final class HitchShadow {
                     recF.put(off + 15, Legion.pass(s.lg, q) == 1 ? 1 : 0);
                     if (Legion.pass(s.lg, q) == 1) {
                         for (int k = 0; k < 2; k++) {
-                            final double v = posed[at + 24 + k] + (double) Legion.rate(s.lg, q * 2 + k) * (now - Legion.time(s.lg));
+                            final double v =
+                                    posed[at + 24 + k]
+                                            + (double) Legion.rate(s.lg, q * 2 + k)
+                                                    * (now - Legion.time(s.lg));
                             recF.put(off + 24 + k, (float) (v - Math.floor(v)));
                         }
                     }
@@ -1396,12 +1693,19 @@ public final class HitchShadow {
                 FIRE.clear();
                 if (count > 0 && now - whyAt > 30_000_000_000L) {
                     whyAt = now;
-                    Apex.LOG.info("Hitchless shadow renderer drew none of {} entities: {} without a kept record, {} not posed, {} texture not ready",
-                            count, noRec, noPose, noTex);
+                    Apex.LOG.info(
+                            "Hitchless shadow renderer drew none of {} entities: {} without a kept record, {} not posed, {} texture not ready",
+                            count,
+                            noRec,
+                            noPose,
+                            noTex);
                 }
                 return 0;
             }
-            final int[] gStart = new int[32], gNum = new int[32], gCls = new int[32], gPass = new int[32];
+            final int[] gStart = new int[32],
+                    gNum = new int[32],
+                    gCls = new int[32],
+                    gPass = new int[32];
             int groups = 0, inst = 0;
             for (int pass = 0; pass < 2; pass++) {
                 for (int c = 0; c < 16; c++) {
@@ -1410,7 +1714,11 @@ public final class HitchShadow {
                     for (int r = 0; r < nr; r++) {
                         if (rPass[r] == pass && rCls[r] == c) {
                             instI.put(rOff[r]);
-                            cmdI.put(Legion.meshCount(rMesh[r])).put(1).put(0).put(Legion.meshFirst(rMesh[r])).put(inst);
+                            cmdI.put(Legion.meshCount(rMesh[r]))
+                                    .put(1)
+                                    .put(0)
+                                    .put(Legion.meshFirst(rMesh[r]))
+                                    .put(inst);
                             inst++;
                             num++;
                         }
@@ -1516,9 +1824,24 @@ public final class HitchShadow {
         }
     }
 
-    static void drawParticles(Parts p, double[] mv, float[] pj, double dx, double dy, double dz, double ticks, Hitchless.FogSnap fog,
-                              int lightTex, double camX, double camY, double camZ) {
-        if (p == null || !p.valid && p.lvc == 0 || p.vcount == 0 && p.lvc == 0 || !ready() || ticks > 12000.0) {
+    static void drawParticles(
+            Parts p,
+            double[] mv,
+            float[] pj,
+            double dx,
+            double dy,
+            double dz,
+            double ticks,
+            Hitchless.FogSnap fog,
+            int lightTex,
+            double camX,
+            double camY,
+            double camZ) {
+        if (p == null
+                || !p.valid && p.lvc == 0
+                || p.vcount == 0 && p.lvc == 0
+                || !ready()
+                || ticks > 12000.0) {
             return;
         }
         try {
@@ -1544,10 +1867,15 @@ public final class HitchShadow {
                     step(p, i);
                 }
                 final int j = i * 3;
-                final double cxp = p.sPrev[j] + (p.sPos[j] - p.sPrev[j]) * frac, cyp = p.sPrev[j + 1] + (p.sPos[j + 1] - p.sPrev[j + 1]) * frac,
+                final double cxp = p.sPrev[j] + (p.sPos[j] - p.sPrev[j]) * frac,
+                        cyp = p.sPrev[j + 1] + (p.sPos[j + 1] - p.sPrev[j + 1]) * frac,
                         czp = p.sPrev[j + 2] + (p.sPos[j + 2] - p.sPrev[j + 2]) * frac;
-                final double drawnX = p.s0[j] * (1.0 - p.td), drawnY = p.s0[j + 1] * (1.0 - p.td), drawnZ = p.s0[j + 2] * (1.0 - p.td);
-                final float ox = (float) (cxp - drawnX - dx), oy = (float) (cyp - drawnY - dy), oz = (float) (czp - drawnZ - dz);
+                final double drawnX = p.s0[j] * (1.0 - p.td),
+                        drawnY = p.s0[j + 1] * (1.0 - p.td),
+                        drawnZ = p.s0[j + 2] * (1.0 - p.td);
+                final float ox = (float) (cxp - drawnX - dx),
+                        oy = (float) (cyp - drawnY - dy),
+                        oz = (float) (czp - drawnZ - dz);
                 for (int v = 0; v < p.pVerts[i]; v++) {
                     final int o = (p.pFirst[i] + v) * 28;
                     if (o + 12 > bytes) {
@@ -1638,15 +1966,23 @@ public final class HitchShadow {
 
     private static boolean solid(double wx, double wy, double wz) {
         try {
-            final net.minecraft.client.world.ClientWorld w = net.minecraft.client.Minecraft.getInstance().world;
+            final net.minecraft.client.world.ClientWorld w =
+                    net.minecraft.client.Minecraft.getInstance().world;
             if (w == null || wy < 0.0 || wy >= 256.0) {
                 return false;
             }
-            final net.minecraft.util.math.BlockPos bp = new net.minecraft.util.math.BlockPos((int) Math.floor(wx), (int) Math.floor(wy),
-                    (int) Math.floor(wz));
+            final net.minecraft.util.math.BlockPos bp =
+                    new net.minecraft.util.math.BlockPos(
+                            (int) Math.floor(wx), (int) Math.floor(wy), (int) Math.floor(wz));
             final net.minecraft.block.state.BlockState st = w.getBlockState(bp);
             final net.minecraft.util.math.Box b = st.getBlock().getCollisionShape(w, bp, st);
-            if (b == null || wx < b.minX || wx > b.maxX || wy < b.minY || wy > b.maxY || wz < b.minZ || wz > b.maxZ) {
+            if (b == null
+                    || wx < b.minX
+                    || wx > b.maxX
+                    || wy < b.minY
+                    || wy > b.maxY
+                    || wz < b.minZ
+                    || wz > b.maxZ) {
                 return false;
             }
             HIT[0] = b.minX;
@@ -1671,7 +2007,9 @@ public final class HitchShadow {
         vy -= 0.04 * p.pGrav[i];
         boolean ground = false;
         final boolean world = !Double.isNaN(p.pCx[i]);
-        final double bx = world ? p.pCx[i] : 0.0, by = world ? p.pCy[i] : 0.0, bz = world ? p.pCz[i] : 0.0;
+        final double bx = world ? p.pCx[i] : 0.0,
+                by = world ? p.pCy[i] : 0.0,
+                bz = world ? p.pCz[i] : 0.0;
         if (vy != 0.0) {
             final double ty = y + vy;
             if (world && vy < 0.0 && solid(bx + x, by + ty, bz + z)) {
@@ -1732,7 +2070,9 @@ public final class HitchShadow {
                 u1 = u0;
                 u0 = t;
             }
-            final float[][] q = {{w, -l, u1, v1}, {-w, -l, u0, v1}, {-w, 1.4F - l, u0, v0}, {w, 1.4F - l, u1, v0}};
+            final float[][] q = {
+                {w, -l, u1, v1}, {-w, -l, u0, v1}, {-w, 1.4F - l, u0, v0}, {w, 1.4F - l, u1, v0}
+            };
             for (float[] v : q) {
                 final double lx = v[0], ly = v[1], lz = m + zoff;
                 FIRE.putFloat((float) (ex + h * (lx * ca + lz * sa)));
@@ -1754,7 +2094,9 @@ public final class HitchShadow {
     private static final float[] XA = new float[12], XT = new float[12];
 
     private static void extrasOf(Extras e) {
-        final float[] head = Legion.shadowHead(), arm = Legion.shadowArm(), turn = Legion.shadowTurn();
+        final float[] head = Legion.shadowHead(),
+                arm = Legion.shadowArm(),
+                turn = Legion.shadowTurn();
         final ByteBuffer src = ByteBuffer.wrap(e.v).order(ByteOrder.nativeOrder());
         for (int b = 0; b < e.nb && xn < xFirst.length; b++) {
             final int count = e.bCount[b];
@@ -1795,10 +2137,42 @@ public final class HitchShadow {
                 XB.putInt(src.getInt(o + 20));
                 XB.putShort(src.getShort(o + 24));
                 XB.putShort(src.getShort(o + 26));
-                final float nx = src.get(o + 28) / 127.0F, ny = src.get(o + 29) / 127.0F, nz = src.get(o + 30) / 127.0F;
-                XB.put((byte) Math.round(Math.max(-1.0F, Math.min(1.0F, XA[0] * nx + XA[3] * ny + XA[6] * nz)) * 127.0F));
-                XB.put((byte) Math.round(Math.max(-1.0F, Math.min(1.0F, XA[1] * nx + XA[4] * ny + XA[7] * nz)) * 127.0F));
-                XB.put((byte) Math.round(Math.max(-1.0F, Math.min(1.0F, XA[2] * nx + XA[5] * ny + XA[8] * nz)) * 127.0F));
+                final float nx = src.get(o + 28) / 127.0F,
+                        ny = src.get(o + 29) / 127.0F,
+                        nz = src.get(o + 30) / 127.0F;
+                XB.put(
+                        (byte)
+                                Math.round(
+                                        Math.max(
+                                                        -1.0F,
+                                                        Math.min(
+                                                                1.0F,
+                                                                XA[0] * nx
+                                                                        + XA[3] * ny
+                                                                        + XA[6] * nz))
+                                                * 127.0F));
+                XB.put(
+                        (byte)
+                                Math.round(
+                                        Math.max(
+                                                        -1.0F,
+                                                        Math.min(
+                                                                1.0F,
+                                                                XA[1] * nx
+                                                                        + XA[4] * ny
+                                                                        + XA[7] * nz))
+                                                * 127.0F));
+                XB.put(
+                        (byte)
+                                Math.round(
+                                        Math.max(
+                                                        -1.0F,
+                                                        Math.min(
+                                                                1.0F,
+                                                                XA[2] * nx
+                                                                        + XA[5] * ny
+                                                                        + XA[8] * nz))
+                                                * 127.0F));
                 XB.put(src.get(o + 31));
             }
         }
@@ -1818,10 +2192,16 @@ public final class HitchShadow {
     private static void drawQuads(int first, int count) throws Throwable {
         if (quadEbo == 0) {
             quadEbo = (int) GL15C.glGenBuffers();
-            final ByteBuffer ix = ByteBuffer.allocateDirect(65536 / 4 * 6 * 4).order(ByteOrder.nativeOrder());
+            final ByteBuffer ix =
+                    ByteBuffer.allocateDirect(65536 / 4 * 6 * 4).order(ByteOrder.nativeOrder());
             for (int q = 0; q < 65536 / 4; q++) {
                 final int b0 = q * 4;
-                ix.putInt(b0).putInt(b0 + 1).putInt(b0 + 2).putInt(b0).putInt(b0 + 2).putInt(b0 + 3);
+                ix.putInt(b0)
+                        .putInt(b0 + 1)
+                        .putInt(b0 + 2)
+                        .putInt(b0)
+                        .putInt(b0 + 2)
+                        .putInt(b0 + 3);
             }
             ix.flip();
             GL15C.glBindBuffer(0x8893, quadEbo);
@@ -1830,7 +2210,16 @@ public final class HitchShadow {
         }
         GL15C.glBindBuffer(0x8893, quadEbo);
         if (drawElemBase == null) {
-            drawElemBase = h("GL32C", "glDrawElementsBaseVertex", void.class, int.class, int.class, int.class, long.class, int.class);
+            drawElemBase =
+                    h(
+                            "GL32C",
+                            "glDrawElementsBaseVertex",
+                            void.class,
+                            int.class,
+                            int.class,
+                            int.class,
+                            long.class,
+                            int.class);
         }
         for (int start = 0; start < count; start += 65536) {
             final int c = Math.min(65536, count - start) / 4 * 4;

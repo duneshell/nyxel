@@ -12,7 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ParticleMoveMixin {
     @Inject(method = "move(DDD)V", at = @At("HEAD"), cancellable = true, require = 0)
     private void apex$particleMove(double d, double e, double f, CallbackInfo ci) {
-        if ((Object) this instanceof Particle && ParticleEngine.enabled()
+        if ((Object) this instanceof Particle
+                && ParticleEngine.enabled()
                 && ParticleEngine.move((Entity) (Object) this, d, e, f)) {
             ci.cancel();
         }

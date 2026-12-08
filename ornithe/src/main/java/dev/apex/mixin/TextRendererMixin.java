@@ -1,9 +1,8 @@
 package dev.apex.mixin;
 
-import dev.apex.ApexConfig;
+import com.mojang.blaze3d.platform.GlStateManager;
 import dev.apex.font.FontBatch;
 import dev.apex.font.GlyphCache;
-import com.mojang.blaze3d.platform.GlStateManager;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.resource.Identifier;
@@ -44,15 +43,29 @@ public abstract class TextRendererMixin implements dev.apex.font.GlyphSource {
 
     @Shadow private int[] colors;
     @Shadow public int fontHeight;
-    @Shadow protected abstract float drawGlyph(char c, boolean italic);
+
+    @Shadow
+    protected abstract float drawGlyph(char c, boolean italic);
 
     @Inject(method = "draw(Ljava/lang/String;FFIZ)I", at = @At("HEAD"))
-    private void apex$enter(String text, float x, float y, int color, boolean shadow, CallbackInfoReturnable<Integer> cir) {
+    private void apex$enter(
+            String text,
+            float x,
+            float y,
+            int color,
+            boolean shadow,
+            CallbackInfoReturnable<Integer> cir) {
         FontBatch.enter();
     }
 
     @Inject(method = "draw(Ljava/lang/String;FFIZ)I", at = @At("RETURN"))
-    private void apex$leave(String text, float x, float y, int color, boolean shadow, CallbackInfoReturnable<Integer> cir) {
+    private void apex$leave(
+            String text,
+            float x,
+            float y,
+            int color,
+            boolean shadow,
+            CallbackInfoReturnable<Integer> cir) {
         FontBatch.leave();
     }
 
@@ -63,8 +76,11 @@ public abstract class TextRendererMixin implements dev.apex.font.GlyphSource {
         }
         FontBatch.rec = false;
         this.apex$key = null;
-        if (FontBatch.active && text != null && !this.obfuscated
-                && (this.underlined || this.strikethrough || GlyphCache.hasLines(text)) && GlyphCache.lineable(text)) {
+        if (FontBatch.active
+                && text != null
+                && !this.obfuscated
+                && (this.underlined || this.strikethrough || GlyphCache.hasLines(text))
+                && GlyphCache.lineable(text)) {
             this.apex$layerLines(text, shadow);
             if (!FontBatch.inOuter()) {
                 FontBatch.end();
@@ -72,13 +88,22 @@ public abstract class TextRendererMixin implements dev.apex.font.GlyphSource {
             ci.cancel();
             return;
         }
-        if ((!FontBatch.active) || text == null || this.obfuscated || this.underlined
-                || this.strikethrough || !GlyphCache.cacheable(text)) {
+        if ((!FontBatch.active)
+                || text == null
+                || this.obfuscated
+                || this.underlined
+                || this.strikethrough
+                || !GlyphCache.cacheable(text)) {
             return;
         }
         GlyphCache.checkFont(this.characterWidths, this.glyphSizes);
-        int flags = (shadow ? 1 : 0) | (this.bold ? 2 : 0) | (this.italic ? 4 : 0) | (this.unicode ? 8 : 0);
-        GlyphCache.Key key = new GlyphCache.Key(text, this.r, this.g, this.b, this.a, this.color, flags);
+        int flags =
+                (shadow ? 1 : 0)
+                        | (this.bold ? 2 : 0)
+                        | (this.italic ? 4 : 0)
+                        | (this.unicode ? 8 : 0);
+        GlyphCache.Key key =
+                new GlyphCache.Key(text, this.r, this.g, this.b, this.a, this.color, flags);
         GlyphCache.Run run = GlyphCache.get(key);
         if (run == null) {
             this.apex$key = key;
@@ -94,8 +119,17 @@ public abstract class TextRendererMixin implements dev.apex.font.GlyphSource {
             FontBatch.g = d[o + 9];
             FontBatch.b = d[o + 10];
             FontBatch.a = d[o + 11];
-            FontBatch.add(this.textureManager, run.tex[i], ox + d[o], oy + d[o + 1], d[o + 2], d[o + 3],
-                    d[o + 4], d[o + 5], d[o + 6], d[o + 7]);
+            FontBatch.add(
+                    this.textureManager,
+                    run.tex[i],
+                    ox + d[o],
+                    oy + d[o + 1],
+                    d[o + 2],
+                    d[o + 3],
+                    d[o + 4],
+                    d[o + 5],
+                    d[o + 6],
+                    d[o + 7]);
         }
         FontBatch.r = sr;
         FontBatch.g = sg;
@@ -148,20 +182,38 @@ public abstract class TextRendererMixin implements dev.apex.font.GlyphSource {
         FontBatch.layer = 1;
     }
 
-    @Inject(method = "drawLayer(Ljava/lang/String;Z)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;disableTexture()V"))
+    @Inject(
+            method = "drawLayer(Ljava/lang/String;Z)V",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lcom/mojang/blaze3d/platform/GlStateManager;disableTexture()V"))
     private void apex$beforeLines(String text, boolean shadow, CallbackInfo ci) {
         FontBatch.flushPending();
     }
 
-    @Redirect(method = "drawLayer(Ljava/lang/String;Z)V", require = 0,
-            at = @At(value = "INVOKE", target = "Ljava/lang/String;toLowerCase(Ljava/util/Locale;)Ljava/lang/String;"))
+    @Redirect(
+            method = "drawLayer(Ljava/lang/String;Z)V",
+            require = 0,
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Ljava/lang/String;toLowerCase(Ljava/util/Locale;)Ljava/lang/String;"))
     private String apex$lower(String s, java.util.Locale locale) {
         return dev.apex.font.TextLookup.lower(s);
     }
 
-    @Redirect(method = {"drawLayer(Ljava/lang/String;Z)V", "getWidth(Ljava/lang/String;)I", "getWidth(C)I", "drawGlyph(CZ)F"},
-            require = 0, at = @At(value = "INVOKE", target = "Ljava/lang/String;indexOf(I)I"))
+    @Redirect(
+            method = {
+                "drawLayer(Ljava/lang/String;Z)V",
+                "getWidth(Ljava/lang/String;)I",
+                "getWidth(C)I",
+                "drawGlyph(CZ)F"
+            },
+            require = 0,
+            at = @At(value = "INVOKE", target = "Ljava/lang/String;indexOf(I)I"))
     private int apex$indexOf(String s, int ch) {
         return dev.apex.font.TextLookup.indexOf(s, ch);
     }
@@ -175,8 +227,17 @@ public abstract class TextRendererMixin implements dev.apex.font.GlyphSource {
         int v = ch / 16 * 8;
         float skew = italic ? 1.0F : 0.0F;
         float f = 7.99F;
-        FontBatch.add(this.textureManager, this.fontLocation, this.x, this.y, skew, f - 1.0F,
-                u / 128.0F, v / 128.0F, (u + f - 1.0F) / 128.0F, (v + 7.99F) / 128.0F);
+        FontBatch.add(
+                this.textureManager,
+                this.fontLocation,
+                this.x,
+                this.y,
+                skew,
+                f - 1.0F,
+                u / 128.0F,
+                v / 128.0F,
+                (u + f - 1.0F) / 128.0F,
+                (v + 7.99F) / 128.0F);
         cir.setReturnValue((float) this.characterWidths[ch]);
     }
 
@@ -199,8 +260,17 @@ public abstract class TextRendererMixin implements dev.apex.font.GlyphSource {
         float v = ((c & 255) / 16 * 16);
         float w = right - left - 0.02F;
         float skew = italic ? 1.0F : 0.0F;
-        FontBatch.add(this.textureManager, this.getFontPage(page), this.x, this.y, skew, w / 2.0F,
-                u / 256.0F, v / 256.0F, (u + w) / 256.0F, (v + 15.98F) / 256.0F);
+        FontBatch.add(
+                this.textureManager,
+                this.getFontPage(page),
+                this.x,
+                this.y,
+                skew,
+                w / 2.0F,
+                u / 256.0F,
+                v / 256.0F,
+                (u + w) / 256.0F,
+                (v + 15.98F) / 256.0F);
         cir.setReturnValue((right - left) / 2.0F + 1.0F);
     }
 
@@ -231,7 +301,8 @@ public abstract class TextRendererMixin implements dev.apex.font.GlyphSource {
     }
 
     @Inject(method = "reload", at = @At("HEAD"))
-    private void apex$reload(net.minecraft.client.resource.manager.ResourceManager rm, CallbackInfo ci) {
+    private void apex$reload(
+            net.minecraft.client.resource.manager.ResourceManager rm, CallbackInfo ci) {
         java.util.Arrays.fill(this.apex$wKey, null);
         FontBatch.generation++;
         GlyphCache.checkFont(null, null);
@@ -260,7 +331,11 @@ public abstract class TextRendererMixin implements dev.apex.font.GlyphSource {
                     }
                     final int k = this.colors[j];
                     this.color = k;
-                    GlStateManager.color4f((k >> 16) / 255.0F, (k >> 8 & 0xFF) / 255.0F, (k & 0xFF) / 255.0F, this.a);
+                    GlStateManager.color4f(
+                            (k >> 16) / 255.0F,
+                            (k >> 8 & 0xFF) / 255.0F,
+                            (k & 0xFF) / 255.0F,
+                            this.a);
                 } else if (j == 16) {
                     this.obfuscated = true;
                 } else if (j == 17) {
@@ -321,11 +396,15 @@ public abstract class TextRendererMixin implements dev.apex.font.GlyphSource {
     }
 
     @Override
-    public boolean apex$layout(String text, float x0, float y0, int col, dev.apex.font.GlyphSink out) {
+    public boolean apex$layout(
+            String text, float x0, float y0, int col, dev.apex.font.GlyphSink out) {
         if ((col & 0xFC000000) == 0) {
             col |= 0xFF000000;
         }
-        final float ir = (col >> 16 & 255) / 255.0F, ig = (col >> 8 & 255) / 255.0F, ib = (col & 255) / 255.0F, ia = (col >> 24 & 255) / 255.0F;
+        final float ir = (col >> 16 & 255) / 255.0F,
+                ig = (col >> 8 & 255) / 255.0F,
+                ib = (col & 255) / 255.0F,
+                ia = (col >> 24 & 255) / 255.0F;
         float cr = ir, cg = ig, cb = ib, x = x0;
         boolean bd = false, it = false, ul = false, st = false, ob = false;
         final String chars = dev.apex.font.LayerChars.CHARS;
@@ -333,7 +412,9 @@ public abstract class TextRendererMixin implements dev.apex.font.GlyphSource {
         for (int i = 0; i < len; i++) {
             char c = text.charAt(i);
             if (c == 167 && i + 1 < len) {
-                final int j = dev.apex.font.LayerChars.CODES.indexOf(Character.toLowerCase(text.charAt(i + 1)));
+                final int j =
+                        dev.apex.font.LayerChars.CODES.indexOf(
+                                Character.toLowerCase(text.charAt(i + 1)));
                 if (j == 16) {
                     ob = true;
                     out.obf = true;
@@ -373,7 +454,9 @@ public abstract class TextRendererMixin implements dev.apex.font.GlyphSource {
             if (ob && c != ' ' && ci != -1 && !this.unicode) {
                 final int w = this.characterWidths[ci];
                 for (int t = 0; t < 64; t++) {
-                    final int k = java.util.concurrent.ThreadLocalRandom.current().nextInt(chars.length());
+                    final int k =
+                            java.util.concurrent.ThreadLocalRandom.current()
+                                    .nextInt(chars.length());
                     if (k > 0 && this.characterWidths[k] == w && chars.charAt(k) != 0) {
                         ci = k;
                         c = chars.charAt(k);
@@ -388,15 +471,43 @@ public abstract class TextRendererMixin implements dev.apex.font.GlyphSource {
                     g = 4.0F;
                 } else if (ci != -1 && !this.unicode) {
                     final int u = ci % 16 * 8, v = ci / 16 * 8;
-                    out.glyph(this.fontLocation, gx, y0, skew, 6.99F, u / 128.0F, v / 128.0F, (u + 6.99F) / 128.0F, (v + 7.99F) / 128.0F, cr, cg, cb, ia);
+                    out.glyph(
+                            this.fontLocation,
+                            gx,
+                            y0,
+                            skew,
+                            6.99F,
+                            u / 128.0F,
+                            v / 128.0F,
+                            (u + 6.99F) / 128.0F,
+                            (v + 7.99F) / 128.0F,
+                            cr,
+                            cg,
+                            cb,
+                            ia);
                     g = this.characterWidths[ci];
                 } else if (this.glyphSizes[c] == 0) {
                     g = 0.0F;
                 } else {
                     final int packed = this.glyphSizes[c] & 0xFF;
                     final float left = packed >>> 4, right = (packed & 15) + 1;
-                    final float u = (c % 16 * 16) + left, v = (c & 255) / 16 * 16, w = right - left - 0.02F;
-                    out.glyph(this.getFontPage(c / 256), gx, y0, skew, w / 2.0F, u / 256.0F, v / 256.0F, (u + w) / 256.0F, (v + 15.98F) / 256.0F, cr, cg, cb, ia);
+                    final float u = (c % 16 * 16) + left,
+                            v = (c & 255) / 16 * 16,
+                            w = right - left - 0.02F;
+                    out.glyph(
+                            this.getFontPage(c / 256),
+                            gx,
+                            y0,
+                            skew,
+                            w / 2.0F,
+                            u / 256.0F,
+                            v / 256.0F,
+                            (u + w) / 256.0F,
+                            (v + 15.98F) / 256.0F,
+                            cr,
+                            cg,
+                            cb,
+                            ia);
                     g = (right - left) / 2.0F + 1.0F;
                 }
             }

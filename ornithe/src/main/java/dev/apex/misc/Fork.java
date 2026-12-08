@@ -2,7 +2,6 @@ package dev.apex.misc;
 
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -19,15 +18,21 @@ public final class Fork {
     public Fork(int helpers, final String threadName) {
         this.helpers = helpers;
         final AtomicInteger id = new AtomicInteger();
-        final java.util.concurrent.ThreadPoolExecutor tp = new java.util.concurrent.ThreadPoolExecutor(helpers, helpers, 60L,
-                java.util.concurrent.TimeUnit.SECONDS, new java.util.concurrent.LinkedBlockingQueue<Runnable>(), new ThreadFactory() {
-            @Override
-            public Thread newThread(Runnable r) {
-                Thread t = new Thread(r, threadName + "-" + id.incrementAndGet());
-                t.setDaemon(true);
-                return t;
-            }
-        });
+        final java.util.concurrent.ThreadPoolExecutor tp =
+                new java.util.concurrent.ThreadPoolExecutor(
+                        helpers,
+                        helpers,
+                        60L,
+                        java.util.concurrent.TimeUnit.SECONDS,
+                        new java.util.concurrent.LinkedBlockingQueue<Runnable>(),
+                        new ThreadFactory() {
+                            @Override
+                            public Thread newThread(Runnable r) {
+                                Thread t = new Thread(r, threadName + "-" + id.incrementAndGet());
+                                t.setDaemon(true);
+                                return t;
+                            }
+                        });
         tp.allowCoreThreadTimeOut(true);
         this.pool = tp;
     }
@@ -58,18 +63,19 @@ public final class Fork {
             final int part = p;
             final int from = (int) ((long) n * part / parts);
             final int to = (int) ((long) n * (part + 1) / parts);
-            Runnable job = new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        body.run(part, from, to);
-                    } catch (Throwable t) {
-                        failure.compareAndSet(null, t);
-                    } finally {
-                        done.countDown();
-                    }
-                }
-            };
+            Runnable job =
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                body.run(part, from, to);
+                            } catch (Throwable t) {
+                                failure.compareAndSet(null, t);
+                            } finally {
+                                done.countDown();
+                            }
+                        }
+                    };
             try {
                 this.pool.execute(job);
             } catch (RejectedExecutionException e) {

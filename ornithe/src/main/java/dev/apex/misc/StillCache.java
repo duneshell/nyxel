@@ -3,15 +3,14 @@ package dev.apex.misc;
 import dev.apex.Apex;
 import dev.apex.font.FontBatch;
 import dev.apex.model.ModelBatch;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
 import net.minecraft.client.entity.living.player.RemoteClientPlayerEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ItemStack;
 import org.lwjgl.opengl.GL11;
-
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.Map;
 
 public final class StillCache {
     private StillCache() {}
@@ -71,7 +70,10 @@ public final class StillCache {
     }
 
     public static boolean layers(Entity e, float f1, float f2, float f4, float f5) {
-        if (failed || !(e instanceof RemoteClientPlayerEntity) || !NpcCheck.isStill(e) || Tableau.capturing) {
+        if (failed
+                || !(e instanceof RemoteClientPlayerEntity)
+                || !NpcCheck.isStill(e)
+                || Tableau.capturing) {
             return false;
         }
         if (open) {
@@ -318,7 +320,8 @@ public final class StillCache {
             keep = s.list != 0 && MatrixMirror.net == s.depth;
             if (!keep && s.list != 0 && !unbalancedLogged) {
                 unbalancedLogged = true;
-                Apex.LOG.warn("tableau: a recording left the matrix stack at a different depth; that stand is drawn normally");
+                Apex.LOG.warn(
+                        "tableau: a recording left the matrix stack at a different depth; that stand is drawn normally");
             }
         }
         if (keep) {
@@ -361,7 +364,9 @@ public final class StillCache {
             GlMirror.snapshot(tmpPost);
             boolean colorSet = false;
             if (GlMirror.colorKnown()) {
-                colorSet = tmpPost[GlMirror.colorSlot(3)] != GlMirror.UNKNOWN || tmpPost[GlMirror.colorSlot(0)] != GlMirror.UNKNOWN;
+                colorSet =
+                        tmpPost[GlMirror.colorSlot(3)] != GlMirror.UNKNOWN
+                                || tmpPost[GlMirror.colorSlot(0)] != GlMirror.UNKNOWN;
                 if (!colorSet) {
                     for (int c = 0; c < 4; c++) {
                         final int k = GlMirror.colorSlot(c);
@@ -410,7 +415,8 @@ public final class StillCache {
             s.col[3] = FontBatch.a;
         } catch (Throwable t) {
             failed = true;
-            Apex.LOG.warn("Still-player cache failed while closing a recording and is switched off", t);
+            Apex.LOG.warn(
+                    "Still-player cache failed while closing a recording and is switched off", t);
             s.list = 0;
         }
     }
@@ -427,7 +433,8 @@ public final class StillCache {
             return;
         }
         try {
-            if (GlMirror.get(GlMirror.colorSlot(3)) == GlMirror.UNKNOWN || GlMirror.get(GlMirror.colorSlot(0)) == GlMirror.UNKNOWN) {
+            if (GlMirror.get(GlMirror.colorSlot(3)) == GlMirror.UNKNOWN
+                    || GlMirror.get(GlMirror.colorSlot(0)) == GlMirror.UNKNOWN) {
                 for (int c = 0; c < 4; c++) {
                     final int k = GlMirror.colorSlot(c);
                     GlMirror.write(k, s.pre[k]);

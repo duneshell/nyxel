@@ -2,6 +2,8 @@ package dev.apex.misc;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.platform.GlStateManager;
+import java.util.ArrayList;
+import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.RemoteClientPlayerEntity;
 import net.minecraft.client.gui.screen.inventory.menu.SurvivalInventoryScreen;
@@ -16,14 +18,13 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.gen.WorldGeneratorType;
 
-import java.util.ArrayList;
-import java.util.UUID;
-
 public final class EntityWarm {
     private EntityWarm() {}
 
-    private static final int[] IDS = {-1, -2, 54, 51, 50, 52, 59, 57, 58, 55, 62, 61, 66, 65, 60, 67, 68, 56, 99, 97, 120, 90, 91, 92, 93,
-            94, 95, 96, 98, 100, 101};
+    private static final int[] IDS = {
+        -1, -2, 54, 51, 50, 52, 59, 57, 58, 55, 62, 61, 66, 65, 60, 67, 68, 56, 99, 97, 120, 90, 91,
+        92, 93, 94, 95, 96, 98, 100, 101
+    };
     private static final long BUDGET_NS = 500_000L;
 
     private static boolean done;
@@ -63,7 +64,13 @@ public final class EntityWarm {
         }
         try {
             if (world == null) {
-                final WorldSettings ws = new WorldSettings(0L, WorldSettings.GameMode.ADVENTURE, false, false, WorldGeneratorType.DEFAULT);
+                final WorldSettings ws =
+                        new WorldSettings(
+                                0L,
+                                WorldSettings.GameMode.ADVENTURE,
+                                false,
+                                false,
+                                WorldGeneratorType.DEFAULT);
                 world = new ClientWorld(null, ws, 0, Difficulty.NORMAL, mc.profiler);
                 MeshWarm.start(world);
             }
@@ -135,20 +142,33 @@ public final class EntityWarm {
     }
 
     private static boolean render(LivingEntity e) {
-        final boolean dt = org.lwjgl.opengl.GL11.glIsEnabled(2929), fg = org.lwjgl.opengl.GL11.glIsEnabled(2912), bl = org.lwjgl.opengl.GL11.glIsEnabled(3042),
-                al = org.lwjgl.opengl.GL11.glIsEnabled(3008), li = org.lwjgl.opengl.GL11.glIsEnabled(2896), cm = org.lwjgl.opengl.GL11.glIsEnabled(2903),
-                cu = org.lwjgl.opengl.GL11.glIsEnabled(2884), rn = org.lwjgl.opengl.GL11.glIsEnabled(32826);
+        final boolean dt = org.lwjgl.opengl.GL11.glIsEnabled(2929),
+                fg = org.lwjgl.opengl.GL11.glIsEnabled(2912),
+                bl = org.lwjgl.opengl.GL11.glIsEnabled(3042),
+                al = org.lwjgl.opengl.GL11.glIsEnabled(3008),
+                li = org.lwjgl.opengl.GL11.glIsEnabled(2896),
+                cm = org.lwjgl.opengl.GL11.glIsEnabled(2903),
+                cu = org.lwjgl.opengl.GL11.glIsEnabled(2884),
+                rn = org.lwjgl.opengl.GL11.glIsEnabled(32826);
         try {
             return draw(e);
         } finally {
-            if (dt) GlStateManager.enableDepthTest(); else GlStateManager.disableDepthTest();
-            if (fg) GlStateManager.enableFog(); else GlStateManager.disableFog();
-            if (bl) GlStateManager.enableBlend(); else GlStateManager.disableBlend();
-            if (al) GlStateManager.enableAlphaTest(); else GlStateManager.disableAlphaTest();
-            if (li) GlStateManager.enableLighting(); else GlStateManager.disableLighting();
-            if (cm) GlStateManager.enableColorMaterial(); else GlStateManager.disableColorMaterial();
-            if (cu) GlStateManager.enableCull(); else GlStateManager.disableCull();
-            if (rn) GlStateManager.enableRescaleNormal(); else GlStateManager.disableRescaleNormal();
+            if (dt) GlStateManager.enableDepthTest();
+            else GlStateManager.disableDepthTest();
+            if (fg) GlStateManager.enableFog();
+            else GlStateManager.disableFog();
+            if (bl) GlStateManager.enableBlend();
+            else GlStateManager.disableBlend();
+            if (al) GlStateManager.enableAlphaTest();
+            else GlStateManager.disableAlphaTest();
+            if (li) GlStateManager.enableLighting();
+            else GlStateManager.disableLighting();
+            if (cm) GlStateManager.enableColorMaterial();
+            else GlStateManager.disableColorMaterial();
+            if (cu) GlStateManager.enableCull();
+            else GlStateManager.disableCull();
+            if (rn) GlStateManager.enableRescaleNormal();
+            else GlStateManager.disableRescaleNormal();
         }
     }
 
@@ -173,7 +193,9 @@ public final class EntityWarm {
             } catch (Throwable ignored) {
             }
             Throwable root = t;
-            for (int hop = 0; root.getCause() != null && root.getCause() != root && hop < 8; hop++) {
+            for (int hop = 0;
+                    root.getCause() != null && root.getCause() != root && hop < 8;
+                    hop++) {
                 root = root.getCause();
             }
             if (!(root instanceof NullPointerException) && ++failures >= 3) {

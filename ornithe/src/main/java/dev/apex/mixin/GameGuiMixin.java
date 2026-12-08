@@ -5,9 +5,10 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.GlStateManager;
 import dev.apex.Apex;
-import dev.apex.ApexConfig;
 import dev.apex.font.FontBatch;
 import dev.apex.misc.FillBatch;
+import java.util.Collection;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GameGui;
 import net.minecraft.client.gui.GuiElement;
@@ -24,27 +25,22 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.Collection;
-import java.util.List;
-
 @Mixin(GameGui.class)
 public abstract class GameGuiMixin extends GuiElement {
-    @Unique
-    private final FillBatch apex$fills = new FillBatch();
+    @Unique private final FillBatch apex$fills = new FillBatch();
 
-    @Unique
-    private boolean apex$cValid, apex$cUnicode, apex$cHasText;
-    @Unique
-    private Object apex$cObjective;
-    @Unique
-    private int apex$cVersion, apex$cW, apex$cH, apex$cGen;
-    @Unique
-    private int[] apex$cFills;
-    @Unique
-    private FontBatch.Mesh apex$cMesh;
+    @Unique private boolean apex$cValid, apex$cUnicode, apex$cHasText;
+    @Unique private Object apex$cObjective;
+    @Unique private int apex$cVersion, apex$cW, apex$cH, apex$cGen;
+    @Unique private int[] apex$cFills;
+    @Unique private FontBatch.Mesh apex$cMesh;
 
-    @Inject(method = "renderScoreboardObjective(Lnet/minecraft/scoreboard/ScoreboardObjective;Lnet/minecraft/client/render/Window;)V",
-            at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(
+            method =
+                    "renderScoreboardObjective(Lnet/minecraft/scoreboard/ScoreboardObjective;Lnet/minecraft/client/render/Window;)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
     private void apex$scoreboard(ScoreboardObjective objective, Window window, CallbackInfo ci) {
         if (!FontBatch.usable()) {
             return;
@@ -52,10 +48,14 @@ public abstract class GameGuiMixin extends GuiElement {
         ci.cancel();
         TextRenderer font = Minecraft.getInstance().textRenderer;
         final boolean unicode = font.getUnicode();
-        if (this.apex$cValid && this.apex$cObjective == objective
-                && this.apex$cVersion == Apex.hudVersion && this.apex$cW == window.getWidth()
-                && this.apex$cH == window.getHeight() && this.apex$cGen == FontBatch.generation
-                && this.apex$cUnicode == unicode && (!this.apex$cHasText || FontBatch.canReplay(this.apex$cMesh))) {
+        if (this.apex$cValid
+                && this.apex$cObjective == objective
+                && this.apex$cVersion == Apex.hudVersion
+                && this.apex$cW == window.getWidth()
+                && this.apex$cH == window.getHeight()
+                && this.apex$cGen == FontBatch.generation
+                && this.apex$cUnicode == unicode
+                && (!this.apex$cHasText || FontBatch.canReplay(this.apex$cMesh))) {
             this.apex$fills.addAll(this.apex$cFills);
             this.apex$fills.flush();
             if (this.apex$cHasText) {
@@ -68,7 +68,14 @@ public abstract class GameGuiMixin extends GuiElement {
         final int version = Apex.hudVersion;
         Scoreboard scoreboard = objective.getScoreboard();
         Collection<ScoreboardScore> collection = scoreboard.getScores(objective);
-        List<ScoreboardScore> list = Lists.newArrayList(Iterables.filter(collection, (Predicate<ScoreboardScore>) score -> score.getOwner() != null && !score.getOwner().startsWith("#")));
+        List<ScoreboardScore> list =
+                Lists.newArrayList(
+                        Iterables.filter(
+                                collection,
+                                (Predicate<ScoreboardScore>)
+                                        score ->
+                                                score.getOwner() != null
+                                                        && !score.getOwner().startsWith("#")));
         if (list.size() > 15) {
             collection = Lists.newArrayList(Iterables.skip(list, collection.size() - 15));
         } else {
@@ -120,7 +127,11 @@ public abstract class GameGuiMixin extends GuiElement {
                 font.draw(names[n - 1], left, y, 553648127);
                 font.draw(values[n - 1], right - font.getWidth(values[n - 1]), y, 553648127);
                 if (n == rows) {
-                    font.draw(title, left + width / 2 - font.getWidth(title) / 2, y - font.fontHeight, 553648127);
+                    font.draw(
+                            title,
+                            left + width / 2 - font.getWidth(title) / 2,
+                            y - font.fontHeight,
+                            553648127);
                 }
             }
         } finally {
@@ -133,8 +144,14 @@ public abstract class GameGuiMixin extends GuiElement {
     }
 
     @Unique
-    private void apex$store(ScoreboardObjective objective, int version, Window window, boolean unicode, int[] fills,
-                            FontBatch.Mesh mesh, boolean hasText) {
+    private void apex$store(
+            ScoreboardObjective objective,
+            int version,
+            Window window,
+            boolean unicode,
+            int[] fills,
+            FontBatch.Mesh mesh,
+            boolean hasText) {
         this.apex$cObjective = objective;
         this.apex$cVersion = version;
         this.apex$cW = window.getWidth();

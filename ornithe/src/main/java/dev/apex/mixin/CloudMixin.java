@@ -5,8 +5,8 @@ import dev.apex.Apex;
 import dev.apex.ApexConfig;
 import dev.apex.misc.CloudLists;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.client.render.texture.TextureManager;
+import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.resource.Identifier;
@@ -23,22 +23,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(WorldRenderer.class)
 public abstract class CloudMixin {
-    @Shadow
-    @Final
-    private Minecraft minecraft;
-    @Shadow
-    @Final
-    private TextureManager textureManager;
-    @Shadow
-    private ClientWorld world;
-    @Shadow
-    private int ticks;
-    @Shadow
-    @Final
-    private static Identifier CLOUDS_LOCATION;
+    @Shadow @Final private Minecraft minecraft;
+    @Shadow @Final private TextureManager textureManager;
+    @Shadow private ClientWorld world;
+    @Shadow private int ticks;
+    @Shadow @Final private static Identifier CLOUDS_LOCATION;
 
-    @Unique
-    private static boolean apex$failed;
+    @Unique private static boolean apex$failed;
 
     @Inject(method = "renderClouds(FI)V", at = @At("HEAD"), cancellable = true, require = 0)
     private void apex$clouds(float f, int i, CallbackInfo ci) {
@@ -46,7 +37,8 @@ public abstract class CloudMixin {
             ci.cancel();
             return;
         }
-        if (this.minecraft.world.dimension.isOverworld() && dev.apex.misc.FrameHold.skipping(f, 1)) {
+        if (this.minecraft.world.dimension.isOverworld()
+                && dev.apex.misc.FrameHold.skipping(f, 1)) {
             GlStateManager.blendFuncSeparate(770, 771, 1, 0);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.disableBlend();
@@ -119,7 +111,8 @@ public abstract class CloudMixin {
     }
 
     @Unique
-    private void apex$fancy(float f, int i, Entity cam, float g, double d, float o, float p, float q) {
+    private void apex$fancy(
+            float f, int i, Entity cam, float g, double d, float o, float p, float q) {
         GlStateManager.disableCull();
         double e = (cam.prevX + (cam.x - cam.prevX) * f + d * 0.03F) / 12.0;
         double k = (cam.prevZ + (cam.z - cam.prevZ) * f) / 12.0 + 0.33F;

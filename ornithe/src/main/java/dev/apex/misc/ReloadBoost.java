@@ -1,8 +1,5 @@
 package dev.apex.misc;
 
-import net.minecraft.client.resource.manager.ResourceManager;
-import net.minecraft.resource.Identifier;
-
 import java.awt.image.BufferedImage;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -12,6 +9,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicLong;
+import net.minecraft.client.resource.manager.ResourceManager;
+import net.minecraft.resource.Identifier;
 
 public final class ReloadBoost {
     private ReloadBoost() {}
@@ -23,11 +22,14 @@ public final class ReloadBoost {
     private static synchronized ExecutorService pool() {
         if (pool == null) {
             final int n = Math.max(2, Runtime.getRuntime().availableProcessors());
-            pool = Executors.newFixedThreadPool(n, r -> {
-                final Thread t = new Thread(r, "Apex-Reload");
-                t.setDaemon(true);
-                return t;
-            });
+            pool =
+                    Executors.newFixedThreadPool(
+                            n,
+                            r -> {
+                                final Thread t = new Thread(r, "Apex-Reload");
+                                t.setDaemon(true);
+                                return t;
+                            });
         }
         return pool;
     }
@@ -39,22 +41,23 @@ public final class ReloadBoost {
         final AtomicLong budget = new AtomicLong(BUDGET_PIXELS);
         final List<Callable<Object>> jobs = new ArrayList<>(ids.size());
         for (final Identifier id : ids) {
-            jobs.add(() -> {
-                if (budget.get() <= 0L) {
-                    return null;
-                }
-                try (InputStream in = rm.getResource(id).asStream()) {
-                    final BufferedImage img = TexturePredecode.decode(in);
-                    if (img != null) {
-                        final long px = (long) img.getWidth() * img.getHeight();
-                        if (budget.addAndGet(-px) >= 0L) {
-                            TexturePredecode.put(id.toString(), img);
+            jobs.add(
+                    () -> {
+                        if (budget.get() <= 0L) {
+                            return null;
                         }
-                    }
-                } catch (Throwable ignored) {
-                }
-                return null;
-            });
+                        try (InputStream in = rm.getResource(id).asStream()) {
+                            final BufferedImage img = TexturePredecode.decode(in);
+                            if (img != null) {
+                                final long px = (long) img.getWidth() * img.getHeight();
+                                if (budget.addAndGet(-px) >= 0L) {
+                                    TexturePredecode.put(id.toString(), img);
+                                }
+                            }
+                        } catch (Throwable ignored) {
+                        }
+                        return null;
+                    });
         }
         try {
             pool().invokeAll(jobs);
@@ -64,10 +67,12 @@ public final class ReloadBoost {
     }
 
     public static void mip(net.minecraft.client.render.texture.TextureAtlasSprite s, int level) {
-        MIPS.add(pool().submit(() -> {
-            s.applyMipmaps(level);
-            return null;
-        }));
+        MIPS.add(
+                pool().submit(
+                                () -> {
+                                    s.applyMipmaps(level);
+                                    return null;
+                                }));
     }
 
     public static void awaitMips() {
@@ -77,7 +82,9 @@ public final class ReloadBoost {
                 f.get();
             } catch (Throwable t) {
                 if (failure == null) {
-                    failure = new RuntimeException("Applying mipmap", t.getCause() != null ? t.getCause() : t);
+                    failure =
+                            new RuntimeException(
+                                    "Applying mipmap", t.getCause() != null ? t.getCause() : t);
                 }
             }
         }

@@ -17,12 +17,27 @@ public abstract class ChestBatchMixin {
     @Shadow public double cameraZ;
     @Shadow public World world;
 
-    @Inject(method = "render(Lnet/minecraft/block/entity/BlockEntity;FI)V", at = @At("HEAD"), cancellable = true,
+    @Inject(
+            method = "render(Lnet/minecraft/block/entity/BlockEntity;FI)V",
+            at = @At("HEAD"),
+            cancellable = true,
             require = 0)
     private void apex$chest(BlockEntity te, float partialTicks, int destroyStage, CallbackInfo ci) {
-        if (destroyStage < 0 && (ChestBatch.enqueue(te, partialTicks, this.world, this.cameraX, this.cameraY,
-                this.cameraZ) || dev.apex.misc.BeBatch.enqueue(te, partialTicks, this.world, this.cameraX,
-                this.cameraY, this.cameraZ))) {
+        if (destroyStage < 0
+                && (ChestBatch.enqueue(
+                                te,
+                                partialTicks,
+                                this.world,
+                                this.cameraX,
+                                this.cameraY,
+                                this.cameraZ)
+                        || dev.apex.misc.BeBatch.enqueue(
+                                te,
+                                partialTicks,
+                                this.world,
+                                this.cameraX,
+                                this.cameraY,
+                                this.cameraZ))) {
             ci.cancel();
         } else {
             dev.apex.misc.Quiet.flag(3);

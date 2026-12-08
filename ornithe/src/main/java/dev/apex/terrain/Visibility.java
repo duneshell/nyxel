@@ -53,12 +53,30 @@ public final class Visibility {
                 if (y == 15) faces |= 8;
                 if (z == 0) faces |= 16;
                 if (z == 15) faces |= 32;
-                if (x > 0 && open[c - 1]) { open[c - 1] = false; stack[sp++] = c - 1; }
-                if (x < 15 && open[c + 1]) { open[c + 1] = false; stack[sp++] = c + 1; }
-                if (z > 0 && open[c - 16]) { open[c - 16] = false; stack[sp++] = c - 16; }
-                if (z < 15 && open[c + 16]) { open[c + 16] = false; stack[sp++] = c + 16; }
-                if (y > 0 && open[c - 256]) { open[c - 256] = false; stack[sp++] = c - 256; }
-                if (y < 15 && open[c + 256]) { open[c + 256] = false; stack[sp++] = c + 256; }
+                if (x > 0 && open[c - 1]) {
+                    open[c - 1] = false;
+                    stack[sp++] = c - 1;
+                }
+                if (x < 15 && open[c + 1]) {
+                    open[c + 1] = false;
+                    stack[sp++] = c + 1;
+                }
+                if (z > 0 && open[c - 16]) {
+                    open[c - 16] = false;
+                    stack[sp++] = c - 16;
+                }
+                if (z < 15 && open[c + 16]) {
+                    open[c + 16] = false;
+                    stack[sp++] = c + 16;
+                }
+                if (y > 0 && open[c - 256]) {
+                    open[c - 256] = false;
+                    stack[sp++] = c - 256;
+                }
+                if (y < 15 && open[c + 256]) {
+                    open[c + 256] = false;
+                    stack[sp++] = c + 256;
+                }
             }
             for (int a = 0; a < 6; a++) {
                 if ((faces >> a & 1) == 0) {
@@ -85,14 +103,26 @@ public final class Visibility {
         return (dx + 128) << 24 | (dz + 128) << 16 | cy << 8 | inc;
     }
 
-    public static int flood(int side, int sy, int range, int ccx, int ccy, int ccz, int[] conn, byte[] in, int[] q) {
+    public static int flood(
+            int side,
+            int sy,
+            int range,
+            int ccx,
+            int ccy,
+            int ccz,
+            int[] conn,
+            byte[] in,
+            int[] q) {
         java.util.Arrays.fill(in, (byte) 0);
         int head = 0, tail = 0, reached = 1;
         in[index(side, sy, ccx, ccy, ccz)] = (byte) 0x40;
         q[tail++] = pack(0, ccy, 0, 6);
         while (head < tail) {
             final int e = q[head++];
-            final int dx = (e >>> 24) - 128, dz = (e >> 16 & 255) - 128, cy = e >> 8 & 255, inc = e & 255;
+            final int dx = (e >>> 24) - 128,
+                    dz = (e >> 16 & 255) - 128,
+                    cy = e >> 8 & 255,
+                    inc = e & 255;
             final int c = conn[index(side, sy, ccx + dx, cy, ccz + dz)];
             for (int f = 0; f < 6; f++) {
                 if (inc != 6 && !passes(c, inc, f)) {
@@ -103,7 +133,12 @@ public final class Visibility {
                     continue;
                 }
                 final int ndx = dx + DX[f], ndy = cy + DY[f], ndz = dz + DZ[f];
-                if (ndy < 0 || ndy >= sy || ndx < -range || ndx > range || ndz < -range || ndz > range) {
+                if (ndy < 0
+                        || ndy >= sy
+                        || ndx < -range
+                        || ndx > range
+                        || ndz < -range
+                        || ndz > range) {
                     continue;
                 }
                 final int ni = index(side, sy, ccx + ndx, ndy, ccz + ndz), face = f ^ 1;

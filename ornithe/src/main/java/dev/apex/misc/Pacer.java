@@ -1,9 +1,8 @@
 package dev.apex.misc;
 
-import java.util.concurrent.locks.LockSupport;
-
 import dev.apex.Apex;
 import dev.apex.ApexConfig;
+import java.util.concurrent.locks.LockSupport;
 
 public final class Pacer {
     private Pacer() {}
@@ -123,7 +122,10 @@ public final class Pacer {
     public static double refreshHz() {
         if (hz < 0.0) {
             try {
-                final Object mode = Class.forName("org.lwjgl.opengl.Display").getMethod("getDesktopDisplayMode").invoke(null);
+                final Object mode =
+                        Class.forName("org.lwjgl.opengl.Display")
+                                .getMethod("getDesktopDisplayMode")
+                                .invoke(null);
                 final int f = (Integer) mode.getClass().getMethod("getFrequency").invoke(mode);
                 hz = f >= 24 && f <= 1000 ? f : 0.0;
             } catch (Throwable t) {
@@ -136,7 +138,12 @@ public final class Pacer {
     private static boolean vsyncPaces(int fps) {
         final net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         final double r = refreshHz();
-        return mc != null && mc.options != null && mc.options.vsync && !Hitchless.active && r > 0.0 && fps >= r;
+        return mc != null
+                && mc.options != null
+                && mc.options.vsync
+                && !Hitchless.active
+                && r > 0.0
+                && fps >= r;
     }
 
     private static double overshootHi = 100_000.0;
@@ -147,7 +154,8 @@ public final class Pacer {
             timerAsked = true;
             if (Native.WINDOWS) {
                 try {
-                    final java.lang.invoke.MethodHandle tbp = Native.fn("winmm", "timeBeginPeriod", Native.INT, Native.INT);
+                    final java.lang.invoke.MethodHandle tbp =
+                            Native.fn("winmm", "timeBeginPeriod", Native.INT, Native.INT);
                     if (tbp != null) {
                         tbp.invokeWithArguments(1);
                     }
@@ -155,7 +163,12 @@ public final class Pacer {
                 }
             }
         }
-        final long spin = Math.min(maxSpin, Math.max(ApexConfig.spinMicros * 1000L, (long) (overshootHi * 1.5) + 50_000L));
+        final long spin =
+                Math.min(
+                        maxSpin,
+                        Math.max(
+                                ApexConfig.spinMicros * 1000L,
+                                (long) (overshootHi * 1.5) + 50_000L));
         long left;
         while ((left = target - System.nanoTime()) > spin) {
             final long req = left - spin;

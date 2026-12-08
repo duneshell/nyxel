@@ -1,11 +1,11 @@
 package dev.apex.mixin;
 
 import com.mojang.blaze3d.platform.GlStateManager;
+import dev.apex.terrain.Fog;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import dev.apex.terrain.Fog;
 
 @Mixin(GlStateManager.class)
 public abstract class GlFogMixin {

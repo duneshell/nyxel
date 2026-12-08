@@ -1,19 +1,19 @@
 package dev.apex.misc;
 
-import net.minecraft.client.render.TextRenderer;
-
 import java.util.LinkedHashMap;
 import java.util.Map;
+import net.minecraft.client.render.TextRenderer;
 
 public final class NameTags {
     private NameTags() {}
 
-    private static final Map<String, Integer> widths = new LinkedHashMap<String, Integer>(256, 0.75F, true) {
-        @Override
-        protected boolean removeEldestEntry(Map.Entry<String, Integer> e) {
-            return size() > 3072;
-        }
-    };
+    private static final Map<String, Integer> widths =
+            new LinkedHashMap<String, Integer>(256, 0.75F, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, Integer> e) {
+                    return size() > 3072;
+                }
+            };
     private static Object font;
 
     public static int width(TextRenderer f, String s) {
@@ -22,7 +22,7 @@ public final class NameTags {
             widths.clear();
             LabelBatch.resetMeshes();
             StillCache.reset();
-        Decor.reset();
+            Decor.reset();
         }
         Integer w = widths.get(s);
         if (w == null) {

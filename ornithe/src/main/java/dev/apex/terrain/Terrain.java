@@ -1,5 +1,15 @@
 package dev.apex.terrain;
 
+import dev.apex.gl.FrameFence;
+import dev.apex.gl.Sync;
+import java.nio.FloatBuffer;
+import java.nio.IntBuffer;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.PriorityBlockingQueue;
+import net.minecraft.client.Minecraft;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL14;
@@ -11,32 +21,41 @@ import org.lwjgl.opengl.GL42;
 import org.lwjgl.opengl.GL43;
 import org.lwjgl.opengl.GL44;
 
-import java.nio.FloatBuffer;
-import net.minecraft.client.Minecraft;
-import java.nio.IntBuffer;
-import dev.apex.gl.FrameFence;
-import dev.apex.gl.Sync;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.PriorityBlockingQueue;
-
 public final class Terrain {
     public interface Host {
         int sectionCount();
+
         Object chunk(int cx, int cz);
+
         boolean empty(Object chunk, int sy);
-        Object snapshot(Object[] chunks, int cx, int sy, int cz, boolean scanBlockEntities, ArrayList<Object> blockEntities);
+
+        Object snapshot(
+                Object[] chunks,
+                int cx,
+                int sy,
+                int cz,
+                boolean scanBlockEntities,
+                ArrayList<Object> blockEntities);
+
         int blockEntityBlocks(Object snapshot);
-        void build(Object snapshot, int cx, int sy, int cz, Mesh out, double camX, double camY, double camZ);
+
+        void build(
+                Object snapshot,
+                int cx,
+                int sy,
+                int cz,
+                Mesh out,
+                double camX,
+                double camY,
+                double camZ);
+
         void release(Object snapshot);
 
         void viewport(int[] out);
     }
 
     public static volatile java.util.function.LongSupplier uploadBudget = () -> 2_500_000L;
-    public static volatile java.util.function.LongConsumer uploadSpent = ns -> { };
+    public static volatile java.util.function.LongConsumer uploadSpent = ns -> {};
     public static volatile java.util.function.BooleanSupplier uploadLate = () -> false;
     public static int epoch;
     public static volatile int threads;
@@ -50,7 +69,14 @@ public final class Terrain {
         volatile int ver;
         int state;
         boolean dead;
-        int page = -1, quads, slot = -1, liveAt = -1, beAt = -1, transAt = -1, animAt = -1, animMask;
+        int page = -1,
+                quads,
+                slot = -1,
+                liveAt = -1,
+                beAt = -1,
+                transAt = -1,
+                animAt = -1,
+                animMask;
         int[] first, count;
         Sect twin;
         boolean transSheet;
@@ -102,7 +128,14 @@ public final class Terrain {
         final ArrayList<Object> bes;
         final double camX, camY, camZ;
 
-        Job(Sect s, Object snap, ArrayList<Object> bes, float prio, double camX, double camY, double camZ) {
+        Job(
+                Sect s,
+                Object snap,
+                ArrayList<Object> bes,
+                float prio,
+                double camX,
+                double camY,
+                double camZ) {
             super(prio);
             this.s = s;
             this.snap = snap;
@@ -129,10 +162,14 @@ public final class Terrain {
     private final Sect[] grid;
     private final Object[] colChunk;
     private final int[] colX, colZ;
-    private final ArrayList<Sect> live = new ArrayList<>(), beSects = new ArrayList<>(), transList = new ArrayList<>(), animList = new ArrayList<>();
+    private final ArrayList<Sect> live = new ArrayList<>(),
+            beSects = new ArrayList<>(),
+            transList = new ArrayList<>(),
+            animList = new ArrayList<>();
     private final PriorityBlockingQueue<Task> queue = new PriorityBlockingQueue<>();
     private final ConcurrentLinkedQueue<Result> done = new ConcurrentLinkedQueue<>();
-    private final java.util.PriorityQueue<Result> ready = new java.util.PriorityQueue<>((a, b) -> Float.compare(a.d2, b.d2));
+    private final java.util.PriorityQueue<Result> ready =
+            new java.util.PriorityQueue<>((a, b) -> Float.compare(a.d2, b.d2));
     private final ArrayDeque<Result> deferred = new ArrayDeque<>();
     private final ArrayList<Sect> retries = new ArrayList<>();
     private final Object[] nine = new Object[9];
@@ -146,6 +183,7 @@ public final class Terrain {
     public boolean failed() {
         return shaderInit.failed();
     }
+
     private volatile double camX, camY, camZ;
     private double planeX, planeY, planeZ;
     private Arena arena;
@@ -164,7 +202,14 @@ public final class Terrain {
     private String lastError = "";
 
     private int program, vao, cullProg, reduceProg;
-    private int sortProg, sCamInt = -1, sCamFrac = -1, sortSectBuf, sortIdxBuf, sortSectCap, sortIdxCap, sortFrame = Integer.MIN_VALUE;
+    private int sortProg,
+            sCamInt = -1,
+            sCamFrac = -1,
+            sortSectBuf,
+            sortIdxBuf,
+            sortSectCap,
+            sortIdxCap,
+            sortFrame = Integer.MIN_VALUE;
     private IntBuffer sortStage = Gpu.ints(4096);
     private int uOpaque, uMV, uProj, uCamInt, uCamFrac, uCutoff, uFogMode, uFogColor, uFog;
     private int cVP, cCamInt, cCamFrac, cScreen, cLevels, cMode, cFrame, cCount, cHz, cFogCull = -1;
@@ -181,7 +226,16 @@ public final class Terrain {
     private static final int COUNT_STRIDE = 256;
     private static final IntBuffer COUNT_ZERO3 = Gpu.ints(3 * COUNT_STRIDE / 4);
     private int originBuf, visA, visB, slotCap, originCap;
-    private int occProg, occBuf, occVao, oVP = -1, oCamInt = -1, oCamFrac = -1, oFrame = -1, oNear2 = -1, cOccOn = -1, cNear2 = -1;
+    private int occProg,
+            occBuf,
+            occVao,
+            oVP = -1,
+            oCamInt = -1,
+            oCamFrac = -1,
+            oFrame = -1,
+            oNear2 = -1,
+            cOccOn = -1,
+            cNear2 = -1;
     private static final float OCC_NEAR2 = 48.0F * 48.0F;
     private static final int BANDS = 4;
     private static final long SLOW_NS = 4_000_000L;
@@ -231,7 +285,10 @@ public final class Terrain {
         this.colX = new int[side * side];
         this.colZ = new int[side * side];
         Arrays.fill(colX, Integer.MIN_VALUE);
-        int n = threads > 0 ? threads : Math.max(2, Math.min(8, Runtime.getRuntime().availableProcessors() - 1));
+        int n =
+                threads > 0
+                        ? threads
+                        : Math.max(2, Math.min(8, Runtime.getRuntime().availableProcessors() - 1));
         workers = new Thread[n];
         for (int i = 0; i < n; i++) {
             final int wi = i;
@@ -421,7 +478,11 @@ public final class Terrain {
             if ((s.animMask & ((water ? 0 : AnimVis.WATER) | (lava ? 0 : AnimVis.LAVA))) == 0) {
                 continue;
             }
-            if (!box((float) (s.cx * 16 - planeX), (float) (s.cy * 16 - planeY), (float) (s.cz * 16 - planeZ)) || !seenNear(s)) {
+            if (!box(
+                            (float) (s.cx * 16 - planeX),
+                            (float) (s.cy * 16 - planeY),
+                            (float) (s.cz * 16 - planeZ))
+                    || !seenNear(s)) {
                 continue;
             }
             water |= (s.animMask & AnimVis.WATER) != 0;
@@ -453,7 +514,8 @@ public final class Terrain {
     private boolean neighboursReady(int cx, int cz) {
         final long r2 = (long) (radius + 1) * (radius + 1);
         for (int d = 0; d < 4; d++) {
-            final int nx = cx + (d == 0 ? 1 : d == 1 ? -1 : 0), nz = cz + (d == 2 ? 1 : d == 3 ? -1 : 0);
+            final int nx = cx + (d == 0 ? 1 : d == 1 ? -1 : 0),
+                    nz = cz + (d == 2 ? 1 : d == 3 ? -1 : 0);
             if ((long) (nx - camCx) * (nx - camCx) + (long) (nz - camCz) * (nz - camCz) > r2) {
                 continue;
             }
@@ -515,25 +577,25 @@ public final class Terrain {
         int taken = 0;
         int w = 0;
         try {
-        for (int k = 0; k < n; k++) {
-            if (taken >= 4 && System.nanoTime() - start > SNAP_NS) {
-                break;
+            for (int k = 0; k < n; k++) {
+                if (taken >= 4 && System.nanoTime() - start > SNAP_NS) {
+                    break;
+                }
+                final int at = (int) snapKey[k];
+                final Sect s;
+                synchronized (snapWait) {
+                    s = snapWait.get(at);
+                    snapWait.set(at, null);
+                }
+                if (!s.snapPending) {
+                    continue;
+                }
+                s.snapPending = false;
+                taken++;
+                if (!s.dead && s.state == QUEUED) {
+                    queueBuild(s, prio(s.cx, s.cy, s.cz));
+                }
             }
-            final int at = (int) snapKey[k];
-            final Sect s;
-            synchronized (snapWait) {
-                s = snapWait.get(at);
-                snapWait.set(at, null);
-            }
-            if (!s.snapPending) {
-                continue;
-            }
-            s.snapPending = false;
-            taken++;
-            if (!s.dead && s.state == QUEUED) {
-                queueBuild(s, prio(s.cx, s.cy, s.cz));
-            }
-        }
         } finally {
             synchronized (snapWait) {
                 final int sz = snapWait.size();
@@ -572,7 +634,14 @@ public final class Terrain {
             if (scan) {
                 s.beFree = host.blockEntityBlocks(snap) == 0;
             }
-            return new Job(s, snap, scratchBes.isEmpty() ? null : new ArrayList<>(scratchBes), prio, camX, camY, camZ);
+            return new Job(
+                    s,
+                    snap,
+                    scratchBes.isEmpty() ? null : new ArrayList<>(scratchBes),
+                    prio,
+                    camX,
+                    camY,
+                    camZ);
         } catch (Throwable t) {
             Arrays.fill(nine, null);
             buildFailed(s, t);
@@ -654,9 +723,16 @@ public final class Terrain {
     }
 
     public void markDirty(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
-        final boolean urgent = (!dev.apex.misc.LightEngine.notifyingNow) && camCx != Integer.MIN_VALUE && maxX - minX <= 3 && maxY - minY <= 3 && maxZ - minZ <= 3
-                && sq((float) ((minX + maxX) * 0.5 - camX)) + sq((float) ((minY + maxY) * 0.5 - camY)) + sq((float) ((minZ + maxZ) * 0.5 - camZ))
-                        <= URGENT_DIST * URGENT_DIST;
+        final boolean urgent =
+                (!dev.apex.misc.LightEngine.notifyingNow)
+                        && camCx != Integer.MIN_VALUE
+                        && maxX - minX <= 3
+                        && maxY - minY <= 3
+                        && maxZ - minZ <= 3
+                        && sq((float) ((minX + maxX) * 0.5 - camX))
+                                        + sq((float) ((minY + maxY) * 0.5 - camY))
+                                        + sq((float) ((minZ + maxZ) * 0.5 - camZ))
+                                <= URGENT_DIST * URGENT_DIST;
         final int pad = urgent ? 2 : 1;
         dirtyReason = dev.apex.misc.LightEngine.notifyingNow ? 1 : 0;
         try {
@@ -666,11 +742,16 @@ public final class Terrain {
         }
     }
 
-    private final it.unimi.dsi.fastutil.longs.LongOpenHashSet lightSeen = new it.unimi.dsi.fastutil.longs.LongOpenHashSet(1024);
+    private final it.unimi.dsi.fastutil.longs.LongOpenHashSet lightSeen =
+            new it.unimi.dsi.fastutil.longs.LongOpenHashSet(1024);
     private int lightFrame = Integer.MIN_VALUE;
 
-    private void markDirty0(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, int pad, boolean urgent) {
-        final int x0 = (minX - pad) >> 4, x1 = (maxX + pad) >> 4, z0 = (minZ - pad) >> 4, z1 = (maxZ + pad) >> 4;
+    private void markDirty0(
+            int minX, int minY, int minZ, int maxX, int maxY, int maxZ, int pad, boolean urgent) {
+        final int x0 = (minX - pad) >> 4,
+                x1 = (maxX + pad) >> 4,
+                z0 = (minZ - pad) >> 4,
+                z1 = (maxZ + pad) >> 4;
         final int y0 = Math.max(0, (minY - pad) >> 4), y1 = Math.min(sy - 1, (maxY + pad) >> 4);
         final boolean light = dirtyReason == 1;
         if (light && lightFrame != frame) {
@@ -680,7 +761,11 @@ public final class Terrain {
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
                 for (int y = y0; y <= y1; y++) {
-                    if (light && !lightSeen.add(((long) x & 0x3FFFFFFL) << 38 | ((long) z & 0x3FFFFFFL) << 12 | y)) {
+                    if (light
+                            && !lightSeen.add(
+                                    ((long) x & 0x3FFFFFFL) << 38
+                                            | ((long) z & 0x3FFFFFFL) << 12
+                                            | y)) {
                         continue;
                     }
                     dirty(x, y, z, false, true);
@@ -742,7 +827,12 @@ public final class Terrain {
         s.fails++;
         if (!s.failLogged) {
             s.failLogged = true;
-            dev.apex.Apex.LOG.warn("terrain: section ({},{},{}) failed to mesh: {}; its old mesh stays and it is tried again", s.cx, s.cy, s.cz, lastError);
+            dev.apex.Apex.LOG.warn(
+                    "terrain: section ({},{},{}) failed to mesh: {}; its old mesh stays and it is tried again",
+                    s.cx,
+                    s.cy,
+                    s.cz,
+                    lastError);
         }
         s.state = s.page >= 0 ? READY : PLAIN;
         if (s.fails >= 8) {
@@ -767,7 +857,10 @@ public final class Terrain {
                 continue;
             }
             final int cs = colSlot(s.cx, s.cz);
-            if (colChunk[cs] != null && colX[cs] == s.cx && colZ[cs] == s.cz && !host.empty(colChunk[cs], s.cy)) {
+            if (colChunk[cs] != null
+                    && colX[cs] == s.cx
+                    && colZ[cs] == s.cz
+                    && !host.empty(colChunk[cs], s.cy)) {
                 s.ver++;
                 s.state = QUEUED;
                 wantBuild(s);
@@ -786,7 +879,8 @@ public final class Terrain {
         timerFrame();
         pathTune();
         if (arena == null) {
-            final long cap = Math.min(1L << 30, Math.max(64L << 20, (long) radius * radius * 3L << 20));
+            final long cap =
+                    Math.min(1L << 30, Math.max(64L << 20, (long) radius * radius * 3L << 20));
             arena = new Arena(Math.min(cap, 128L << 20), 1L << 30);
         }
         arena.tick(frame);
@@ -817,7 +911,8 @@ public final class Terrain {
         for (int i = from; i < to; i++) {
             final int wx = cx - half + i / side, wz = cz - half + i % side;
             final int cs = colSlot(wx, wz);
-            final boolean inside = (long) (wx - cx) * (wx - cx) + (long) (wz - cz) * (wz - cz) <= r2;
+            final boolean inside =
+                    (long) (wx - cx) * (wx - cx) + (long) (wz - cz) * (wz - cz) <= r2;
             if (colX[cs] != wx || colZ[cs] != wz) {
                 dropColumn(cs);
                 colX[cs] = wx;
@@ -833,7 +928,8 @@ public final class Terrain {
                         dirty(wx, yy, wz, true, false);
                     }
                     for (int d = 0; d < 4; d++) {
-                        final int nx = wx + (d == 0 ? 1 : d == 1 ? -1 : 0), nz = wz + (d == 2 ? 1 : d == 3 ? -1 : 0);
+                        final int nx = wx + (d == 0 ? 1 : d == 1 ? -1 : 0),
+                                nz = wz + (d == 2 ? 1 : d == 3 ? -1 : 0);
                         for (int yy = 0; yy < sy; yy++) {
                             dirtyNeighbour(nx, yy, nz);
                         }
@@ -877,7 +973,10 @@ public final class Terrain {
             return;
         }
         if (reportAt != 0L && cntFailed > 0) {
-            dev.apex.Apex.LOG.warn("terrain: {} section builds failed in the last 10 s (each is retried); the last: {}", cntFailed, lastError);
+            dev.apex.Apex.LOG.warn(
+                    "terrain: {} section builds failed in the last 10 s (each is retried); the last: {}",
+                    cntFailed,
+                    lastError);
         }
         cntFailed = 0;
         reportAt = now;
@@ -912,7 +1011,10 @@ public final class Terrain {
         Result r;
         while (!full) {
             for (Result x; (x = done.poll()) != null; ) {
-                x.d2 = sq((float) (x.s.cx * 16 + 8 - camX)) + sq((float) (x.s.cy * 16 + 8 - camY)) + sq((float) (x.s.cz * 16 + 8 - camZ));
+                x.d2 =
+                        sq((float) (x.s.cx * 16 + 8 - camX))
+                                + sq((float) (x.s.cy * 16 + 8 - camY))
+                                + sq((float) (x.s.cz * 16 + 8 - camZ));
                 ready.add(x);
             }
             final boolean again = (r = deferred.pollFirst()) != null;
@@ -926,7 +1028,9 @@ public final class Terrain {
             }
             dev.apex.misc.Quiet.terrainSeq++;
             tuplesNow |= r.urgent;
-            if (!r.urgent && (++passInstalls >= MAX_INSTALL_COPIES || System.nanoTime() - start > allowed)) {
+            if (!r.urgent
+                    && (++passInstalls >= MAX_INSTALL_COPIES
+                            || System.nanoTime() - start > allowed)) {
                 break;
             }
         }
@@ -950,13 +1054,18 @@ public final class Terrain {
             batchParents.clear();
         } catch (Throwable t) {
             gpuDead2 = true;
-            dev.apex.Apex.LOG.warn("terrain: GPU meshing failed and is switched off ({}); building cubes on the CPU", t.toString());
+            dev.apex.Apex.LOG.warn(
+                    "terrain: GPU meshing failed and is switched off ({}); building cubes on the CPU",
+                    t.toString());
             for (int i = batchParents.size() - 1; i >= 0; i--) {
                 final Sect parent = batchParents.get(i);
                 releaseTwin(parent);
                 parent.noGpu = true;
                 final int cs = colSlot(parent.cx, parent.cz);
-                if (!parent.dead && colChunk[cs] != null && colX[cs] == parent.cx && colZ[cs] == parent.cz) {
+                if (!parent.dead
+                        && colChunk[cs] != null
+                        && colX[cs] == parent.cx
+                        && colZ[cs] == parent.cz) {
                     parent.ver++;
                     parent.state = QUEUED;
                     queueBuild(parent, 0.0F);
@@ -987,7 +1096,8 @@ public final class Terrain {
         int page = -1;
         if (b.quads > 0) {
             page = arena.alloc(b.quads);
-            if (page >= 0 && !arena.write(page, b.words, b.quads, s.cx * 16, s.cy * 16, s.cz * 16)) {
+            if (page >= 0
+                    && !arena.write(page, b.words, b.quads, s.cx * 16, s.cy * 16, s.cz * 16)) {
                 arena.discard(page, b.quads);
                 return false;
             }
@@ -1102,7 +1212,10 @@ public final class Terrain {
 
     private void requeue(Sect s) {
         final int cs = colSlot(s.cx, s.cz);
-        if (colChunk[cs] != null && colX[cs] == s.cx && colZ[cs] == s.cz && !host.empty(colChunk[cs], s.cy)) {
+        if (colChunk[cs] != null
+                && colX[cs] == s.cx
+                && colZ[cs] == s.cz
+                && !host.empty(colChunk[cs], s.cy)) {
             s.state = QUEUED;
             queueBuild(s, 0.0F);
         } else {
@@ -1159,7 +1272,9 @@ public final class Terrain {
             return TWIN_OK;
         } catch (Throwable t) {
             gpuDead2 = true;
-            dev.apex.Apex.LOG.warn("terrain: GPU meshing failed and is switched off ({}); building cubes on the CPU", t.toString());
+            dev.apex.Apex.LOG.warn(
+                    "terrain: GPU meshing failed and is switched off ({}); building cubes on the CPU",
+                    t.toString());
             return TWIN_NO;
         }
     }
@@ -1224,7 +1339,9 @@ public final class Terrain {
         if (program == 0 && !shaderInit.tryRun(this::init)) {
             if (shaderInit.failed() && !failLogged) {
                 failLogged = true;
-                dev.apex.Apex.LOG.error("terrain: shaders failed, vanilla chunk renderer takes over", shaderInit.cause());
+                dev.apex.Apex.LOG.error(
+                        "terrain: shaders failed, vanilla chunk renderer takes over",
+                        shaderInit.cause());
             }
             return;
         }
@@ -1235,7 +1352,9 @@ public final class Terrain {
         planeZ = z;
         planesFrame = drawFrame;
         if (layer == Mesh.SOLID) {
-            animStep(dev.apex.misc.LegionState.tex0 == Minecraft.getInstance().getBlocksAtlas().getGlId());
+            animStep(
+                    dev.apex.misc.LegionState.tex0
+                            == Minecraft.getInstance().getBlocksAtlas().getGlId());
         }
         final int ix = (int) Math.floor(x), iy = (int) Math.floor(y), iz = (int) Math.floor(z);
         final float fx = (float) (x - ix), fy = (float) (y - iy), fz = (float) (z - iz);
@@ -1262,7 +1381,10 @@ public final class Terrain {
             u.fy = fy;
             u.fz = fz;
         }
-        final int opaque = layer == Mesh.TRANSLUCENT ? 0 : 1, idx = indexed && layer != Mesh.TRANSLUCENT ? 1 : 0, nomip = layer == Mesh.CUTOUT ? 1 : 0, plain = 0;
+        final int opaque = layer == Mesh.TRANSLUCENT ? 0 : 1,
+                idx = indexed && layer != Mesh.TRANSLUCENT ? 1 : 0,
+                nomip = layer == Mesh.CUTOUT ? 1 : 0,
+                plain = 0;
         final float cutoff = layer == Mesh.SOLID ? 0.0F : layer == Mesh.TRANSLUCENT ? 0.004F : 0.1F;
         if (!u.have || u.opaque != opaque) {
             GL20.glUniform1i(uOpaque, opaque);
@@ -1309,7 +1431,9 @@ public final class Terrain {
                 drawn = true;
             } catch (Throwable t) {
                 gpuDead = true;
-                dev.apex.Apex.LOG.warn("terrain: GPU culling failed and is switched off ({}); drawing with the CPU path", t.toString());
+                dev.apex.Apex.LOG.warn(
+                        "terrain: GPU culling failed and is switched off ({}); drawing with the CPU path",
+                        t.toString());
                 GL30.glBindVertexArray(vao);
             }
         }
@@ -1397,7 +1521,20 @@ public final class Terrain {
         GL20.glUniform1i(GL20.glGetUniformLocation(prog, "uPages"), 3);
         GL20.glUseProgram(0);
         p[0] = prog;
-        final String[] names = {"uMV", "uProj", "uCamInt", "uCamFrac", "uCutoff", "uFogMode", "uFogColor", "uFog", "uOpaque", "uIndexed", "uNoMip", "uPlain"};
+        final String[] names = {
+            "uMV",
+            "uProj",
+            "uCamInt",
+            "uCamFrac",
+            "uCutoff",
+            "uFogMode",
+            "uFogColor",
+            "uFog",
+            "uOpaque",
+            "uIndexed",
+            "uNoMip",
+            "uPlain"
+        };
         for (int i = 0; i < names.length; i++) {
             p[i + 1] = GL20.glGetUniformLocation(prog, names[i]);
         }
@@ -1426,7 +1563,9 @@ public final class Terrain {
             link(progSolid, "terrain-solid", Shaders.FRAGMENT_SOLID);
         } catch (Throwable t) {
             System.arraycopy(progCut, 0, progSolid, 0, progCut.length);
-            dev.apex.Apex.LOG.warn("terrain: the solid-layer program did not build ({}); all layers use the cutout one", t.toString());
+            dev.apex.Apex.LOG.warn(
+                    "terrain: the solid-layer program did not build ({}); all layers use the cutout one",
+                    t.toString());
         }
         choose(Mesh.CUTOUT_MIPPED);
         vao = GL30.glGenVertexArrays();
@@ -1458,7 +1597,9 @@ public final class Terrain {
             }
         } catch (Throwable t) {
             indexed = false;
-            dev.apex.Apex.LOG.warn("terrain: indexed drawing is not available ({}); 6 vertices per quad", t.toString());
+            dev.apex.Apex.LOG.warn(
+                    "terrain: indexed drawing is not available ({}); 6 vertices per quad",
+                    t.toString());
         }
         try {
             if (org.lwjgl.opengl.GLContext.getCapabilities().OpenGL43) {
@@ -1487,7 +1628,9 @@ public final class Terrain {
                     sortIdxBuf = GL15.glGenBuffers();
                 } catch (Throwable t) {
                     sortProg = 0;
-                    dev.apex.Apex.LOG.warn("terrain: GPU sorting of translucent quads unavailable ({})", t.toString());
+                    dev.apex.Apex.LOG.warn(
+                            "terrain: GPU sorting of translucent quads unavailable ({})",
+                            t.toString());
                 }
                 cVP = GL20.glGetUniformLocation(cullProg, "uVP");
                 cCamInt = GL20.glGetUniformLocation(cullProg, "uCamInt");
@@ -1514,7 +1657,12 @@ public final class Terrain {
                 originBuf = GL15.glGenBuffers();
                 visA = GL15.glGenBuffers();
                 try {
-                    occProg = Gpu.program("terrain occlusion test", Shaders.OCC_VERTEX, Shaders.OCC_FRAGMENT, null);
+                    occProg =
+                            Gpu.program(
+                                    "terrain occlusion test",
+                                    Shaders.OCC_VERTEX,
+                                    Shaders.OCC_FRAGMENT,
+                                    null);
                     oVP = GL20.glGetUniformLocation(occProg, "uVP");
                     oCamInt = GL20.glGetUniformLocation(occProg, "uCamInt");
                     oCamFrac = GL20.glGetUniformLocation(occProg, "uCamFrac");
@@ -1524,13 +1672,15 @@ public final class Terrain {
                     occVao = Gpu.emptyVao();
                 } catch (Throwable t) {
                     occProg = 0;
-                    dev.apex.Apex.LOG.warn("terrain: the occlusion test is unavailable ({})", t.toString());
+                    dev.apex.Apex.LOG.warn(
+                            "terrain: the occlusion test is unavailable ({})", t.toString());
                 }
                 visB = GL15.glGenBuffers();
                 gpuReady = true;
             }
         } catch (Throwable t) {
-            dev.apex.Apex.LOG.warn("terrain: no compute culling ({}); using the CPU path", t.toString());
+            dev.apex.Apex.LOG.warn(
+                    "terrain: no compute culling ({}); using the CPU path", t.toString());
             gpuDead = true;
         }
     }
@@ -1547,12 +1697,16 @@ public final class Terrain {
     private volatile boolean floodStop;
 
     private boolean reached(Sect s) {
-        return (!floodValid) || floodIn.length != grid.length || floodIn[gridIndex(s.cx, s.cy, s.cz)] != 0;
+        return (!floodValid)
+                || floodIn.length != grid.length
+                || floodIn[gridIndex(s.cx, s.cy, s.cz)] != 0;
     }
 
     private void floodOpened(Sect s) {
         floodWant = true;
-        if (floodValid && floodIn.length == grid.length && floodIn[gridIndex(s.cx, s.cy, s.cz)] != 0) {
+        if (floodValid
+                && floodIn.length == grid.length
+                && floodIn[gridIndex(s.cx, s.cy, s.cz)] != 0) {
             staleUntil = floodStarted + 1;
         }
     }
@@ -1733,7 +1887,10 @@ public final class Terrain {
             if (cnt[l] > cmdCap[l]) {
                 cmdCap[l] = cnt[l] + cnt[l] / 4 + 64;
                 GL15.glBindBuffer(Gpu.INDIRECT, cmdBuf[l]);
-                GL15.glBufferData(Gpu.INDIRECT, (long) cmdCap[l] * cmdStride * (compact ? BANDS : 1), Gpu.DYNAMIC);
+                GL15.glBufferData(
+                        Gpu.INDIRECT,
+                        (long) cmdCap[l] * cmdStride * (compact ? BANDS : 1),
+                        Gpu.DYNAMIC);
                 GL15.glBindBuffer(Gpu.INDIRECT, 0);
             }
         }
@@ -1810,7 +1967,11 @@ public final class Terrain {
         return true;
     }
 
-    private int preCullFrame = Integer.MIN_VALUE, preCamFrame = Integer.MIN_VALUE, preIx, preIy, preIz;
+    private int preCullFrame = Integer.MIN_VALUE,
+            preCamFrame = Integer.MIN_VALUE,
+            preIx,
+            preIy,
+            preIz;
     private float preFx, preFy, preFz;
     private final float[] preVp = new float[16];
     private final int[] preN = new int[3];
@@ -1844,7 +2005,8 @@ public final class Terrain {
             if (occFrame == drawFrame - 1) {
                 dev.apex.gl.Brk.barrier(0x2000);
             }
-            final int prevBuf = (drawFrame & 1) == 0 ? visB : visA, curBuf = prevBuf == visA ? visB : visA;
+            final int prevBuf = (drawFrame & 1) == 0 ? visB : visA,
+                    curBuf = prevBuf == visA ? visB : visA;
             GL15.glBindBuffer(Gpu.SSBO, countBuf);
             COUNT_ZERO3.clear();
             GL15.glBufferSubData(Gpu.SSBO, 0L, COUNT_ZERO3);
@@ -1862,7 +2024,20 @@ public final class Terrain {
                 if (n > 0) {
                     cullSame = !firstL;
                     cullHold = l != lastL;
-                    cullAt(l, 3, prevBuf, curBuf, ix, iy, iz, fx, fy, fz, n, false, (long) l * COUNT_STRIDE);
+                    cullAt(
+                            l,
+                            3,
+                            prevBuf,
+                            curBuf,
+                            ix,
+                            iy,
+                            iz,
+                            fx,
+                            fy,
+                            fz,
+                            n,
+                            false,
+                            (long) l * COUNT_STRIDE);
                     firstL = false;
                 }
             }
@@ -1877,11 +2052,14 @@ public final class Terrain {
         } catch (Throwable t) {
             gpuDead = true;
             GL20.glUseProgram(0);
-            dev.apex.Apex.LOG.warn("terrain: GPU culling before the frame failed and is switched off ({})", t.toString());
+            dev.apex.Apex.LOG.warn(
+                    "terrain: GPU culling before the frame failed and is switched off ({})",
+                    t.toString());
         }
     }
 
-    private void preSort(double x, double y, double z, int ix, int iy, int iz, float fx, float fy, float fz) {
+    private void preSort(
+            double x, double y, double z, int ix, int iy, int iz, float fx, float fy, float fz) {
         sortFrame = Integer.MIN_VALUE;
         if (sortProg == 0) {
             return;
@@ -1907,8 +2085,14 @@ public final class Terrain {
             final long[] key = keyBuf;
             final float fog2 = fogCull2Now;
             final double kx = x - keyX, ky = y - keyY, kz = z - keyZ;
-            final boolean keep = keyAge < 6 && keyVer == transVer && keyM == m && keyEpoch == sortEpoch && keyFog == fog2 && kx * kx + ky * ky + kz * kz < 0.0625
-                    && Arrays.equals(vp, 0, 12, keyVp, 0, 12);
+            final boolean keep =
+                    keyAge < 6
+                            && keyVer == transVer
+                            && keyM == m
+                            && keyEpoch == sortEpoch
+                            && keyFog == fog2
+                            && kx * kx + ky * ky + kz * kz < 0.0625
+                            && Arrays.equals(vp, 0, 12, keyVp, 0, 12);
             int n;
             if (keep) {
                 n = keyN;
@@ -1917,8 +2101,13 @@ public final class Terrain {
                 n = 0;
                 for (int i = 0; i < m; i++) {
                     final Sect s = transList.get(i);
-                    if (s.transCount == 0 || !reached(s) || (long) s.page * Arena.PAGE_QUADS + s.first[TRANS] + s.transCount > quadsCap) continue;
-                    final float ox = (float) (s.cx * 16 - x), oy = (float) (s.cy * 16 - y), oz = (float) (s.cz * 16 - z);
+                    if (s.transCount == 0
+                            || !reached(s)
+                            || (long) s.page * Arena.PAGE_QUADS + s.first[TRANS] + s.transCount
+                                    > quadsCap) continue;
+                    final float ox = (float) (s.cx * 16 - x),
+                            oy = (float) (s.cy * 16 - y),
+                            oz = (float) (s.cz * 16 - z);
                     if (!box(ox, oy, oz) || fogged(ox, oy, oz, fog2)) continue;
                     final float dx = ox + 8, dy = oy + 8, dz = oz + 8;
                     key[n++] = (long) Float.floatToIntBits(dx * dx + dy * dy + dz * dz) << 32 | i;
@@ -1942,7 +2131,10 @@ public final class Terrain {
             }
             if (sortCounts.capacity() < n) {
                 sortCounts = Gpu.ints(Integer.highestOneBit(n) << 1);
-                sortOffsets = java.nio.ByteBuffer.allocateDirect((Integer.highestOneBit(n) << 1) * 8).order(java.nio.ByteOrder.nativeOrder()).asLongBuffer();
+                sortOffsets =
+                        java.nio.ByteBuffer.allocateDirect((Integer.highestOneBit(n) << 1) * 8)
+                                .order(java.nio.ByteOrder.nativeOrder())
+                                .asLongBuffer();
             }
             if (sortStage.capacity() < n * 4) {
                 sortStage = Gpu.ints(Integer.highestOneBit(n * 4) << 1);
@@ -1955,7 +2147,8 @@ public final class Terrain {
             for (int k = n - 1; k >= 0; k--) {
                 final Sect s = transList.get((int) key[k]);
                 final int first = s.page * Arena.PAGE_QUADS + s.first[TRANS], cnt = s.transCount;
-                final boolean fresh = s.sortEpoch != sortEpoch || s.sortFirst != first || s.sortCount != cnt;
+                final boolean fresh =
+                        s.sortEpoch != sortEpoch || s.sortFirst != first || s.sortCount != cnt;
                 boolean resort = false;
                 if (!fresh) {
                     final double cdx = x - s.sortX, cdy = y - s.sortY, cdz = z - s.sortZ;
@@ -2011,7 +2204,9 @@ public final class Terrain {
             sortFrame = Integer.MIN_VALUE;
             GL30.glBindBufferBase(Gpu.SSBO, 0, 0);
             GL30.glBindBufferBase(Gpu.SSBO, 1, 0);
-            dev.apex.Apex.LOG.warn("terrain: GPU sorting of translucent quads failed and is off ({}); translucent layers as before", t.toString());
+            dev.apex.Apex.LOG.warn(
+                    "terrain: GPU sorting of translucent quads failed and is off ({}); translucent layers as before",
+                    t.toString());
         }
     }
 
@@ -2023,7 +2218,10 @@ public final class Terrain {
     private final float[] keyVp = new float[12];
     private int sortEpoch = 1, sortN;
     private IntBuffer sortCounts = Gpu.ints(1024);
-    private java.nio.LongBuffer sortOffsets = java.nio.ByteBuffer.allocateDirect(8 * 1024).order(java.nio.ByteOrder.nativeOrder()).asLongBuffer();
+    private java.nio.LongBuffer sortOffsets =
+            java.nio.ByteBuffer.allocateDirect(8 * 1024)
+                    .order(java.nio.ByteOrder.nativeOrder())
+                    .asLongBuffer();
 
     private boolean drawSorted(int ix, int iy, int iz, float fx, float fy, float fz) {
         if (sortFrame != drawFrame || !preCamSame(ix, iy, iz, fx, fy, fz)) {
@@ -2038,7 +2236,9 @@ public final class Terrain {
             Indexed.multiDrawAt(GL11.GL_TRIANGLES, sortCounts, sortOffsets, sortN);
         } catch (Throwable t) {
             sortProg = 0;
-            dev.apex.Apex.LOG.warn("terrain: drawing the GPU-sorted translucent quads failed ({}); translucent layers as before", t.toString());
+            dev.apex.Apex.LOG.warn(
+                    "terrain: drawing the GPU-sorted translucent quads failed ({}); translucent layers as before",
+                    t.toString());
         }
         if (indexed) {
             Indexed.bind();
@@ -2068,7 +2268,8 @@ public final class Terrain {
         }
         occAt = now;
         try {
-            final boolean wasCull = dev.apex.misc.LegionState.cull, wasMask = dev.apex.misc.LegionState.depthMask;
+            final boolean wasCull = dev.apex.misc.LegionState.cull,
+                    wasMask = dev.apex.misc.LegionState.depthMask;
             final int wasFunc = dev.apex.misc.LegionState.depthFunc;
             com.mojang.blaze3d.platform.GlStateManager.colorMask(false, false, false, false);
             com.mojang.blaze3d.platform.GlStateManager.depthMask(false);
@@ -2100,7 +2301,8 @@ public final class Terrain {
             occFrame = drawFrame;
         } catch (Throwable t) {
             occProg = 0;
-            dev.apex.Apex.LOG.warn("terrain: the occlusion test failed and is off ({})", t.toString());
+            dev.apex.Apex.LOG.warn(
+                    "terrain: the occlusion test failed and is off ({})", t.toString());
         }
     }
 
@@ -2133,10 +2335,13 @@ public final class Terrain {
             if (e == null || mc.world == null) {
                 return Integer.MIN_VALUE;
             }
-            final net.minecraft.block.Block b = net.minecraft.client.render.Camera.getBlockInside(mc.world, e, 1.0F);
+            final net.minecraft.block.Block b =
+                    net.minecraft.client.render.Camera.getBlockInside(mc.world, e, 1.0F);
             int k = System.identityHashCode(b.getMaterial());
             if (e instanceof net.minecraft.entity.living.LivingEntity
-                    && ((net.minecraft.entity.living.LivingEntity) e).hasStatusEffect(net.minecraft.entity.living.effect.StatusEffect.BLINDNESS)) {
+                    && ((net.minecraft.entity.living.LivingEntity) e)
+                            .hasStatusEffect(
+                                    net.minecraft.entity.living.effect.StatusEffect.BLINDNESS)) {
                 k ^= 0x5A5A5A5A;
             }
             return k;
@@ -2159,7 +2364,8 @@ public final class Terrain {
         if (preCamFrame != drawFrame) {
             return false;
         }
-        if (Math.abs((ix - preIx) + (fx - preFx)) > 1.0e-3F || Math.abs((iy - preIy) + (fy - preFy)) > 1.0e-3F
+        if (Math.abs((ix - preIx) + (fx - preFx)) > 1.0e-3F
+                || Math.abs((iy - preIy) + (fy - preFy)) > 1.0e-3F
                 || Math.abs((iz - preIz) + (fz - preFz)) > 1.0e-3F) {
             return false;
         }
@@ -2209,7 +2415,8 @@ public final class Terrain {
             return;
         }
         host.viewport(wh);
-        final int prevBuf = (drawFrame & 1) == 0 ? visB : visA, curBuf = prevBuf == visA ? visB : visA;
+        final int prevBuf = (drawFrame & 1) == 0 ? visB : visA,
+                curBuf = prevBuf == visA ? visB : visA;
         if (gpuLean) {
             cull(l, 3, prevBuf, curBuf, ix, iy, iz, fx, fy, fz, n);
             if (l == 0) {
@@ -2271,7 +2478,8 @@ public final class Terrain {
             final int b = GL15.glGenBuffers();
             GL15.glBindBuffer(36662, b);
             GL44.glBufferStorage(36662, bytes, 0x1 | 0x40 | 0x80);
-            final java.nio.ByteBuffer m = GL30.glMapBufferRange(36662, 0L, bytes, 0x1 | 0x40 | 0x80, null);
+            final java.nio.ByteBuffer m =
+                    GL30.glMapBufferRange(36662, 0L, bytes, 0x1 | 0x40 | 0x80, null);
             GL15.glBindBuffer(36662, 0);
             if (m == null) {
                 dev.apex.gl.Del.buffer(b);
@@ -2284,7 +2492,9 @@ public final class Terrain {
             return true;
         } catch (Throwable t) {
             visOk = false;
-            dev.apex.Apex.LOG.warn("terrain: visibility read-back unavailable ({}); entities and block entities use the frustum only", t.toString());
+            dev.apex.Apex.LOG.warn(
+                    "terrain: visibility read-back unavailable ({}); entities and block entities use the frustum only",
+                    t.toString());
             return false;
         }
     }
@@ -2339,10 +2549,12 @@ public final class Terrain {
         final int e = visHead % VIS_ENTRIES;
         GL15.glBindBuffer(36662, curBuf);
         GL15.glBindBuffer(36663, visRing);
-        dev.apex.gl.Brk.copyBuffer(36662, 36663, 0L, (long) e * visStride * 4L, (long) slotTop * 4L);
+        dev.apex.gl.Brk.copyBuffer(
+                36662, 36663, 0L, (long) e * visStride * 4L, (long) slotTop * 4L);
         if (compact) {
             GL15.glBindBuffer(36662, statsBuf);
-            dev.apex.gl.Brk.copyBuffer(36662, 36663, 0L, ((long) e * visStride + slotCap) * 4L, 20L);
+            dev.apex.gl.Brk.copyBuffer(
+                    36662, 36663, 0L, ((long) e * visStride + slotCap) * 4L, 20L);
         }
         GL15.glBindBuffer(36662, 0);
         GL15.glBindBuffer(36663, 0);
@@ -2401,12 +2613,18 @@ public final class Terrain {
         }
     }
 
-    public boolean visible(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
+    public boolean visible(
+            double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
         if ((!gpuDrawn) || visReads < 3) {
             return true;
         }
         final double ex = camX, ey = camY, ez = camZ;
-        if (minX - 2 <= ex && ex <= maxX + 2 && minY - 2 <= ey && ey <= maxY + 2 && minZ - 2 <= ez && ez <= maxZ + 2) {
+        if (minX - 2 <= ex
+                && ex <= maxX + 2
+                && minY - 2 <= ey
+                && ey <= maxY + 2
+                && minZ - 2 <= ez
+                && ez <= maxZ + 2) {
             return true;
         }
         final int x0 = (int) Math.floor(minX) >> 4, x1 = (int) Math.floor(maxX) >> 4;
@@ -2440,12 +2658,35 @@ public final class Terrain {
         return t != null && t.slot >= 0 && visMask[t.slot] != 0;
     }
 
-    private void cull(int l, int mode, int prevBuf, int curBuf, int ix, int iy, int iz, float fx, float fy, float fz, int n) {
+    private void cull(
+            int l,
+            int mode,
+            int prevBuf,
+            int curBuf,
+            int ix,
+            int iy,
+            int iz,
+            float fx,
+            float fy,
+            float fz,
+            int n) {
         cullAt(l, mode, prevBuf, curBuf, ix, iy, iz, fx, fy, fz, n, true, 0L);
     }
 
-    private void cullAt(int l, int mode, int prevBuf, int curBuf, int ix, int iy, int iz, float fx, float fy, float fz, int n,
-            boolean zero, long countAt) {
+    private void cullAt(
+            int l,
+            int mode,
+            int prevBuf,
+            int curBuf,
+            int ix,
+            int iy,
+            int iz,
+            float fx,
+            float fy,
+            float fz,
+            int n,
+            boolean zero,
+            long countAt) {
         if (!cullSame) {
             GL20.glUseProgram(cullProg);
             f16.clear();
@@ -2463,7 +2704,13 @@ public final class Terrain {
             GL20.glUniform1i(cHz, 13);
             GL20.glUniform1f(cFogCull, fogCull2Now);
             final boolean occOk = occProg != 0 && occBuf != 0 && occFrame != Integer.MIN_VALUE;
-            GL20.glUniform1i(cOccOn, !occOk ? 0 : occFrame == drawFrame - 1 ? 2 : System.nanoTime() - occAt < 50_000_000L ? 1 : 0);
+            GL20.glUniform1i(
+                    cOccOn,
+                    !occOk
+                            ? 0
+                            : occFrame == drawFrame - 1
+                                    ? 2
+                                    : System.nanoTime() - occAt < 50_000_000L ? 1 : 0);
             GL30.glUniform1ui(cOccFrame, occFrame);
             GL20.glUniform1f(cBand, BANDS / (radius * 16.0F + 16.0F));
             GL20.glUniform1f(cNear2, OCC_NEAR2);
@@ -2585,8 +2832,13 @@ public final class Terrain {
     private boolean box(float ox, float oy, float oz) {
         final float mx = ox - 1, my = oy - 1, mz = oz - 1;
         for (int p = 0; p < 6; p++) {
-            final float a = planes[p * 4], b = planes[p * 4 + 1], c = planes[p * 4 + 2], d = planes[p * 4 + 3];
-            final float px = a >= 0 ? mx + 18 : mx, py = b >= 0 ? my + 18 : my, pz = c >= 0 ? mz + 18 : mz;
+            final float a = planes[p * 4],
+                    b = planes[p * 4 + 1],
+                    c = planes[p * 4 + 2],
+                    d = planes[p * 4 + 3];
+            final float px = a >= 0 ? mx + 18 : mx,
+                    py = b >= 0 ? my + 18 : my,
+                    pz = c >= 0 ? mz + 18 : mz;
             if (a * px + b * py + c * pz + d < 0) {
                 return false;
             }
@@ -2619,8 +2871,16 @@ public final class Terrain {
     private int cullAudit, cullPageVer = -1, pageVer, cullGen;
 
     private void cullVisible(double x, double y, double z) {
-        final boolean same = cullEpoch == epoch && cullLive == live.size() && cullLiveVer == liveVer && cullPageVer == pageVer && cullFog == fogCull2Now && cullX == x && cullY == y && cullZ == z
-                && Arrays.equals(cullVp, vp);
+        final boolean same =
+                cullEpoch == epoch
+                        && cullLive == live.size()
+                        && cullLiveVer == liveVer
+                        && cullPageVer == pageVer
+                        && cullFog == fogCull2Now
+                        && cullX == x
+                        && cullY == y
+                        && cullZ == z
+                        && Arrays.equals(cullVp, vp);
         final boolean audit = same && (++cullAudit & 255) == 0;
         if (same && !audit) {
             return;
@@ -2637,17 +2897,25 @@ public final class Terrain {
         int n = 0;
         for (int i = 0; i < m; i++) {
             final Sect s = live.get(i);
-            final float ox = (float) (s.cx * 16 - x), oy = (float) (s.cy * 16 - y), oz = (float) (s.cz * 16 - z);
+            final float ox = (float) (s.cx * 16 - x),
+                    oy = (float) (s.cy * 16 - y),
+                    oz = (float) (s.cz * 16 - z);
             final float mx = ox - 1, my = oy - 1, mz = oz - 1;
             boolean in = true;
             for (int q = 0; q < 24; q += 4) {
                 final float a = pl[q], b = pl[q + 1], c = pl[q + 2];
-                if (a * (a >= 0 ? mx + 18 : mx) + b * (b >= 0 ? my + 18 : my) + c * (c >= 0 ? mz + 18 : mz) + pl[q + 3] < 0) {
+                if (a * (a >= 0 ? mx + 18 : mx)
+                                + b * (b >= 0 ? my + 18 : my)
+                                + c * (c >= 0 ? mz + 18 : mz)
+                                + pl[q + 3]
+                        < 0) {
                     in = false;
                     break;
                 }
             }
-            if (!in || flood && fin[colSlot(s.cx, s.cz) * sy + s.cy] == 0 || fogged(ox, oy, oz, fog2)) {
+            if (!in
+                    || flood && fin[colSlot(s.cx, s.cz) * sy + s.cy] == 0
+                    || fogged(ox, oy, oz, fog2)) {
                 continue;
             }
             cullList[n] = s;
@@ -2669,7 +2937,9 @@ public final class Terrain {
         System.arraycopy(vp, 0, cullVp, 0, 16);
     }
 
-    private final IntBuffer[] cmdF = new IntBuffer[3], cmdC = new IntBuffer[3], cmdB = new IntBuffer[3];
+    private final IntBuffer[] cmdF = new IntBuffer[3],
+            cmdC = new IntBuffer[3],
+            cmdB = new IntBuffer[3];
     private final int[] cmdN = new int[3], cmdQ = new int[3], cmdGen = {-1, -1, -1};
 
     private void drawCpu(int layer, double x, double y, double z) {
@@ -2757,13 +3027,14 @@ public final class Terrain {
                 return;
             } catch (Throwable t) {
                 cpuIndexed = false;
-                dev.apex.Apex.LOG.warn("terrain: indexed drawing failed ({}); the CPU path draws 6 vertices per quad", t.toString());
+                dev.apex.Apex.LOG.warn(
+                        "terrain: indexed drawing failed ({}); the CPU path draws 6 vertices per quad",
+                        t.toString());
             }
         }
         GL20.glUniform1i(uIndexed, 0);
         GL14.glMultiDrawArrays(GL11.GL_TRIANGLES, f, c);
     }
-
 
     private int compactIdleUntil;
     private final int[] fragStats = new int[5];
@@ -2772,7 +3043,9 @@ public final class Terrain {
 
     private void compactStep() {
         final long now = System.nanoTime();
-        if (frame < compactIdleUntil || now - compactAt < 50_000_000L || arena.fragmentation(fragStats)[1] <= 1) {
+        if (frame < compactIdleUntil
+                || now - compactAt < 50_000_000L
+                || arena.fragmentation(fragStats)[1] <= 1) {
             return;
         }
         compactAt = now;
@@ -2781,7 +3054,12 @@ public final class Terrain {
             Sect top = null;
             for (int i = 0, m = live.size(); i < m; i++) {
                 final Sect s = live.get(i);
-                if (s.page >= 0 && s.twin == null && !s.dead && s.state == READY && (top == null || s.page > top.page) && (compactSkip < 0 || s.page < compactSkip)) {
+                if (s.page >= 0
+                        && s.twin == null
+                        && !s.dead
+                        && s.state == READY
+                        && (top == null || s.page > top.page)
+                        && (compactSkip < 0 || s.page < compactSkip)) {
                     top = s;
                 }
             }
@@ -2806,9 +3084,19 @@ public final class Terrain {
 
     private int compactSkip = -1;
 
-
-    private void drawTranslucent(double x, double y, double z, FloatBuffer mv, FloatBuffer proj, int ix, int iy, int iz, float fx, float fy,
-            float fz, int fogMode) {
+    private void drawTranslucent(
+            double x,
+            double y,
+            double z,
+            FloatBuffer mv,
+            FloatBuffer proj,
+            int ix,
+            int iy,
+            int iz,
+            float fx,
+            float fy,
+            float fz,
+            int fogMode) {
         final int m = live.size();
         if (drawKeyBuf.length < m) {
             drawKeyBuf = new long[Integer.highestOneBit(m) << 1];
@@ -2818,7 +3106,9 @@ public final class Terrain {
         for (int i = 0; i < m; i++) {
             final Sect s = live.get(i);
             if (s.transCount == 0 || !reached(s)) continue;
-            final float ox = (float) (s.cx * 16 - x), oy = (float) (s.cy * 16 - y), oz = (float) (s.cz * 16 - z);
+            final float ox = (float) (s.cx * 16 - x),
+                    oy = (float) (s.cy * 16 - y),
+                    oz = (float) (s.cz * 16 - z);
             if (!box(ox, oy, oz)) continue;
             final float dx = ox + 8, dy = oy + 8, dz = oz + 8;
             key[n++] = (long) Float.floatToIntBits(dx * dx + dy * dy + dz * dz) << 32 | i;
@@ -2892,8 +3182,10 @@ public final class Terrain {
                 tunePhase = 1;
                 tuneUntil = now + 300_000_000L;
             } else {
-                final double lean = tuneCnt[1] > 60 ? (double) tuneAcc[1] / tuneCnt[1] / 1.0e6 : Double.NaN;
-                final double cpu = tuneCnt[2] > 60 ? (double) tuneAcc[2] / tuneCnt[2] / 1.0e6 : Double.NaN;
+                final double lean =
+                        tuneCnt[1] > 60 ? (double) tuneAcc[1] / tuneCnt[1] / 1.0e6 : Double.NaN;
+                final double cpu =
+                        tuneCnt[2] > 60 ? (double) tuneAcc[2] / tuneCnt[2] / 1.0e6 : Double.NaN;
                 int best = tuneChosen;
                 if (Double.isNaN(lean) || Double.isNaN(cpu)) {
                     best = 1;
@@ -2945,7 +3237,11 @@ public final class Terrain {
         final boolean planesOk = planesFrame != 0 && drawFrame - planesFrame <= 1;
         for (int i = 0, m = beSects.size(); i < m; i++) {
             final Sect s = beSects.get(i);
-            if (planesOk && !box((float) (s.cx * 16 - planeX), (float) (s.cy * 16 - planeY), (float) (s.cz * 16 - planeZ))) {
+            if (planesOk
+                    && !box(
+                            (float) (s.cx * 16 - planeX),
+                            (float) (s.cy * 16 - planeY),
+                            (float) (s.cz * 16 - planeZ))) {
                 continue;
             }
             if (!seenNear(s)) {
@@ -2961,7 +3257,9 @@ public final class Terrain {
         if ((!gpuDrawn) || visReads < 3) {
             return true;
         }
-        final double dx = s.cx * 16 + 8 - camX, dy = s.cy * 16 + 8 - camY, dz = s.cz * 16 + 8 - camZ;
+        final double dx = s.cx * 16 + 8 - camX,
+                dy = s.cy * 16 + 8 - camY,
+                dz = s.cz * 16 + 8 - camZ;
         if (dx * dx + dy * dy + dz * dz < 24.0 * 24.0) {
             return true;
         }
@@ -2985,10 +3283,29 @@ public final class Terrain {
                 tris += 2L * s.quads;
             }
         }
-        final String path = gpuDrawn ? (compact ? "GPU frustum + Hi-Z, counted indirect draw" : "GPU frustum + Hi-Z, indirect draw") : "CPU multi-draw";
-        return "Nyxel terrain: " + drawn + "/" + live.size() + " sections drawn, " + (queue.size() + snapsLeft) + " queued, " + (tris / 1000L) + "k tris, arena "
-                + (arena == null ? 0 : arena.usedPages() * Arena.PAGE_BYTES >> 20) + "/" + (arena == null ? 0 : arena.bytes() >> 20) + " MB, "
-                + workers.length + " mesh threads, " + path + (", caves " + floodCulled + " out");
+        final String path =
+                gpuDrawn
+                        ? (compact
+                                ? "GPU frustum + Hi-Z, counted indirect draw"
+                                : "GPU frustum + Hi-Z, indirect draw")
+                        : "CPU multi-draw";
+        return "Nyxel terrain: "
+                + drawn
+                + "/"
+                + live.size()
+                + " sections drawn, "
+                + (queue.size() + snapsLeft)
+                + " queued, "
+                + (tris / 1000L)
+                + "k tris, arena "
+                + (arena == null ? 0 : arena.usedPages() * Arena.PAGE_BYTES >> 20)
+                + "/"
+                + (arena == null ? 0 : arena.bytes() >> 20)
+                + " MB, "
+                + workers.length
+                + " mesh threads, "
+                + path
+                + (", caves " + floodCulled + " out");
     }
 
     public int pending() {
@@ -2998,6 +3315,7 @@ public final class Terrain {
     public static final class Snap {
         public static final int STRIDE = 6 + 42;
         public int vertTex, pageTex, n;
+
         public void acquire() {
             owner.arena.pin();
         }
@@ -3018,7 +3336,11 @@ public final class Terrain {
             return null;
         }
         final Snap old = snap;
-        if (old != null && old.epoch == epoch && old.owner == this && old.vertTex == arena.vertTex && old.pageTex == arena.pageTex) {
+        if (old != null
+                && old.epoch == epoch
+                && old.owner == this
+                && old.vertTex == arena.vertTex
+                && old.pageTex == arena.pageTex) {
             return old;
         }
         final Snap n = new Snap();
@@ -3118,7 +3440,8 @@ public final class Terrain {
         epoch++;
     }
 
-    // ---- measuring (/nyxelbench): terrain GPU time from timestamp queries, read three frames late; nothing exists while idle
+    // ---- measuring (/nyxelbench): terrain GPU time from timestamp queries, read three frames
+    // late; nothing exists while idle
 
     private GpuTimer timer;
     private boolean timing, timerFailed;

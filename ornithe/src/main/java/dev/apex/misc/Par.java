@@ -11,7 +11,10 @@ public final class Par {
     private static Fork fork() {
         if (!checked) {
             checked = true;
-            final int helpers = Integer.getInteger("nyxel.parHelpers", Math.min(3, Runtime.getRuntime().availableProcessors() - 2));
+            final int helpers =
+                    Integer.getInteger(
+                            "nyxel.parHelpers",
+                            Math.min(3, Runtime.getRuntime().availableProcessors() - 2));
             if (helpers >= 1) {
                 fork = new Fork(helpers, "Nyxel-Par");
             }

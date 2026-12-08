@@ -9,8 +9,11 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(WorldRenderer.class)
 public abstract class MiningOverlayMixin {
-    @Redirect(method = "renderMiningProgress(Lcom/mojang/blaze3d/vertex/Tessellator;Lcom/mojang/blaze3d/vertex/BufferBuilder;Lnet/minecraft/entity/Entity;F)V",
-            at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/Tessellator;end()V"), require = 0)
+    @Redirect(
+            method =
+                    "renderMiningProgress(Lcom/mojang/blaze3d/vertex/Tessellator;Lcom/mojang/blaze3d/vertex/BufferBuilder;Lnet/minecraft/entity/Entity;F)V",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/Tessellator;end()V"),
+            require = 0)
     private void apex$legion(Tessellator t) {
         if (Legion.on() && Legion.dynamicMining(t.getBuilder())) {
             t.getBuilder().end();

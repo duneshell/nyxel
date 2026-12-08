@@ -1,7 +1,5 @@
 package dev.apex.misc;
 
-import dev.apex.Apex;
-
 public final class ReplayGame {
     private ReplayGame() {}
 
@@ -79,12 +77,16 @@ public final class ReplayGame {
         return lastSkipped;
     }
 
-    static void publish(Object[] refs, Tableau.Shadow[] sh, boolean[] drewIt, int count, int[] skipped) {
+    static void publish(
+            Object[] refs, Tableau.Shadow[] sh, boolean[] drewIt, int count, int[] skipped) {
         final long now = System.nanoTime();
         final int[] good = new int[count];
         int g = 0;
         for (int i = 0; i < count; i++) {
-            if (refs[i] instanceof net.minecraft.entity.living.LivingEntity && drewIt[i] && sh[i] != null && sh[i].extras == null) {
+            if (refs[i] instanceof net.minecraft.entity.living.LivingEntity
+                    && drewIt[i]
+                    && sh[i] != null
+                    && sh[i].extras == null) {
                 good[g++] = ((net.minecraft.entity.Entity) refs[i]).getNetworkId();
             }
         }
@@ -98,7 +100,8 @@ public final class ReplayGame {
         final int[] ids = new int[skipped.length];
         int n = 0;
         for (int i = 0; i < count; i++) {
-            if (refs[i] instanceof net.minecraft.entity.living.LivingEntity && !(drewIt[i] && sh[i] != null && sh[i].extras == null)) {
+            if (refs[i] instanceof net.minecraft.entity.living.LivingEntity
+                    && !(drewIt[i] && sh[i] != null && sh[i].extras == null)) {
                 final int id = ((net.minecraft.entity.Entity) refs[i]).getNetworkId();
                 if (java.util.Arrays.binarySearch(skipped, id) >= 0 && n < ids.length) {
                     ids[n++] = id;

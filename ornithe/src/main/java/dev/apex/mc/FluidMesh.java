@@ -46,13 +46,27 @@ final class FluidMesh {
         return b instanceof LiquidBlock && b.getClass().getName().startsWith("net.minecraft.");
     }
 
-    private void vertex(double x, double y, double z, float r, float g, float b, float u, float v, int ag, int ah) {
+    private void vertex(
+            double x,
+            double y,
+            double z,
+            float r,
+            float g,
+            float b,
+            float u,
+            float v,
+            int ag,
+            int ah) {
         final int o = vertices * VERT;
         final int[] a = out;
         a[o] = Float.floatToRawIntBits((float) (x + offX));
         a[o + 1] = Float.floatToRawIntBits((float) (y + offY));
         a[o + 2] = Float.floatToRawIntBits((float) (z + offZ));
-        a[o + 3] = 255 << 24 | ((int) (b * 255.0F) & 255) << 16 | ((int) (g * 255.0F) & 255) << 8 | (int) (r * 255.0F) & 255;
+        a[o + 3] =
+                255 << 24
+                        | ((int) (b * 255.0F) & 255) << 16
+                        | ((int) (g * 255.0F) & 255) << 8
+                        | (int) (r * 255.0F) & 255;
         a[o + 4] = Float.floatToRawIntBits(u);
         a[o + 5] = Float.floatToRawIntBits(v);
         a[o + 6] = (ag & 0xFFFF) << 16 | ah & 0xFFFF;
@@ -99,7 +113,9 @@ final class FluidMesh {
         final Material mat = block.getMaterial();
         final TextureAtlasSprite[] spr = mat == Material.LAVA ? lava : water;
         final int tint = block.getColor(world, p.set(x, y, z));
-        final float cr = (tint >> 16 & 0xFF) / 255.0F, cg = (tint >> 8 & 0xFF) / 255.0F, cb = (tint & 0xFF) / 255.0F;
+        final float cr = (tint >> 16 & 0xFF) / 255.0F,
+                cg = (tint >> 8 & 0xFF) / 255.0F,
+                cb = (tint & 0xFF) / 255.0F;
         final boolean up = block.shouldRenderFace(world, p.set(x, y + 1, z), Direction.UP);
         final boolean down = block.shouldRenderFace(world, p.set(x, y - 1, z), Direction.DOWN);
         side[0] = block.shouldRenderFace(world, p.set(x, y, z - 1), Direction.NORTH);
@@ -166,7 +182,10 @@ final class FluidMesh {
             }
         }
         if (down) {
-            final float t = spr[0].getUMin(), u = spr[0].getUMax(), w = spr[0].getVMin(), yy = spr[0].getVMax();
+            final float t = spr[0].getUMin(),
+                    u = spr[0].getUMax(),
+                    w = spr[0].getVMin(),
+                    yy = spr[0].getVMax();
             final int lb = light(world, x, y - 1, z);
             final int ag = lb >> 16 & 65535, ah = lb & 65535;
             vertex(d, e, r + 1.0, half, half, half, t, yy, ag, ah);
@@ -212,7 +231,9 @@ final class FluidMesh {
             }
             final TextureAtlasSprite sp = spr[1];
             final float u0 = sp.getU(0.0), u1 = sp.getU(8.0);
-            final float va = sp.getV((1.0F - ha) * 16.0F * 0.5F), vb = sp.getV((1.0F - hb) * 16.0F * 0.5F), vc = sp.getV(8.0);
+            final float va = sp.getV((1.0F - ha) * 16.0F * 0.5F),
+                    vb = sp.getV((1.0F - hb) * 16.0F * 0.5F),
+                    vc = sp.getV(8.0);
             final int lc = light(world, x + dx, y, z + dz);
             final int ag = lc >> 16 & 65535, ah = lc & 65535;
             final float shade = dir < 2 ? k8 : k6;

@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tessellator;
-import dev.apex.ApexConfig;
 import dev.apex.misc.Props;
 import net.minecraft.client.render.entity.ArrowRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
@@ -23,9 +22,13 @@ public abstract class ArrowRendererMixin extends EntityRenderer<ArrowEntity> {
         super(d);
     }
 
-    @Inject(method = "render(Lnet/minecraft/entity/projectile/ArrowEntity;DDDFF)V", at = @At("HEAD"),
-            cancellable = true, require = 0)
-    private void apex$arrow(ArrowEntity a, double d, double e, double f, float g, float h, CallbackInfo ci) {
+    @Inject(
+            method = "render(Lnet/minecraft/entity/projectile/ArrowEntity;DDDFF)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
+    private void apex$arrow(
+            ArrowEntity a, double d, double e, double f, float g, float h, CallbackInfo ci) {
         ci.cancel();
         this.bindTexture(a);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -85,13 +88,18 @@ public abstract class ArrowRendererMixin extends EntityRenderer<ArrowEntity> {
         if (apex$mesh == null) {
             final float p = 5 / 32.0F, q = 10 / 32.0F, tv = 0.15625F;
             final float[] a = {
-                -7, -2, -2, 0, p, 1, 0, 0,  -7, -2, 2, tv, p, 1, 0, 0,  -7, 2, 2, tv, q, 1, 0, 0,  -7, 2, -2, 0, q, 1, 0, 0,
-                -7, 2, -2, 0, p, -1, 0, 0,  -7, 2, 2, tv, p, -1, 0, 0,  -7, -2, 2, tv, q, -1, 0, 0,  -7, -2, -2, 0, q, -1, 0, 0};
+                -7, -2, -2, 0, p, 1, 0, 0, -7, -2, 2, tv, p, 1, 0, 0, -7, 2, 2, tv, q, 1, 0, 0, -7,
+                        2, -2, 0, q, 1, 0, 0,
+                -7, 2, -2, 0, p, -1, 0, 0, -7, 2, 2, tv, p, -1, 0, 0, -7, -2, 2, tv, q, -1, 0, 0,
+                        -7, -2, -2, 0, q, -1, 0, 0
+            };
             final float[] o = java.util.Arrays.copyOf(a, 8 * 4 * 6);
             for (int u = 0; u < 4; u++) {
                 final double r = Math.toRadians(90.0 * (u + 1));
                 final float c = (float) Math.cos(r), s = (float) Math.sin(r);
-                final float[] f = {-8, -2, 0, 0, 0, 8, -2, 0, 0.5F, 0, 8, 2, 0, 0.5F, p, -8, 2, 0, 0, p};
+                final float[] f = {
+                    -8, -2, 0, 0, 0, 8, -2, 0, 0.5F, 0, 8, 2, 0, 0.5F, p, -8, 2, 0, 0, p
+                };
                 for (int v = 0; v < 4; v++) {
                     final int at = 64 + u * 32 + v * 8;
                     final float y = f[v * 5 + 1], z = f[v * 5 + 2];

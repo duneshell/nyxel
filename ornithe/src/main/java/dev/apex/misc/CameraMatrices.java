@@ -29,7 +29,10 @@ public final class CameraMatrices {
         }
     }
 
-    private static final FloatBuffer SCRATCH = java.nio.ByteBuffer.allocateDirect(64).order(java.nio.ByteOrder.nativeOrder()).asFloatBuffer();
+    private static final FloatBuffer SCRATCH =
+            java.nio.ByteBuffer.allocateDirect(64)
+                    .order(java.nio.ByteOrder.nativeOrder())
+                    .asFloatBuffer();
 
     public static void read(int pname, FloatBuffer buf) {
         if (buf == null || buf.remaining() < 16 || (pname != 2983 && pname != 2982)) {

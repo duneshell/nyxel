@@ -11,10 +11,22 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(LivingEntityRenderer.class)
 public abstract class HeadYawMixin {
-    @WrapOperation(method = "render(Lnet/minecraft/entity/living/LivingEntity;DDDFF)V", require = 0,
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/entity/LivingEntityRenderer;getRotatedAngle(FFF)F", ordinal = 1))
-    private float nyxel$head(LivingEntityRenderer<?> self, float prev, float cur, float t, Operation<Float> op,
-                             @Local(argsOnly = true) LivingEntity e) {
+    @WrapOperation(
+            method = "render(Lnet/minecraft/entity/living/LivingEntity;DDDFF)V",
+            require = 0,
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/client/render/entity/LivingEntityRenderer;getRotatedAngle(FFF)F",
+                            ordinal = 1))
+    private float nyxel$head(
+            LivingEntityRenderer<?> self,
+            float prev,
+            float cur,
+            float t,
+            Operation<Float> op,
+            @Local(argsOnly = true) LivingEntity e) {
         return NetLerp.headYaw(e, op.call(self, prev, cur, t));
     }
 }

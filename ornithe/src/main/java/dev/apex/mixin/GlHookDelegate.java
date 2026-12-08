@@ -1,14 +1,14 @@
 package dev.apex.mixin;
 
+import java.util.List;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 import org.spongepowered.asm.mixin.transformer.IMixinTransformer;
 import org.spongepowered.asm.mixin.transformer.ext.IExtensionRegistry;
 import org.spongepowered.asm.transformers.TreeTransformer;
 
-import java.util.List;
-
-public class GlHookDelegate<T extends TreeTransformer & IMixinTransformer> extends TreeTransformer implements IMixinTransformer {
+public class GlHookDelegate<T extends TreeTransformer & IMixinTransformer> extends TreeTransformer
+        implements IMixinTransformer {
     protected T delegate;
 
     @Override
@@ -22,7 +22,8 @@ public class GlHookDelegate<T extends TreeTransformer & IMixinTransformer> exten
     }
 
     @Override
-    public boolean computeFramesForClass(MixinEnvironment mixinEnvironment, String s, ClassNode classNode) {
+    public boolean computeFramesForClass(
+            MixinEnvironment mixinEnvironment, String s, ClassNode classNode) {
         return delegate.computeFramesForClass(mixinEnvironment, s, classNode);
     }
 
@@ -32,7 +33,8 @@ public class GlHookDelegate<T extends TreeTransformer & IMixinTransformer> exten
     }
 
     @Override
-    public boolean transformClass(MixinEnvironment mixinEnvironment, String s, ClassNode classNode) {
+    public boolean transformClass(
+            MixinEnvironment mixinEnvironment, String s, ClassNode classNode) {
         return delegate.transformClass(mixinEnvironment, s, classNode);
     }
 
@@ -41,7 +43,12 @@ public class GlHookDelegate<T extends TreeTransformer & IMixinTransformer> exten
     public boolean couldTransformClass(MixinEnvironment mixinEnvironment, String s) {
         try {
             if (could == null) {
-                could = delegate.getClass().getMethod("couldTransformClass", MixinEnvironment.class, String.class);
+                could =
+                        delegate.getClass()
+                                .getMethod(
+                                        "couldTransformClass",
+                                        MixinEnvironment.class,
+                                        String.class);
             }
             return (Boolean) could.invoke(delegate, mixinEnvironment, s);
         } catch (java.lang.reflect.InvocationTargetException e) {

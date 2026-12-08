@@ -1,14 +1,13 @@
 package dev.apex.misc;
 
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import org.lwjgl.opengl.ARBBufferStorage;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GL44;
 import org.lwjgl.opengl.GLContext;
-
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
 
 public final class PersistRing {
     private static final int SEG = 8;
@@ -65,7 +64,9 @@ public final class PersistRing {
             map.order(ByteOrder.nativeOrder());
         } catch (Throwable t) {
             failed = true;
-            dev.apex.Apex.LOG.warn("persistent stream buffer unavailable, the old upload path is used: {}", t.toString());
+            dev.apex.Apex.LOG.warn(
+                    "persistent stream buffer unavailable, the old upload path is used: {}",
+                    t.toString());
         }
     }
 

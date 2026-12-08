@@ -1,6 +1,5 @@
 package dev.apex.mixin;
 
-import dev.apex.ApexConfig;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LiquidBlock;
@@ -26,7 +25,11 @@ public abstract class BlockScanMixin {
         throw new AssertionError();
     }
 
-    @Inject(method = "containsFireSource(Lnet/minecraft/util/math/Box;)Z", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(
+            method = "containsFireSource(Lnet/minecraft/util/math/Box;)Z",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
     private void apex$fire(Box box, CallbackInfoReturnable<Boolean> cir) {
         final World world = (World) (Object) this;
         if (!world.isClient) {
@@ -57,7 +60,9 @@ public abstract class BlockScanMixin {
                             continue;
                         }
                         final Block block = chunk.getBlockState(pos.set(x, y, z)).getBlock();
-                        if (block == Blocks.FIRE || block == Blocks.FLOWING_LAVA || block == Blocks.LAVA) {
+                        if (block == Blocks.FIRE
+                                || block == Blocks.FLOWING_LAVA
+                                || block == Blocks.LAVA) {
                             found = true;
                             break scan;
                         }
@@ -68,8 +73,12 @@ public abstract class BlockScanMixin {
         cir.setReturnValue(found);
     }
 
-    @Inject(method = "containsMaterial(Lnet/minecraft/util/math/Box;Lnet/minecraft/block/material/Material;)Z", at = @At("HEAD"),
-            cancellable = true, require = 0)
+    @Inject(
+            method =
+                    "containsMaterial(Lnet/minecraft/util/math/Box;Lnet/minecraft/block/material/Material;)Z",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
     private void apex$material(Box box, Material material, CallbackInfoReturnable<Boolean> cir) {
         final World world = (World) (Object) this;
         if ((!world.isClient) || material == Material.AIR) {
@@ -107,9 +116,14 @@ public abstract class BlockScanMixin {
         cir.setReturnValue(false);
     }
 
-    @Inject(method = "applyLiquidDrag(Lnet/minecraft/util/math/Box;Lnet/minecraft/block/material/Material;Lnet/minecraft/entity/Entity;)Z",
-            at = @At("HEAD"), cancellable = true, require = 0)
-    private void apex$drag(Box box, Material material, Entity entity, CallbackInfoReturnable<Boolean> cir) {
+    @Inject(
+            method =
+                    "applyLiquidDrag(Lnet/minecraft/util/math/Box;Lnet/minecraft/block/material/Material;Lnet/minecraft/entity/Entity;)Z",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
+    private void apex$drag(
+            Box box, Material material, Entity entity, CallbackInfoReturnable<Boolean> cir) {
         final World world = (World) (Object) this;
         if ((!world.isClient) || material == Material.AIR) {
             return;
@@ -147,7 +161,8 @@ public abstract class BlockScanMixin {
                     if (block == Blocks.AIR || block.getMaterial() != material) {
                         continue;
                     }
-                    final double surface = y + 1 - LiquidBlock.getHeightLoss(state.get(LiquidBlock.LEVEL));
+                    final double surface =
+                            y + 1 - LiquidBlock.getHeightLoss(state.get(LiquidBlock.LEVEL));
                     if (y1 >= surface) {
                         touched = true;
                         push = block.applyMaterialDrag(world, pos, entity, push);

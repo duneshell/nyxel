@@ -71,7 +71,8 @@ public abstract class HudHoldMixin extends GuiElement {
             if (this.hasCrosshair()) {
                 GlStateManager.blendFuncSeparate(775, 769, 1, 0);
                 GlStateManager.enableAlphaTest();
-                this.drawTexture(window.getWidth() / 2 - 7, window.getHeight() / 2 - 7, 0, 0, 16, 16);
+                this.drawTexture(
+                        window.getWidth() / 2 - 7, window.getHeight() / 2 - 7, 0, 0, 16, 16);
             }
             GlStateManager.blendFuncSeparate(770, 771, 1, 0);
             HudHold.paste(window.getWidth(), window.getHeight());
@@ -83,7 +84,11 @@ public abstract class HudHoldMixin extends GuiElement {
         }
     }
 
-    @Inject(method = "renderVignette(FLnet/minecraft/client/render/Window;)V", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(
+            method = "renderVignette(FLnet/minecraft/client/render/Window;)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
     private void apex$noVignette(float f, Window window, CallbackInfo ci) {
         if (HudHold.inside) {
             GlStateManager.blendFuncSeparate(770, 771, 1, 0);

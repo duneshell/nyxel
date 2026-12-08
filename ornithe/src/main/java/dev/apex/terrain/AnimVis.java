@@ -1,12 +1,10 @@
 package dev.apex.terrain;
 
 import com.mojang.blaze3d.platform.TextureUtil;
-import dev.apex.ApexConfig;
 import dev.apex.misc.AnimGpu;
-import net.minecraft.client.render.texture.TextureAtlasSprite;
-
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.client.render.texture.TextureAtlasSprite;
 
 public final class AnimVis {
     private AnimVis() {}
@@ -49,7 +47,11 @@ public final class AnimVis {
         HOLDS.remove(h);
     }
 
-    public static void sprites(TextureAtlasSprite water0, TextureAtlasSprite water1, TextureAtlasSprite lava0, TextureAtlasSprite lava1) {
+    public static void sprites(
+            TextureAtlasSprite water0,
+            TextureAtlasSprite water1,
+            TextureAtlasSprite lava0,
+            TextureAtlasSprite lava1) {
         if (water0 == null || water1 == null || lava0 == null || lava1 == null) {
             rect = null;
             return;
@@ -110,7 +112,17 @@ public final class AnimVis {
         }
     }
 
-    public static void skip(Hold h, List<int[][]> frames, AnimGpu.Entry gpu, int[][] data, int w, int ht, int x, int y, boolean blur, boolean clamp) {
+    public static void skip(
+            Hold h,
+            List<int[][]> frames,
+            AnimGpu.Entry gpu,
+            int[][] data,
+            int w,
+            int ht,
+            int x,
+            int y,
+            boolean blur,
+            boolean clamp) {
         h.frames = frames;
         h.gpu = gpu;
         h.data = data;
@@ -125,7 +137,9 @@ public final class AnimVis {
 
     private static void replay(Hold h) {
         h.stale = false;
-        if ((h.gpu != null) && AnimGpu.available() && AnimGpu.frame(h.gpu, h.frames, h.data, h.w, h.h, h.x, h.y)) {
+        if ((h.gpu != null)
+                && AnimGpu.available()
+                && AnimGpu.frame(h.gpu, h.frames, h.data, h.w, h.h, h.x, h.y)) {
             return;
         }
         TextureUtil.upload(h.data, h.w, h.h, h.x, h.y, h.blur, h.clamp);

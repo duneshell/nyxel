@@ -14,18 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GameRenderer.class)
 public abstract class CameraEffectsMixin {
-    @Shadow
-    private Minecraft minecraft;
-    @Shadow
-    private float fov;
-    @Shadow
-    private float lastFov;
-    @Shadow
-    private float fogRed;
-    @Shadow
-    private float fogGreen;
-    @Shadow
-    private float fogBlue;
+    @Shadow private Minecraft minecraft;
+    @Shadow private float fov;
+    @Shadow private float lastFov;
+    @Shadow private float fogRed;
+    @Shadow private float fogGreen;
+    @Shadow private float fogBlue;
 
     @Inject(method = "tickFov", at = @At("RETURN"), require = 0)
     private void apex$staticFov(CallbackInfo ci) {

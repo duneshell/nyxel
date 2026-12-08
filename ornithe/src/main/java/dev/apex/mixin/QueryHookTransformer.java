@@ -4,7 +4,8 @@ import dev.apex.gl.QueryHook;
 import org.spongepowered.asm.mixin.transformer.IMixinTransformer;
 import org.spongepowered.asm.transformers.TreeTransformer;
 
-public final class QueryHookTransformer<T extends TreeTransformer & IMixinTransformer> extends GlHookDelegate<T> {
+public final class QueryHookTransformer<T extends TreeTransformer & IMixinTransformer>
+        extends GlHookDelegate<T> {
     QueryHookTransformer(T delegate) {
         this.delegate = delegate;
     }

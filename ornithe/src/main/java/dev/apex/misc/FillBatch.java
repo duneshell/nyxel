@@ -40,7 +40,13 @@ public final class FillBatch {
         }
         if (GuiEngine.active()) {
             int done = 0;
-            while (done < n && GuiEngine.fill(q[done * 5], q[done * 5 + 1], q[done * 5 + 2], q[done * 5 + 3], q[done * 5 + 4])) {
+            while (done < n
+                    && GuiEngine.fill(
+                            q[done * 5],
+                            q[done * 5 + 1],
+                            q[done * 5 + 2],
+                            q[done * 5 + 3],
+                            q[done * 5 + 4])) {
                 done++;
             }
             if (done == n) {
@@ -80,7 +86,11 @@ public final class FillBatch {
         }
         t.end();
         n = 0;
-        GlStateManager.color4f((last >> 16 & 0xFF) / 255.0F, (last >> 8 & 0xFF) / 255.0F, (last & 0xFF) / 255.0F, (last >> 24 & 0xFF) / 255.0F);
+        GlStateManager.color4f(
+                (last >> 16 & 0xFF) / 255.0F,
+                (last >> 8 & 0xFF) / 255.0F,
+                (last & 0xFF) / 255.0F,
+                (last >> 24 & 0xFF) / 255.0F);
         GlStateManager.enableTexture();
         GlStateManager.disableBlend();
     }

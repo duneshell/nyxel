@@ -21,10 +21,11 @@ import net.minecraft.client.render.model.entity.ZombieModel;
 import net.minecraft.client.render.model.entity.ZombieVillagerModel;
 
 /**
- * Vanilla oracle (FIX P1.24, non-humanoid kinds): the bone matrices Tableau replays for pig, cow, chicken, zombie, zombie villager and
- * skeleton against vanilla's own {@code setAngles} plus vanilla's baby transforms (read from the decompiled {@code render} methods).
- * Not covered: sheep (its pose needs the entity), creeper, spider and the other tree models, and the sneak shift of zombie/skeleton
- * (it reads the entity). Tries: {@code -Doracle.tries=N}.
+ * Vanilla oracle (FIX P1.24, non-humanoid kinds): the bone matrices Tableau replays for pig, cow,
+ * chicken, zombie, zombie villager and skeleton against vanilla's own {@code setAngles} plus
+ * vanilla's baby transforms (read from the decompiled {@code render} methods). Not covered: sheep
+ * (its pose needs the entity), creeper, spider and the other tree models, and the sneak shift of
+ * zombie/skeleton (it reads the entity). Tries: {@code -Doracle.tries=N}.
  */
 class PoseKindsOracleTest {
     private static final float K = 0.0625F;
@@ -33,7 +34,15 @@ class PoseKindsOracleTest {
     private static synchronized Model[] models() {
         if (models == null) {
             Bootstrap.init();
-            models = new Model[] {new PigModel(), new CowModel(), new ChickenModel(), new ZombieModel(), new ZombieVillagerModel(), new SkeletonModel()};
+            models =
+                    new Model[] {
+                        new PigModel(),
+                        new CowModel(),
+                        new ChickenModel(),
+                        new ZombieModel(),
+                        new ZombieVillagerModel(),
+                        new SkeletonModel()
+                    };
             for (Model m : models) {
                 assertTrue(EntityEngine.plant(m), m.getClass().getSimpleName());
             }
@@ -42,10 +51,17 @@ class PoseKindsOracleTest {
     }
 
     @Property
-    void bonesEqualVanilla(@ForAll @IntRange(min = 0, max = 5) int kind, @ForAll @FloatRange(min = -50F, max = 50F) float f,
-                           @ForAll @FloatRange(min = 0F, max = 1F) float g, @ForAll @FloatRange(min = 0F, max = 500F) float h,
-                           @ForAll @FloatRange(min = -180F, max = 180F) float i, @ForAll @FloatRange(min = -90F, max = 90F) float j,
-                           @ForAll @FloatRange(min = 0F, max = 1F) float swing, @ForAll boolean baby, @ForAll boolean sneak, @ForAll boolean aim) {
+    void bonesEqualVanilla(
+            @ForAll @IntRange(min = 0, max = 5) int kind,
+            @ForAll @FloatRange(min = -50F, max = 50F) float f,
+            @ForAll @FloatRange(min = 0F, max = 1F) float g,
+            @ForAll @FloatRange(min = 0F, max = 500F) float h,
+            @ForAll @FloatRange(min = -180F, max = 180F) float i,
+            @ForAll @FloatRange(min = -90F, max = 90F) float j,
+            @ForAll @FloatRange(min = 0F, max = 1F) float swing,
+            @ForAll boolean baby,
+            @ForAll boolean sneak,
+            @ForAll boolean aim) {
         check(kind, f, g, h, i, j, swing, baby, sneak, aim);
     }
 
@@ -57,7 +73,17 @@ class PoseKindsOracleTest {
         }
     }
 
-    private static void check(int kind, float f, float g, float h, float i, float j, float swing, boolean baby, boolean sneak, boolean aim) {
+    private static void check(
+            int kind,
+            float f,
+            float g,
+            float h,
+            float i,
+            float j,
+            float swing,
+            boolean baby,
+            boolean sneak,
+            boolean aim) {
         final Model m = models()[kind];
         final ModelPart[] parts;
         final int headParts;
@@ -65,7 +91,15 @@ class PoseKindsOracleTest {
         final boolean pure;
         if (m instanceof QuadrupedModel) {
             final QuadrupedModel q = (QuadrupedModel) m;
-            parts = new ModelPart[] {q.head, q.body, q.backRightLeg, q.backLeftLeg, q.frontRightLeg, q.frontLeftLeg};
+            parts =
+                    new ModelPart[] {
+                        q.head,
+                        q.body,
+                        q.backRightLeg,
+                        q.backLeftLeg,
+                        q.frontRightLeg,
+                        q.frontLeftLeg
+                    };
             headParts = 1;
             babyY = field(q, "babyHeadHeightOffset");
             babyZ = field(q, "babyHeadOffset");
@@ -73,7 +107,17 @@ class PoseKindsOracleTest {
             pure = true;
         } else if (m instanceof ChickenModel) {
             final ChickenModel c = (ChickenModel) m;
-            parts = new ModelPart[] {c.head, c.beak, c.waddle, c.body, c.rightLeg, c.leftLeg, c.rightWing, c.leftWing};
+            parts =
+                    new ModelPart[] {
+                        c.head,
+                        c.beak,
+                        c.waddle,
+                        c.body,
+                        c.rightLeg,
+                        c.leftLeg,
+                        c.rightWing,
+                        c.leftWing
+                    };
             headParts = 3;
             babyY = 5.0F;
             babyZ = 2.0F;
@@ -81,7 +125,10 @@ class PoseKindsOracleTest {
             pure = false;
         } else {
             final HumanoidModel q = (HumanoidModel) m;
-            parts = new ModelPart[] {q.head, q.body, q.rightArm, q.leftArm, q.rightLeg, q.leftLeg, q.hat};
+            parts =
+                    new ModelPart[] {
+                        q.head, q.body, q.rightArm, q.leftArm, q.rightLeg, q.leftLeg, q.hat
+                    };
             headParts = 1;
             babyY = 16.0F;
             babyZ = 0.0F;
@@ -89,9 +136,12 @@ class PoseKindsOracleTest {
             pure = false;
         }
         final float[] bo = new float[12 * parts.length];
-        final int got = pure
-                ? EntityEngine.bonesPure(m, f, g, h, i, j, K, swing, 0, baby, sneak, false, aim, bo, 0)
-                : EntityEngine.bonesFor(m, null, f, g, h, i, j, K, swing, 0, baby, sneak, aim, bo, 0);
+        final int got =
+                pure
+                        ? EntityEngine.bonesPure(
+                                m, f, g, h, i, j, K, swing, 0, baby, sneak, false, aim, bo, 0)
+                        : EntityEngine.bonesFor(
+                                m, null, f, g, h, i, j, K, swing, 0, baby, sneak, aim, bo, 0);
         assertEquals(parts.length, got, m.getClass().getSimpleName());
         m.isBaby = baby;
         m.hasVehicle = false;
@@ -120,11 +170,20 @@ class PoseKindsOracleTest {
                     w *= e % 4 == 3 ? s : s;
                 }
                 final float have = bo[p * 12 + e];
-                final String where = m.getClass().getSimpleName() + " baby=" + baby + " part " + p + " element " + e;
+                final String where =
+                        m.getClass().getSimpleName()
+                                + " baby="
+                                + baby
+                                + " part "
+                                + p
+                                + " element "
+                                + e;
                 if (e % 4 == 3) {
                     assertEquals(w, have, where + " translation");
                 } else {
-                    assertTrue(Math.abs(w - have) <= OracleSupport.MAX_ABS, where + ": " + w + " vs " + have);
+                    assertTrue(
+                            Math.abs(w - have) <= OracleSupport.MAX_ABS,
+                            where + ": " + w + " vs " + have);
                 }
             }
         }

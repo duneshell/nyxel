@@ -17,13 +17,54 @@ public final class AoMath {
     public static final int[] DY = {-1, 1, 0, 0, 0, 0};
     public static final int[] DZ = {0, 0, -1, 1, 0, 0};
 
-    static final int[][] CORN = {{4,5,2,3},{5,4,2,3},{1,0,5,4},{4,5,0,1},{1,0,2,3},{0,1,2,3}};
-    static final int[][][] W = {null,null,{{1,10,1,4,7,4,7,10},{1,11,1,5,7,5,7,11},{0,11,0,5,6,5,6,11},{0,10,0,4,6,4,6,10}},{{1,10,7,10,7,4,1,4},{0,10,6,10,6,4,0,4},{0,11,6,11,6,5,0,5},{1,11,7,11,7,5,1,5}},{{1,3,1,9,7,9,7,3},{1,2,1,8,7,8,7,2},{0,2,0,8,6,8,6,2},{0,3,0,9,6,9,6,3}},{{6,3,6,9,0,9,0,3},{6,2,6,8,0,8,0,2},{7,2,7,8,1,8,1,2},{7,3,7,9,1,9,1,3}}};
-    static final boolean[] NONC = {false,false,true,true,true,true};
-    static final int[][] REMAP = {{0, 1, 2, 3}, {2, 3, 0, 1}, {3, 0, 1, 2}, {0, 1, 2, 3}, {3, 0, 1, 2}, {1, 2, 3, 0}};
+    static final int[][] CORN = {
+        {4, 5, 2, 3}, {5, 4, 2, 3}, {1, 0, 5, 4}, {4, 5, 0, 1}, {1, 0, 2, 3}, {0, 1, 2, 3}
+    };
+    static final int[][][] W = {
+        null,
+        null,
+        {
+            {1, 10, 1, 4, 7, 4, 7, 10},
+            {1, 11, 1, 5, 7, 5, 7, 11},
+            {0, 11, 0, 5, 6, 5, 6, 11},
+            {0, 10, 0, 4, 6, 4, 6, 10}
+        },
+        {
+            {1, 10, 7, 10, 7, 4, 1, 4},
+            {0, 10, 6, 10, 6, 4, 0, 4},
+            {0, 11, 6, 11, 6, 5, 0, 5},
+            {1, 11, 7, 11, 7, 5, 1, 5}
+        },
+        {
+            {1, 3, 1, 9, 7, 9, 7, 3},
+            {1, 2, 1, 8, 7, 8, 7, 2},
+            {0, 2, 0, 8, 6, 8, 6, 2},
+            {0, 3, 0, 9, 6, 9, 6, 3}
+        },
+        {
+            {6, 3, 6, 9, 0, 9, 0, 3},
+            {6, 2, 6, 8, 0, 8, 0, 2},
+            {7, 2, 7, 8, 1, 8, 1, 2},
+            {7, 3, 7, 9, 1, 9, 1, 3}
+        }
+    };
+    static final boolean[] NONC = {false, false, true, true, true, true};
+    static final int[][] REMAP = {
+        {0, 1, 2, 3}, {2, 3, 0, 1}, {3, 0, 1, 2}, {0, 1, 2, 3}, {3, 0, 1, 2}, {1, 2, 3, 0}
+    };
 
-    public static void compute(Src s, int x, int y, int z, int d, float[] fs, boolean b0, boolean b1, float[] bright,
-                               int[] lmap, float[] wt) {
+    public static void compute(
+            Src s,
+            int x,
+            int y,
+            int z,
+            int d,
+            float[] fs,
+            boolean b0,
+            boolean b1,
+            float[] bright,
+            int[] lmap,
+            float[] wt) {
         final int dx = DX[d], dy = DY[d], dz = DZ[d];
         final int cx = b0 ? x + dx : x, cy = b0 ? y + dy : y, cz = b0 ? z + dz : z;
         final int[] c = CORN[d];
@@ -32,8 +73,14 @@ public final class AoMath {
         final int x4 = cx + DX[c1], y4 = cy + DY[c1], z4 = cz + DZ[c1];
         final int x5 = cx + DX[c2], y5 = cy + DY[c2], z5 = cz + DZ[c2];
         final int x6 = cx + DX[c3], y6 = cy + DY[c3], z6 = cz + DZ[c3];
-        final int i = s.light(x3, y3, z3), j = s.light(x4, y4, z4), k = s.light(x5, y5, z5), l = s.light(x6, y6, z6);
-        final float f = s.ao(x3, y3, z3), g = s.ao(x4, y4, z4), h = s.ao(x5, y5, z5), m = s.ao(x6, y6, z6);
+        final int i = s.light(x3, y3, z3),
+                j = s.light(x4, y4, z4),
+                k = s.light(x5, y5, z5),
+                l = s.light(x6, y6, z6);
+        final float f = s.ao(x3, y3, z3),
+                g = s.ao(x4, y4, z4),
+                h = s.ao(x5, y5, z5),
+                m = s.ao(x6, y6, z6);
         final boolean bl = s.translucent(x3 + dx, y3 + dy, z3 + dz);
         final boolean bl2 = s.translucent(x4 + dx, y4 + dy, z4 + dz);
         final boolean bl3 = s.translucent(x5 + dx, y5 + dy, z5 + dz);
@@ -91,9 +138,15 @@ public final class AoMath {
                 wt[a * 4 + 2] = fs[q8[4]] * fs[q8[5]];
                 wt[a * 4 + 3] = fs[q8[6]] * fs[q8[7]];
             }
-            final int ar = blend(l, i, q, v), as = blend(k, i, o, v), at = blend(k, j, ss, v), au = blend(l, j, u, v);
+            final int ar = blend(l, i, q, v),
+                    as = blend(k, i, o, v),
+                    at = blend(k, j, ss, v),
+                    au = blend(l, j, u, v);
             for (int a = 0; a < 4; a++) {
-                final float w0 = wt[a * 4], w1 = wt[a * 4 + 1], w2 = wt[a * 4 + 2], w3 = wt[a * 4 + 3];
+                final float w0 = wt[a * 4],
+                        w1 = wt[a * 4 + 1],
+                        w2 = wt[a * 4 + 2],
+                        w3 = wt[a * 4 + 3];
                 bright[rm[a]] = bx * w0 + by * w1 + bz * w2 + ba * w3;
                 lmap[rm[a]] = blend(ar, as, at, au, w0, w1, w2, w3);
             }
@@ -123,8 +176,15 @@ public final class AoMath {
     }
 
     static int blend(int i, int j, int k, int l, float f, float g, float h, float m) {
-        final int n = (int) ((i >> 16 & 0xFF) * f + (j >> 16 & 0xFF) * g + (k >> 16 & 0xFF) * h + (l >> 16 & 0xFF) * m) & 0xFF;
-        final int o = (int) ((i & 0xFF) * f + (j & 0xFF) * g + (k & 0xFF) * h + (l & 0xFF) * m) & 0xFF;
+        final int n =
+                (int)
+                                ((i >> 16 & 0xFF) * f
+                                        + (j >> 16 & 0xFF) * g
+                                        + (k >> 16 & 0xFF) * h
+                                        + (l >> 16 & 0xFF) * m)
+                        & 0xFF;
+        final int o =
+                (int) ((i & 0xFF) * f + (j & 0xFF) * g + (k & 0xFF) * h + (l & 0xFF) * m) & 0xFF;
         return n << 16 | o;
     }
 

@@ -1,6 +1,5 @@
 package dev.apex.mixin;
 
-import dev.apex.ApexConfig;
 import dev.apex.misc.ChunkDebounce;
 import net.minecraft.client.render.world.ChunkRenderDispatcher;
 import net.minecraft.client.render.world.RenderChunk;

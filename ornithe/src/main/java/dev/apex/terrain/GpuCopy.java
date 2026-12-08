@@ -16,7 +16,9 @@ public final class GpuCopy {
                 prog = Gpu.program("buffer copy", null, null, Shaders.ARENA_COPY);
             } catch (Throwable t) {
                 prog = 0;
-                dev.apex.Apex.LOG.warn("compute buffer copies unavailable ({}); buffer copies as before", t.toString());
+                dev.apex.Apex.LOG.warn(
+                        "compute buffer copies unavailable ({}); buffer copies as before",
+                        t.toString());
             }
         }
         return prog > 0;

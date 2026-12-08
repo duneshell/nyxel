@@ -21,13 +21,23 @@ public final class BorderGeometry {
         vertices++;
     }
 
-    public void update(double g, double i, double d, double minX, double maxX, double minZ, double maxZ) {
+    public void update(
+            double g, double i, double d, double minX, double maxX, double minZ, double maxZ) {
         double rz = Math.max(Math.floor(i - d), minZ);
         double sz = Math.min(Math.ceil(i + d), maxZ);
         double rx = Math.max(Math.floor(g - d), minX);
         double sx = Math.min(Math.ceil(g + d), maxX);
-        int sides = (g > maxX - d ? 1 : 0) | (g < minX + d ? 2 : 0) | (i > maxZ - d ? 4 : 0) | (i < minZ + d ? 8 : 0);
-        if (sides == kSides && minX == kMinX && maxX == kMaxX && minZ == kMinZ && maxZ == kMaxZ && d == kD
+        int sides =
+                (g > maxX - d ? 1 : 0)
+                        | (g < minX + d ? 2 : 0)
+                        | (i > maxZ - d ? 4 : 0)
+                        | (i < minZ + d ? 8 : 0);
+        if (sides == kSides
+                && minX == kMinX
+                && maxX == kMaxX
+                && minZ == kMinZ
+                && maxZ == kMaxZ
+                && d == kD
                 && Double.doubleToLongBits(rz) + Double.doubleToLongBits(sz) == kRangeZ
                 && Double.doubleToLongBits(rx) + Double.doubleToLongBits(sx) == kRangeX) {
             return;

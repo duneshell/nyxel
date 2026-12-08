@@ -10,8 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GLX.class)
 public abstract class GlxBlendMixin {
-    @Shadow
-    private static boolean separateBlend;
+    @Shadow private static boolean separateBlend;
 
     @Inject(method = "blendFuncSeparate(IIII)V", at = @At("HEAD"), require = 0)
     private static void apex$blendSep(int s, int d, int sa, int da, CallbackInfo ci) {

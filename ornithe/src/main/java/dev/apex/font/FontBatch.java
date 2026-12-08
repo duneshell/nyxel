@@ -1,16 +1,15 @@
 package dev.apex.font;
 
-import dev.apex.Apex;
 import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.vertex.Tessellator;
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import net.minecraft.client.render.texture.TextureManager;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import net.minecraft.resource.Identifier;
-import org.lwjgl.opengl.GL11;
-
+import com.mojang.blaze3d.vertex.Tessellator;
+import dev.apex.Apex;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import net.minecraft.client.render.texture.TextureManager;
+import net.minecraft.resource.Identifier;
+import org.lwjgl.opengl.GL11;
 
 public final class FontBatch {
     private FontBatch() {}
@@ -35,7 +34,8 @@ public final class FontBatch {
     public static int layer = 1;
 
     private static final int DSTRIDE = 20;
-    private static final ByteBuffer dbuf = ByteBuffer.allocateDirect(1024 * 4 * DSTRIDE).order(ByteOrder.nativeOrder());
+    private static final ByteBuffer dbuf =
+            ByteBuffer.allocateDirect(1024 * 4 * DSTRIDE).order(ByteOrder.nativeOrder());
     private static boolean directFailed;
 
     public static boolean rec;
@@ -145,8 +145,17 @@ public final class FontBatch {
         }
     }
 
-    public static void add(TextureManager e, Identifier t, float x, float y, float skew, float width,
-                           float u0, float v0, float u1, float v1) {
+    public static void add(
+            TextureManager e,
+            Identifier t,
+            float x,
+            float y,
+            float skew,
+            float width,
+            float u0,
+            float v0,
+            float u1,
+            float v1) {
         if (engine != e) {
             flush();
             engine = e;
@@ -184,7 +193,8 @@ public final class FontBatch {
                 bN[k] = 0;
                 bLast = k;
             } else {
-                bBuf[k] = java.util.Arrays.copyOf(bBuf[k], Math.min(buf.length, bBuf[k].length * 2));
+                bBuf[k] =
+                        java.util.Arrays.copyOf(bBuf[k], Math.min(buf.length, bBuf[k].length * 2));
             }
         }
         tex = t;
@@ -225,7 +235,17 @@ public final class FontBatch {
         bN[k] = o;
     }
 
-    private static int put(float[] q, int o, float x, float y, float u, float v, float cr, float cg, float cb, float ca) {
+    private static int put(
+            float[] q,
+            int o,
+            float x,
+            float y,
+            float u,
+            float v,
+            float cr,
+            float cg,
+            float cb,
+            float ca) {
         q[o] = x;
         q[o + 1] = y;
         q[o + 2] = u;
@@ -249,8 +269,10 @@ public final class FontBatch {
         byte br = 0, bg = 0, bb = 0, ba = 0;
         for (int o = 0; o < count; o += 8) {
             final float fr = buf[o + 4], fg = buf[o + 5], fb = buf[o + 6], fa = buf[o + 7];
-            if (Float.floatToRawIntBits(fr) != pr || Float.floatToRawIntBits(fg) != pg
-                    || Float.floatToRawIntBits(fb) != pb || Float.floatToRawIntBits(fa) != pa) {
+            if (Float.floatToRawIntBits(fr) != pr
+                    || Float.floatToRawIntBits(fg) != pg
+                    || Float.floatToRawIntBits(fb) != pb
+                    || Float.floatToRawIntBits(fa) != pa) {
                 pr = Float.floatToRawIntBits(fr);
                 pg = Float.floatToRawIntBits(fg);
                 pb = Float.floatToRawIntBits(fb);
@@ -282,7 +304,9 @@ public final class FontBatch {
             b.clear();
             return;
         }
-        final int first = dev.apex.misc.ImmediateVao.begin(dev.apex.misc.ImmediateVao.FONT, b, vertices, DSTRIDE);
+        final int first =
+                dev.apex.misc.ImmediateVao.begin(
+                        dev.apex.misc.ImmediateVao.FONT, b, vertices, DSTRIDE);
         if (first >= 0) {
             try {
                 GL11.glDrawArrays(GL11.GL_QUADS, first, vertices);
@@ -459,7 +483,8 @@ public final class FontBatch {
 
     private static final float[] rects = new float[256 * 8];
     private static int rectN;
-    private static final ByteBuffer rbuf = ByteBuffer.allocateDirect(256 * 4 * 12).order(ByteOrder.nativeOrder());
+    private static final ByteBuffer rbuf =
+            ByteBuffer.allocateDirect(256 * 4 * 12).order(ByteOrder.nativeOrder());
 
     public static void addRect(float x0, float yBottom, float x1, float yTop) {
         if (rectN + 8 > rects.length) {
@@ -585,7 +610,9 @@ public final class FontBatch {
                         recording.invalid = true;
                     }
                     directFailed = true;
-                    Apex.LOG.warn("Direct text drawing disabled, using the tessellator: {}", direct.toString());
+                    Apex.LOG.warn(
+                            "Direct text drawing disabled, using the tessellator: {}",
+                            direct.toString());
                 }
             }
             if (recording != null) {
@@ -605,8 +632,10 @@ public final class FontBatch {
                 int ir = 0, ig = 0, ib = 0, ia = 0;
                 for (int o = 0; o < count; o += 8) {
                     final float fr = buf[o + 4], fg = buf[o + 5], fb = buf[o + 6], fa = buf[o + 7];
-                    if (Float.floatToRawIntBits(fr) != pr || Float.floatToRawIntBits(fg) != pg
-                            || Float.floatToRawIntBits(fb) != pb || Float.floatToRawIntBits(fa) != pa) {
+                    if (Float.floatToRawIntBits(fr) != pr
+                            || Float.floatToRawIntBits(fg) != pg
+                            || Float.floatToRawIntBits(fb) != pb
+                            || Float.floatToRawIntBits(fa) != pa) {
                         pr = Float.floatToRawIntBits(fr);
                         pg = Float.floatToRawIntBits(fg);
                         pb = Float.floatToRawIntBits(fb);
@@ -616,8 +645,10 @@ public final class FontBatch {
                         ib = clamp255(fb);
                         ia = clamp255(fa);
                     }
-                    wr.vertex(buf[o], buf[o + 1], 0.0D).texture(buf[o + 2], buf[o + 3])
-                            .color(ir, ig, ib, ia).nextVertex();
+                    wr.vertex(buf[o], buf[o + 1], 0.0D)
+                            .texture(buf[o + 2], buf[o + 3])
+                            .color(ir, ig, ib, ia)
+                            .nextVertex();
                 }
                 t.end();
                 GlStateManager.color4f(cr, cg, cb, ca);

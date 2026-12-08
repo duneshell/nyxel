@@ -14,8 +14,16 @@ public final class Sync {
         try {
             final MethodHandles.Lookup l = MethodHandles.publicLookup();
             final Class<?> g = Class.forName("org.lwjgl.opengl.GL32");
-            f = l.findStatic(g, "glFenceSync", MethodType.methodType(long.class, int.class, int.class));
-            w = l.findStatic(g, "glClientWaitSync", MethodType.methodType(int.class, long.class, int.class, long.class));
+            f =
+                    l.findStatic(
+                            g,
+                            "glFenceSync",
+                            MethodType.methodType(long.class, int.class, int.class));
+            w =
+                    l.findStatic(
+                            g,
+                            "glClientWaitSync",
+                            MethodType.methodType(int.class, long.class, int.class, long.class));
             d = l.findStatic(g, "glDeleteSync", MethodType.methodType(void.class, long.class));
         } catch (Throwable t) {
             f = w = d = null;

@@ -7,7 +7,8 @@ public final class StateTable {
     private final int[] size;
     private final Object[] states;
 
-    private StateTable(Object[] props, Object[][] values, int[] stride, int[] size, Object[] states) {
+    private StateTable(
+            Object[] props, Object[][] values, int[] stride, int[] size, Object[] states) {
         this.props = props;
         this.values = values;
         this.stride = stride;
@@ -15,7 +16,8 @@ public final class StateTable {
         this.states = states;
     }
 
-    public static StateTable build(Object[] props, Object[][] values, Object[] states, int[][] valueIdx, int[] outIndex) {
+    public static StateTable build(
+            Object[] props, Object[][] values, Object[] states, int[][] valueIdx, int[] outIndex) {
         int n = props.length;
         int[] stride = new int[n];
         int[] size = new int[n];

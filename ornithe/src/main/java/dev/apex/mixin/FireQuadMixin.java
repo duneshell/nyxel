@@ -2,6 +2,7 @@ package dev.apex.mixin;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import dev.apex.misc.Legion;
+import java.util.HashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderer;
@@ -15,19 +16,20 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.HashMap;
-
 @Mixin(EntityRenderer.class)
 public abstract class FireQuadMixin {
-    @Shadow
-    @Final
-    protected EntityRenderDispatcher dispatcher;
+    @Shadow @Final protected EntityRenderDispatcher dispatcher;
 
     private static final HashMap<Long, int[]> apex$meshes = new HashMap<>();
     private static int apex$gen = -1;
 
-    @Inject(method = "renderOnFire(Lnet/minecraft/entity/Entity;DDDF)V", at = @At("HEAD"), cancellable = true, require = 0)
-    private void apex$legion(Entity entity, double d, double e, double f, float g, CallbackInfo ci) {
+    @Inject(
+            method = "renderOnFire(Lnet/minecraft/entity/Entity;DDDF)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
+    private void apex$legion(
+            Entity entity, double d, double e, double f, float g, CallbackInfo ci) {
         if (!Legion.on()) {
             return;
         }
@@ -40,14 +42,17 @@ public abstract class FireQuadMixin {
             apex$meshes.clear();
         }
         final float h = entity.width * 1.4F;
-        final long key = ((long) Float.floatToIntBits(entity.width) << 32) | (Float.floatToIntBits(entity.height) & 0xFFFFFFFFL);
+        final long key =
+                ((long) Float.floatToIntBits(entity.width) << 32)
+                        | (Float.floatToIntBits(entity.height) & 0xFFFFFFFFL);
         int[] mesh = apex$meshes.get(key);
         if (mesh == null) {
             if (apex$meshes.size() > 96) {
                 return;
             }
             final TextureAtlas atlas = Minecraft.getInstance().getBlocksAtlas();
-            final TextureAtlasSprite s0 = atlas.getSprite("minecraft:blocks/fire_layer_0"), s1 = atlas.getSprite("minecraft:blocks/fire_layer_1");
+            final TextureAtlasSprite s0 = atlas.getSprite("minecraft:blocks/fire_layer_0"),
+                    s1 = atlas.getSprite("minecraft:blocks/fire_layer_1");
             float k = entity.height / h, i = 0.5F, m = 0.0F, ll = 0.0F;
             final java.util.ArrayList<float[]> quads = new java.util.ArrayList<>();
             for (int n = 0; k > 0.0F; n++) {
@@ -58,7 +63,11 @@ public abstract class FireQuadMixin {
                     q = o;
                     o = t;
                 }
-                quads.add(new float[] {i, 0.0F - ll, m, q, r, -i, 0.0F - ll, m, o, r, -i, 1.4F - ll, m, o, p, i, 1.4F - ll, m, q, p});
+                quads.add(
+                        new float[] {
+                            i, 0.0F - ll, m, q, r, -i, 0.0F - ll, m, o, r, -i, 1.4F - ll, m, o, p,
+                            i, 1.4F - ll, m, q, p
+                        });
                 k -= 0.45F;
                 ll += 0.45F;
                 i *= 0.9F;

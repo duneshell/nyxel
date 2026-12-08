@@ -17,7 +17,8 @@ public abstract class FrameEntityMixin {
         return o == null ? 0.0 : o[i];
     }
 
-    private static final String INNER = "Lnet/minecraft/client/render/entity/EntityRenderDispatcher;render(Lnet/minecraft/entity/Entity;DDDFFZ)Z";
+    private static final String INNER =
+            "Lnet/minecraft/client/render/entity/EntityRenderDispatcher;render(Lnet/minecraft/entity/Entity;DDDFFZ)Z";
     private static final String OUTER = "render(Lnet/minecraft/entity/Entity;FZ)Z";
 
     @ModifyArg(method = OUTER, index = 1, require = 0, at = @At(value = "INVOKE", target = INNER))

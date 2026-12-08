@@ -2,7 +2,6 @@ package dev.apex.misc;
 
 import dev.apex.Apex;
 import dev.apex.terrain.Tap;
-
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -18,7 +17,11 @@ final class VoxelWorld {
     static final int MAT_MAX = 4096;
     static final int MAT_TEXELS = 27;
     static final int KIND_CUBE = 0, KIND_BOX = 1, KIND_CROSS = 2, KIND_LIQUID = 3;
-    static final int TINT_NONE = 0, TINT_GRASS = 1, TINT_FOLIAGE = 2, TINT_WATER = 3, TINT_CONST = 4;
+    static final int TINT_NONE = 0,
+            TINT_GRASS = 1,
+            TINT_FOLIAGE = 2,
+            TINT_WATER = 3,
+            TINT_CONST = 4;
     static final int MF_TRANSLUCENT = 1, MF_CULL_SAME = 2, MF_LIQUID = 4;
     static final int LF_ON = 1, LF_TINT = 2, LF_CUTOUT = 4, LF_NOMIP = 8;
 
@@ -69,6 +72,7 @@ final class VoxelWorld {
         final long g = gameSync;
         return g != 0L && System.nanoTime() - g < 1_000_000_000L;
     }
+
     static volatile Index index;
     static final float[] mats = new float[MAT_MAX * MAT_TEXELS * 4];
     static volatile int matCount = 1;
@@ -184,7 +188,8 @@ final class VoxelWorld {
         if (!(wo instanceof net.minecraft.client.world.ClientWorld)) {
             return false;
         }
-        final net.minecraft.client.world.ClientWorld w = (net.minecraft.client.world.ClientWorld) wo;
+        final net.minecraft.client.world.ClientWorld w =
+                (net.minecraft.client.world.ClientWorld) wo;
         if (lastSync != 0L && System.nanoTime() - lastSync > 3_000_000_000L) {
             if (Tap.sectionsWanted) {
                 Tap.sectionsWanted = false;
@@ -201,12 +206,16 @@ final class VoxelWorld {
             clearAll();
             epoch++;
         }
-        if (!FREED.isEmpty() && gpuIndexVersion >= freedVersion && (!gameOn() || gameIndexVersion >= freedVersion)) {
+        if (!FREED.isEmpty()
+                && gpuIndexVersion >= freedVersion
+                && (!gameOn() || gameIndexVersion >= freedVersion)) {
             FREE.addAll(FREED);
             FREED.clear();
         }
         final int csx = jobX >> 4, csz = jobZ >> 4;
-        if (sx0 == Integer.MIN_VALUE || Math.abs(csx - (sx0 + W / 2)) > 6 || Math.abs(csz - (sz0 + W / 2)) > 6) {
+        if (sx0 == Integer.MIN_VALUE
+                || Math.abs(csx - (sx0 + W / 2)) > 6
+                || Math.abs(csz - (sz0 + W / 2)) > 6) {
             recenter(w, csx - W / 2, csz - W / 2);
         }
         for (int n = 0; n < 4096; n++) {
@@ -254,7 +263,8 @@ final class VoxelWorld {
         return did;
     }
 
-    private static net.minecraft.world.chunk.WorldChunk loaded(net.minecraft.client.world.ClientWorld w, int cx, int cz) {
+    private static net.minecraft.world.chunk.WorldChunk loaded(
+            net.minecraft.client.world.ClientWorld w, int cx, int cz) {
         final net.minecraft.world.chunk.WorldChunk ch = w.getChunkAt(cx, cz);
         return ch == null || ch.isEmpty() ? null : ch;
     }
@@ -270,7 +280,8 @@ final class VoxelWorld {
     private static void recenter(net.minecraft.client.world.ClientWorld w, int nx0, int nz0) {
         final int ox0 = sx0, oz0 = sz0;
         final boolean first = ox0 == Integer.MIN_VALUE;
-        final java.util.Iterator<java.util.Map.Entry<Long, Integer>> it = SLOT_OF.entrySet().iterator();
+        final java.util.Iterator<java.util.Map.Entry<Long, Integer>> it =
+                SLOT_OF.entrySet().iterator();
         while (it.hasNext()) {
             final java.util.Map.Entry<Long, Integer> e = it.next();
             final int x = kx(e.getKey()), z = kz(e.getKey());
@@ -329,22 +340,26 @@ final class VoxelWorld {
         }
     }
 
-    private static void buildSection(net.minecraft.client.world.ClientWorld w, int sx, int sy, int sz) {
+    private static void buildSection(
+            net.minecraft.client.world.ClientWorld w, int sx, int sy, int sz) {
         final long k = key(sx, sy, sz);
         final int ii = indexOf(sx, sy, sz);
-        final net.minecraft.util.math.BlockPos.Mutable p = new net.minecraft.util.math.BlockPos.Mutable();
+        final net.minecraft.util.math.BlockPos.Mutable p =
+                new net.minecraft.util.math.BlockPos.Mutable();
         final net.minecraft.world.chunk.WorldChunk ch = loaded(w, sx, sz);
         boolean air = ch == null;
         if (!air) {
             final net.minecraft.world.chunk.WorldChunkSection[] secs = ch.getSections();
-            final net.minecraft.world.chunk.WorldChunkSection sec = secs != null && sy < secs.length ? secs[sy] : null;
+            final net.minecraft.world.chunk.WorldChunkSection sec =
+                    secs != null && sy < secs.length ? secs[sy] : null;
             air = (sec == null || sec.isEmpty()) && sy * 16 > ch.getHighestSectionOffset();
         }
         if (air) {
             clearSlot(k, ii);
             return;
         }
-        final net.minecraft.client.render.block.BlockRenderDispatcher br = net.minecraft.client.Minecraft.getInstance().getBlockRenderDispatcher();
+        final net.minecraft.client.render.block.BlockRenderDispatcher br =
+                net.minecraft.client.Minecraft.getInstance().getBlockRenderDispatcher();
         final int[] c = new int[4096];
         boolean any = false;
         final int bx = sx * 16, by = sy * 16, bz = sz * 16;
@@ -359,7 +374,10 @@ final class VoxelWorld {
                     boolean opaque = false;
                     if (st != null && st.getBlock().getRenderType() != -1) {
                         m = mat(st, w, p, br);
-                        opaque = m != 0 && st.getBlock().isOpaqueCube() && st.getBlock().isFullCube();
+                        opaque =
+                                m != 0
+                                        && st.getBlock().isOpaqueCube()
+                                        && st.getBlock().isFullCube();
                     }
                     c[(z * 16 + y) * 16 + x] = m | light << 16 | (opaque ? 1 << 24 : 0);
                     any |= m != 0 || light != 0xF0;
@@ -376,7 +394,9 @@ final class VoxelWorld {
             if (slot == null) {
                 if (!fullSaid) {
                     fullSaid = true;
-                    Apex.LOG.warn("Voxel world: all {} bricks in use; sections further out stay out", SLOTS);
+                    Apex.LOG.warn(
+                            "Voxel world: all {} bricks in use; sections further out stay out",
+                            SLOTS);
                 }
                 return;
             }
@@ -398,13 +418,15 @@ final class VoxelWorld {
 
     private static void tints(net.minecraft.client.world.ClientWorld w, int sx, int sz) {
         final Tint t = new Tint(sx * 16, sz * 16);
-        final net.minecraft.util.math.BlockPos.Mutable p = new net.minecraft.util.math.BlockPos.Mutable();
+        final net.minecraft.util.math.BlockPos.Mutable p =
+                new net.minecraft.util.math.BlockPos.Mutable();
         for (int z = 0; z < 16; z++) {
             for (int x = 0; x < 16; x++) {
                 p.set(sx * 16 + x, 64, sz * 16 + z);
                 final int i = z * 16 + x;
                 t.grass[i] = rgba(net.minecraft.client.world.color.BiomeColors.getGrassColor(w, p));
-                t.foliage[i] = rgba(net.minecraft.client.world.color.BiomeColors.getFoliageColor(w, p));
+                t.foliage[i] =
+                        rgba(net.minecraft.client.world.color.BiomeColors.getFoliageColor(w, p));
                 t.water[i] = rgba(net.minecraft.client.world.color.BiomeColors.getWaterColor(w, p));
             }
         }
@@ -414,13 +436,17 @@ final class VoxelWorld {
         }
     }
 
-    private static int mat(net.minecraft.block.state.BlockState st, net.minecraft.client.world.ClientWorld w,
-            net.minecraft.util.math.BlockPos p, net.minecraft.client.render.block.BlockRenderDispatcher br) {
+    private static int mat(
+            net.minecraft.block.state.BlockState st,
+            net.minecraft.client.world.ClientWorld w,
+            net.minecraft.util.math.BlockPos p,
+            net.minecraft.client.render.block.BlockRenderDispatcher br) {
         final net.minecraft.block.Block b = st.getBlock();
         final int rt = b.getRenderType();
         try {
             if (rt == 1) {
-                final boolean full = w.getBlockState(p.up()).getBlock().getMaterial() == b.getMaterial();
+                final boolean full =
+                        w.getBlockState(p.up()).getBlock().getMaterial() == b.getMaterial();
                 int[] two = LIQ_OF.get(st);
                 if (two == null) {
                     two = new int[] {-1, -1};
@@ -474,14 +500,18 @@ final class VoxelWorld {
         return -1;
     }
 
-    private static int makeModel(net.minecraft.block.Block b, net.minecraft.client.resource.model.BakedModel model,
-            net.minecraft.client.world.ClientWorld w, net.minecraft.util.math.BlockPos p) {
+    private static int makeModel(
+            net.minecraft.block.Block b,
+            net.minecraft.client.resource.model.BakedModel model,
+            net.minecraft.client.world.ClientWorld w,
+            net.minecraft.util.math.BlockPos p) {
         if (matCount >= MAT_MAX) {
             return 0;
         }
         final java.util.List<net.minecraft.client.resource.model.BakedQuad> all = new ArrayList<>();
         for (net.minecraft.util.math.Direction d : net.minecraft.util.math.Direction.values()) {
-            final java.util.List<net.minecraft.client.resource.model.BakedQuad> q = model.getQuads(d);
+            final java.util.List<net.minecraft.client.resource.model.BakedQuad> q =
+                    model.getQuads(d);
             if (q != null) {
                 all.addAll(q);
             }
@@ -494,12 +524,22 @@ final class VoxelWorld {
             return 0;
         }
         final net.minecraft.client.render.block.BlockLayer layer = b.getRenderLayer();
-        final boolean translucent = layer == net.minecraft.client.render.block.BlockLayer.TRANSLUCENT;
-        final int lflags = LF_ON | (layer != net.minecraft.client.render.block.BlockLayer.SOLID && !translucent ? LF_CUTOUT : 0)
-                | (layer == net.minecraft.client.render.block.BlockLayer.CUTOUT ? LF_NOMIP : 0);
+        final boolean translucent =
+                layer == net.minecraft.client.render.block.BlockLayer.TRANSLUCENT;
+        final int lflags =
+                LF_ON
+                        | (layer != net.minecraft.client.render.block.BlockLayer.SOLID
+                                        && !translucent
+                                ? LF_CUTOUT
+                                : 0)
+                        | (layer == net.minecraft.client.render.block.BlockLayer.CUTOUT
+                                ? LF_NOMIP
+                                : 0);
         final float[] out = new float[MAT_TEXELS * 4];
         boolean tinted = false;
-        final java.util.List<net.minecraft.client.resource.model.BakedQuad> flat = new ArrayList<>(), diag = new ArrayList<>();
+        final java.util.List<net.minecraft.client.resource.model.BakedQuad>
+                flat = new ArrayList<>(),
+                diag = new ArrayList<>();
         for (net.minecraft.client.resource.model.BakedQuad q : all) {
             final int[] v = q.getVertices();
             if (v == null || v.length < 28) {
@@ -576,10 +616,17 @@ final class VoxelWorld {
                     mxz = mnz + thin;
                 }
             }
-            final boolean unit = mnx < 1.0e-3F && mny < 1.0e-3F && mnz < 1.0e-3F && mxx > 0.999F && mxy > 0.999F && mxz > 0.999F;
+            final boolean unit =
+                    mnx < 1.0e-3F
+                            && mny < 1.0e-3F
+                            && mnz < 1.0e-3F
+                            && mxx > 0.999F
+                            && mxy > 0.999F
+                            && mxz > 0.999F;
             kind = unit && b.isFullCube() ? KIND_CUBE : KIND_BOX;
             final float[] bmin = {mnx, mny, mnz}, bmax = {mxx, mxy, mxz};
-            final net.minecraft.util.math.Direction[] dirs = net.minecraft.util.math.Direction.values();
+            final net.minecraft.util.math.Direction[] dirs =
+                    net.minecraft.util.math.Direction.values();
             for (int f = 0; f < 6; f++) {
                 final int ax = f <= 1 ? 1 : f <= 3 ? 2 : 0;
                 final float plane = (f & 1) == 0 ? bmin[ax] : bmax[ax];
@@ -593,7 +640,8 @@ final class VoxelWorld {
                             continue;
                         }
                         final int[] v = q.getVertices();
-                        if (flatAxis(v) != ax || pass == 0 && Math.abs(px(v, 0, ax) - plane) > 1.0e-3F) {
+                        if (flatAxis(v) != ax
+                                || pass == 0 && Math.abs(px(v, 0, ax) - plane) > 1.0e-3F) {
                             continue;
                         }
                         final float[] a = affine(v, f >= 4 ? 2 : 0, f >= 4 ? 1 : f <= 1 ? 2 : 1);
@@ -611,9 +659,13 @@ final class VoxelWorld {
         int tconst = 0xFFFFFF;
         if (tinted) {
             final int col = b.getColor(w, p, 0) & 0xFFFFFF;
-            if (col == (net.minecraft.client.world.color.BiomeColors.getGrassColor(w, p) & 0xFFFFFF)) {
+            if (col
+                    == (net.minecraft.client.world.color.BiomeColors.getGrassColor(w, p)
+                            & 0xFFFFFF)) {
                 tintKind = TINT_GRASS;
-            } else if (col == (net.minecraft.client.world.color.BiomeColors.getFoliageColor(w, p) & 0xFFFFFF)) {
+            } else if (col
+                    == (net.minecraft.client.world.color.BiomeColors.getFoliageColor(w, p)
+                            & 0xFFFFFF)) {
                 tintKind = TINT_FOLIAGE;
             } else {
                 tintKind = TINT_CONST;
@@ -621,9 +673,13 @@ final class VoxelWorld {
             }
         }
         final net.minecraft.block.material.Material mt = b.getMaterial();
-        final int mf = (translucent ? MF_TRANSLUCENT : 0)
-                | (translucent || mt == net.minecraft.block.material.Material.GLASS || mt == net.minecraft.block.material.Material.ICE
-                ? MF_CULL_SAME : 0);
+        final int mf =
+                (translucent ? MF_TRANSLUCENT : 0)
+                        | (translucent
+                                        || mt == net.minecraft.block.material.Material.GLASS
+                                        || mt == net.minecraft.block.material.Material.ICE
+                                ? MF_CULL_SAME
+                                : 0);
         return commit(out, kind, mnx, mny, mnz, mxx, mxy, mxz, tintKind, tconst, mf);
     }
 
@@ -633,8 +689,18 @@ final class VoxelWorld {
         out[o + 7] = flags;
     }
 
-    private static int commit(float[] out, int kind, float mnx, float mny, float mnz, float mxx, float mxy, float mxz, int tintKind,
-            int tconst, int mf) {
+    private static int commit(
+            float[] out,
+            int kind,
+            float mnx,
+            float mny,
+            float mnz,
+            float mxx,
+            float mxy,
+            float mxz,
+            int tintKind,
+            int tconst,
+            int mf) {
         if (matCount >= MAT_MAX) {
             return 0;
         }
@@ -656,26 +722,37 @@ final class VoxelWorld {
         return m;
     }
 
-    private static int makeLiquid(net.minecraft.block.Block b, net.minecraft.block.state.BlockState st, boolean full) {
+    private static int makeLiquid(
+            net.minecraft.block.Block b, net.minecraft.block.state.BlockState st, boolean full) {
         final boolean water = b.getMaterial() == net.minecraft.block.material.Material.WATER;
-        final net.minecraft.client.render.texture.TextureAtlasSprite sp = net.minecraft.client.Minecraft.getInstance().getBlocksAtlas()
-                .getSprite(water ? "minecraft:blocks/water_still" : "minecraft:blocks/lava_still");
+        final net.minecraft.client.render.texture.TextureAtlasSprite sp =
+                net.minecraft.client.Minecraft.getInstance()
+                        .getBlocksAtlas()
+                        .getSprite(
+                                water
+                                        ? "minecraft:blocks/water_still"
+                                        : "minecraft:blocks/lava_still");
         if (sp == null) {
             return 0;
         }
         final int level = st.get(net.minecraft.block.LiquidBlock.LEVEL);
         final float h = full ? 1.0F : 1.0F - net.minecraft.block.LiquidBlock.getHeightLoss(level);
-        final float u0 = sp.getUMin(), du = sp.getUMax() - sp.getUMin(), v0 = sp.getVMin(), dv = sp.getVMax() - sp.getVMin();
+        final float u0 = sp.getUMin(),
+                du = sp.getUMax() - sp.getUMin(),
+                v0 = sp.getVMin(),
+                dv = sp.getVMax() - sp.getVMin();
         final float[] shade = {0.5F, 1.0F, 0.8F, 0.8F, 0.6F, 0.6F};
         final float[] out = new float[MAT_TEXELS * 4];
         for (int f = 0; f < 6; f++) {
-            final float[] a = f <= 1
-                    ? new float[] {u0, v0, du, 0.0F, 0.0F, dv, shade[f]}
-                    : new float[] {u0, v0 + dv, du, 0.0F, 0.0F, -dv, shade[f]};
+            final float[] a =
+                    f <= 1
+                            ? new float[] {u0, v0, du, 0.0F, 0.0F, dv, shade[f]}
+                            : new float[] {u0, v0 + dv, du, 0.0F, 0.0F, -dv, shade[f]};
             put(out, f, 0, a, LF_ON | (water ? LF_TINT : 0));
         }
         final int mf = MF_CULL_SAME | MF_LIQUID | (water ? MF_TRANSLUCENT : 0);
-        return commit(out, KIND_LIQUID, 0, 0, 0, 1, h, 1, water ? TINT_WATER : TINT_NONE, 0xFFFFFF, mf);
+        return commit(
+                out, KIND_LIQUID, 0, 0, 0, 1, h, 1, water ? TINT_WATER : TINT_NONE, 0xFFFFFF, mf);
     }
 
     private static float[] affine(int[] v, int ca, int cb) {
@@ -690,15 +767,22 @@ final class VoxelWorld {
         }
         final int[][] tri = {{0, 1, 2}, {0, 1, 3}, {0, 2, 3}, {1, 2, 3}};
         for (int[] t : tri) {
-            final float a1 = A[t[1]] - A[t[0]], b1 = B[t[1]] - B[t[0]], a2 = A[t[2]] - A[t[0]], b2 = B[t[2]] - B[t[0]];
+            final float a1 = A[t[1]] - A[t[0]],
+                    b1 = B[t[1]] - B[t[0]],
+                    a2 = A[t[2]] - A[t[0]],
+                    b2 = B[t[2]] - B[t[0]];
             final float det = a1 * b2 - a2 * b1;
             if (Math.abs(det) < 1.0e-5F) {
                 continue;
             }
-            final float du1 = U[t[1]] - U[t[0]], du2 = U[t[2]] - U[t[0]], dv1 = V[t[1]] - V[t[0]], dv2 = V[t[2]] - V[t[0]];
+            final float du1 = U[t[1]] - U[t[0]],
+                    du2 = U[t[2]] - U[t[0]],
+                    dv1 = V[t[1]] - V[t[0]],
+                    dv2 = V[t[2]] - V[t[0]];
             final float uau = (du1 * b2 - du2 * b1) / det, ubu = (a1 * du2 - a2 * du1) / det;
             final float uav = (dv1 * b2 - dv2 * b1) / det, ubv = (a1 * dv2 - a2 * dv1) / det;
-            final float u0 = U[t[0]] - uau * A[t[0]] - ubu * B[t[0]], v0 = V[t[0]] - uav * A[t[0]] - ubv * B[t[0]];
+            final float u0 = U[t[0]] - uau * A[t[0]] - ubu * B[t[0]],
+                    v0 = V[t[0]] - uav * A[t[0]] - ubv * B[t[0]];
             return new float[] {u0, v0, uau, uav, ubu, ubv, (v[3] & 255) / 255.0F};
         }
         return null;

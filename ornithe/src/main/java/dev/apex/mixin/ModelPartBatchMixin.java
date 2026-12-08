@@ -11,7 +11,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ModelPartBatchMixin {
     @Inject(method = "render(F)V", at = @At("HEAD"), cancellable = true)
     private void apex$batch(float f, CallbackInfo ci) {
-        if (dev.apex.misc.EntityEngine.partsOn > 0 && !dev.apex.misc.Tableau.capturing && dev.apex.misc.EntityEngine.partQueue(this, f)) {
+        if (dev.apex.misc.EntityEngine.partsOn > 0
+                && !dev.apex.misc.Tableau.capturing
+                && dev.apex.misc.EntityEngine.partQueue(this, f)) {
             ci.cancel();
             return;
         }

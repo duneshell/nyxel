@@ -7,24 +7,23 @@ import dev.apex.misc.BlockMesh;
 import dev.apex.terrain.GpuClasses;
 import dev.apex.terrain.Mesh;
 import dev.apex.terrain.Terrain;
+import java.util.ArrayList;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
-import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.BakedQuad;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.WorldView;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.WorldChunkSection;
-
-import java.util.ArrayList;
 
 public final class McHost implements Terrain.Host {
     private static final int[] LAYER = new int[BlockLayer.values().length];
@@ -32,8 +31,12 @@ public final class McHost implements Terrain.Host {
     static {
         for (final BlockLayer l : BlockLayer.values()) {
             final String n = l.name();
-            LAYER[l.ordinal()] = n.equals("SOLID") ? Mesh.SOLID : n.equals("CUTOUT_MIPPED") ? Mesh.CUTOUT_MIPPED
-                    : n.equals("CUTOUT") ? Mesh.CUTOUT : Mesh.TRANSLUCENT;
+            LAYER[l.ordinal()] =
+                    n.equals("SOLID")
+                            ? Mesh.SOLID
+                            : n.equals("CUTOUT_MIPPED")
+                                    ? Mesh.CUTOUT_MIPPED
+                                    : n.equals("CUTOUT") ? Mesh.CUTOUT : Mesh.TRANSLUCENT;
         }
     }
 
@@ -43,40 +46,57 @@ public final class McHost implements Terrain.Host {
 
     private static final Direction[] DIRS = Direction.values();
     private static final int[] FACING = {4, 1, 5, 2, 3, 0};
-    private static final java.util.concurrent.ConcurrentHashMap<Block, Boolean> BLOCK_OK = new java.util.concurrent.ConcurrentHashMap<>();
-    private static final java.util.concurrent.ConcurrentHashMap<Block, java.util.concurrent.ConcurrentHashMap<BakedModel, Integer>> CLASSES =
+    private static final java.util.concurrent.ConcurrentHashMap<Block, Boolean> BLOCK_OK =
             new java.util.concurrent.ConcurrentHashMap<>();
-    private static final java.util.concurrent.ConcurrentHashMap<Class<?>, Boolean> SIDE_OVERRIDE = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.concurrent.ConcurrentHashMap<
+                    Block, java.util.concurrent.ConcurrentHashMap<BakedModel, Integer>>
+            CLASSES = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.concurrent.ConcurrentHashMap<Class<?>, Boolean> SIDE_OVERRIDE =
+            new java.util.concurrent.ConcurrentHashMap<>();
 
     private static boolean overridesSide(Class<?> type) {
-        return SIDE_OVERRIDE.computeIfAbsent(type, t -> {
-            for (Class<?> c = t; c != null && c != Block.class; c = c.getSuperclass()) {
-                for (java.lang.reflect.Method m : c.getDeclaredMethods()) {
-                    final Class<?>[] p = m.getParameterTypes();
-                    if (m.getReturnType() == boolean.class && p.length == 3 && p[0] == WorldView.class && p[1] == BlockPos.class
-                            && p[2] == Direction.class && !java.lang.reflect.Modifier.isStatic(m.getModifiers())) {
-                        return Boolean.TRUE;
+        return SIDE_OVERRIDE.computeIfAbsent(
+                type,
+                t -> {
+                    for (Class<?> c = t; c != null && c != Block.class; c = c.getSuperclass()) {
+                        for (java.lang.reflect.Method m : c.getDeclaredMethods()) {
+                            final Class<?>[] p = m.getParameterTypes();
+                            if (m.getReturnType() == boolean.class
+                                    && p.length == 3
+                                    && p[0] == WorldView.class
+                                    && p[1] == BlockPos.class
+                                    && p[2] == Direction.class
+                                    && !java.lang.reflect.Modifier.isStatic(m.getModifiers())) {
+                                return Boolean.TRUE;
+                            }
+                        }
                     }
-                }
-            }
-            return Boolean.FALSE;
-        });
+                    return Boolean.FALSE;
+                });
     }
 
     private static boolean blockOk(Block block) {
-        return BLOCK_OK.computeIfAbsent(block, b -> {
-            try {
-                return b.getRenderType() == 3 && b.isFullCube() && b.isOpaqueCube() && LAYER[b.getRenderLayer().ordinal()] == Mesh.SOLID
-                        && b.getOffsetType() == Block.OffsetType.NONE && b.getClass().getName().startsWith("net.minecraft.")
-                        && BlockMesh.plainLight(b.getClass()) && !overridesSide(b.getClass());
-            } catch (Throwable t) {
-                return Boolean.FALSE;
-            }
-        });
+        return BLOCK_OK.computeIfAbsent(
+                block,
+                b -> {
+                    try {
+                        return b.getRenderType() == 3
+                                && b.isFullCube()
+                                && b.isOpaqueCube()
+                                && LAYER[b.getRenderLayer().ordinal()] == Mesh.SOLID
+                                && b.getOffsetType() == Block.OffsetType.NONE
+                                && b.getClass().getName().startsWith("net.minecraft.")
+                                && BlockMesh.plainLight(b.getClass())
+                                && !overridesSide(b.getClass());
+                    } catch (Throwable t) {
+                        return Boolean.FALSE;
+                    }
+                });
     }
 
     private static int classOf(Block block, BakedModel model) {
-        final java.util.concurrent.ConcurrentHashMap<BakedModel, Integer> per = CLASSES.computeIfAbsent(block, b -> new java.util.concurrent.ConcurrentHashMap<>());
+        final java.util.concurrent.ConcurrentHashMap<BakedModel, Integer> per =
+                CLASSES.computeIfAbsent(block, b -> new java.util.concurrent.ConcurrentHashMap<>());
         final Integer known = per.get(model);
         if (known != null) {
             return known;
@@ -107,11 +127,15 @@ public final class McHost implements Terrain.Host {
             for (int e = 0; e < list.size(); e++) {
                 final BakedQuad q = list.get(e);
                 final int[] v = q.getVertices();
-                if (v.length != 28 || q.getFace().getId() != d || q.hasTint() && q.getTintIndex() != 0) {
+                if (v.length != 28
+                        || q.getFace().getId() != d
+                        || q.hasTint() && q.getTintIndex() != 0) {
                     return 0;
                 }
                 for (int k = 0; k < 4; k++) {
-                    if (dev.apex.terrain.AnimVis.touchesLiquid(Float.intBitsToFloat(v[k * 7 + 4]), Float.intBitsToFloat(v[k * 7 + 5]))) {
+                    if (dev.apex.terrain.AnimVis.touchesLiquid(
+                            Float.intBitsToFloat(v[k * 7 + 4]),
+                            Float.intBitsToFloat(v[k * 7 + 5]))) {
                         return 0;
                     }
                 }
@@ -129,14 +153,18 @@ public final class McHost implements Terrain.Host {
                 }
                 final int at = (d * 2 + e) * GpuClasses.TEMPLATE;
                 System.arraycopy(v, 0, tpl, at, 28);
-                tpl[at + 28] = GpuClasses.F_PRESENT | (q.hasTint() ? GpuClasses.F_TINT : 0) | (smooth ? GpuClasses.F_SMOOTH : 0);
+                tpl[at + 28] =
+                        GpuClasses.F_PRESENT
+                                | (q.hasTint() ? GpuClasses.F_TINT : 0)
+                                | (smooth ? GpuClasses.F_SMOOTH : 0);
                 any = true;
             }
         }
         return any ? GpuClasses.register(tpl) : 0;
     }
 
-    private static final ThreadLocal<BufferBuilder> TESSELLATOR = ThreadLocal.withInitial(() -> new BufferBuilder(8192));
+    private static final ThreadLocal<BufferBuilder> TESSELLATOR =
+            ThreadLocal.withInitial(() -> new BufferBuilder(8192));
 
     private final World world;
     private final WorldChunk[] nine = new WorldChunk[9];
@@ -168,7 +196,13 @@ public final class McHost implements Terrain.Host {
     }
 
     @Override
-    public Object snapshot(Object[] chunks, int cx, int sy, int cz, boolean scanBlockEntities, ArrayList<Object> blockEntities) {
+    public Object snapshot(
+            Object[] chunks,
+            int cx,
+            int sy,
+            int cz,
+            boolean scanBlockEntities,
+            ArrayList<Object> blockEntities) {
         for (int i = 0; i < 9; i++) {
             this.nine[i] = (WorldChunk) chunks[i];
         }
@@ -201,23 +235,45 @@ public final class McHost implements Terrain.Host {
         out[1] = mc.height;
     }
 
-    private static final ThreadLocal<boolean[]> MARKS = ThreadLocal.withInitial(() -> new boolean[16 * 16 * 16]);
+    private static final ThreadLocal<boolean[]> MARKS =
+            ThreadLocal.withInitial(() -> new boolean[16 * 16 * 16]);
     private static final ThreadLocal<int[]> SAVED = ThreadLocal.withInitial(() -> new int[1]);
 
     private static final ThreadLocal<FluidMesh> FLUID = ThreadLocal.withInitial(FluidMesh::new);
     private static volatile boolean fluidOff;
-    private static final java.util.concurrent.atomic.AtomicInteger FLUID_BLOCKS = new java.util.concurrent.atomic.AtomicInteger();
+    private static final java.util.concurrent.atomic.AtomicInteger FLUID_BLOCKS =
+            new java.util.concurrent.atomic.AtomicInteger();
 
-    private static boolean fluid(BlockRenderDispatcher dispatcher, WorldSnapshot region, BufferBuilder tess, Block block, BlockState state,
-            BlockPos.Mutable pos, int x, int y, int z, Mesh out, int layer) {
-        if (fluidOff || block.getRenderType() != 1 || !FluidMesh.eligible(block)
+    private static boolean fluid(
+            BlockRenderDispatcher dispatcher,
+            WorldSnapshot region,
+            BufferBuilder tess,
+            Block block,
+            BlockState state,
+            BlockPos.Mutable pos,
+            int x,
+            int y,
+            int z,
+            Mesh out,
+            int layer) {
+        if (fluidOff
+                || block.getRenderType() != 1
+                || !FluidMesh.eligible(block)
                 || GameRenderer.anaglyphEnabled) {
             return false;
         }
         try {
             final FluidMesh f = FLUID.get();
             final int id = FLUID_BLOCKS.incrementAndGet();
-            f.mesh(region, (net.minecraft.block.LiquidBlock) block, x, y, z, -((x >> 4) << 4), -((y >> 4) << 4), -((z >> 4) << 4));
+            f.mesh(
+                    region,
+                    (net.minecraft.block.LiquidBlock) block,
+                    x,
+                    y,
+                    z,
+                    -((x >> 4) << 4),
+                    -((y >> 4) << 4),
+                    -((z >> 4) << 4));
             if (id <= 3000 || (id & 63) == 0) {
                 tess.begin(org.lwjgl.opengl.GL11.GL_QUADS, DefaultVertexFormat.BLOCK);
                 boolean ended = false;
@@ -242,8 +298,11 @@ public final class McHost implements Terrain.Host {
                 }
                 if (!same) {
                     fluidOff = true;
-                    dev.apex.Apex.LOG.warn("fluid mesher differs from the game's liquid renderer ({} vs {} vertices, first differing word {}): the game's renderer is used from now on",
-                            f.vertices, vc, at);
+                    dev.apex.Apex.LOG.warn(
+                            "fluid mesher differs from the game's liquid renderer ({} vs {} vertices, first differing word {}): the game's renderer is used from now on",
+                            f.vertices,
+                            vc,
+                            at);
                     out.push(ib, vc, layer);
                     tess.clear();
                     return true;
@@ -261,8 +320,19 @@ public final class McHost implements Terrain.Host {
         }
     }
 
-    private static void emit(BlockRenderDispatcher dispatcher, WorldSnapshot region, BlockMesh mesh, BufferBuilder tess, BlockState state,
-            BlockPos.Mutable pos, int x, int y, int z, Mesh out, boolean fastPlants, boolean fastMesh) {
+    private static void emit(
+            BlockRenderDispatcher dispatcher,
+            WorldSnapshot region,
+            BlockMesh mesh,
+            BufferBuilder tess,
+            BlockState state,
+            BlockPos.Mutable pos,
+            int x,
+            int y,
+            int z,
+            Mesh out,
+            boolean fastPlants,
+            boolean fastMesh) {
         final Block block = state.getBlock();
         final int layer = LAYER[block.getRenderLayer().ordinal()];
         if (fluid(dispatcher, region, tess, block, state, pos, x, y, z, out, layer)) {
@@ -290,7 +360,15 @@ public final class McHost implements Terrain.Host {
     }
 
     @Override
-    public void build(Object snapshot, int cx, int sy, int cz, Mesh out, double camX, double camY, double camZ) {
+    public void build(
+            Object snapshot,
+            int cx,
+            int sy,
+            int cz,
+            Mesh out,
+            double camX,
+            double camY,
+            double camZ) {
         final WorldSnapshot region = (WorldSnapshot) snapshot;
         final int minX = cx * 16, minY = sy * 16, minZ = cz * 16;
         final int maxX = minX + 16, maxY = minY + 16, maxZ = minZ + 16;
@@ -327,7 +405,8 @@ public final class McHost implements Terrain.Host {
                                 if (cells == null) {
                                     cells = new int[20 * 20 * 20 * 4];
                                 }
-                                final int ci = BlockMesh.cellIndex(x - minX, y - minY, z - minZ) * 4;
+                                final int ci =
+                                        BlockMesh.cellIndex(x - minX, y - minY, z - minZ) * 4;
                                 cells[ci + 1] = cls;
                                 if (gpuAt == null) {
                                     gpuAt = new int[512];
@@ -354,7 +433,17 @@ public final class McHost implements Terrain.Host {
             final boolean ao = Minecraft.isAmbientOcclusionEnabled(), merge = true;
             final int[] saved = SAVED.get();
             saved[0] = 0;
-            final int total = CubeFaces.count(cells, per, GpuClasses.mergeTable(), ao, merge, FACING, out.gpuFaces, MARKS.get(), saved);
+            final int total =
+                    CubeFaces.count(
+                            cells,
+                            per,
+                            GpuClasses.mergeTable(),
+                            ao,
+                            merge,
+                            FACING,
+                            out.gpuFaces,
+                            MARKS.get(),
+                            saved);
             out.gpuMerge = merge;
             if (total > 0) {
                 out.gpuCells = cells;
@@ -366,7 +455,8 @@ public final class McHost implements Terrain.Host {
         out.conn = connectivity(region);
     }
 
-    private static final ThreadLocal<boolean[]> OPEN = ThreadLocal.withInitial(() -> new boolean[4096]);
+    private static final ThreadLocal<boolean[]> OPEN =
+            ThreadLocal.withInitial(() -> new boolean[4096]);
 
     private static int connectivity(WorldSnapshot region) {
         final boolean[] open = OPEN.get();
@@ -383,6 +473,8 @@ public final class McHost implements Terrain.Host {
                 }
             }
         }
-        return solid == 0 ? dev.apex.terrain.Visibility.ALL : dev.apex.terrain.Visibility.connectivity(open);
+        return solid == 0
+                ? dev.apex.terrain.Visibility.ALL
+                : dev.apex.terrain.Visibility.connectivity(open);
     }
 }

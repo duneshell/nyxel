@@ -2,6 +2,12 @@ package dev.apex.misc;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import dev.apex.Apex;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.IntBuffer;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
@@ -31,13 +37,6 @@ import org.lwjgl.opengl.GL14;
 import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL30;
 
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
-import java.nio.IntBuffer;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
-
 public final class Decor {
     private Decor() {}
 
@@ -46,7 +45,8 @@ public final class Decor {
 
     private static final int STRIDE = 28;
     private static final int G_MODEL = 0, G_ITEM = 1, G_PAINT = 2, G_MAP = 3;
-    private static final Identifier PAINTINGS = new Identifier("textures/painting/paintings_kristoffer_zetterstrand.png");
+    private static final Identifier PAINTINGS =
+            new Identifier("textures/painting/paintings_kristoffer_zetterstrand.png");
 
     private static boolean open, failed;
     private static int frameNo, touched;
@@ -61,9 +61,18 @@ public final class Decor {
 
         M copy() {
             final M m = new M();
-            m.a00 = a00; m.a01 = a01; m.a02 = a02; m.t0 = t0;
-            m.a10 = a10; m.a11 = a11; m.a12 = a12; m.t1 = t1;
-            m.a20 = a20; m.a21 = a21; m.a22 = a22; m.t2 = t2;
+            m.a00 = a00;
+            m.a01 = a01;
+            m.a02 = a02;
+            m.t0 = t0;
+            m.a10 = a10;
+            m.a11 = a11;
+            m.a12 = a12;
+            m.t1 = t1;
+            m.a20 = a20;
+            m.a21 = a21;
+            m.a22 = a22;
+            m.t2 = t2;
             return m;
         }
 
@@ -74,9 +83,15 @@ public final class Decor {
         }
 
         void scale(double x, double y, double z) {
-            a00 *= x; a10 *= x; a20 *= x;
-            a01 *= y; a11 *= y; a21 *= y;
-            a02 *= z; a12 *= z; a22 *= z;
+            a00 *= x;
+            a10 *= x;
+            a20 *= x;
+            a01 *= y;
+            a11 *= y;
+            a21 *= y;
+            a02 *= z;
+            a12 *= z;
+            a22 *= z;
         }
 
         void rotate(double deg, double x, double y, double z) {
@@ -88,29 +103,51 @@ public final class Decor {
             final double r00 = k * x * x + c, r01 = k * x * y - s * z, r02 = k * x * z + s * y;
             final double r10 = k * x * y + s * z, r11 = k * y * y + c, r12 = k * y * z - s * x;
             final double r20 = k * x * z - s * y, r21 = k * y * z + s * x, r22 = k * z * z + c;
-            final double n00 = a00 * r00 + a01 * r10 + a02 * r20, n01 = a00 * r01 + a01 * r11 + a02 * r21,
+            final double n00 = a00 * r00 + a01 * r10 + a02 * r20,
+                    n01 = a00 * r01 + a01 * r11 + a02 * r21,
                     n02 = a00 * r02 + a01 * r12 + a02 * r22;
-            final double n10 = a10 * r00 + a11 * r10 + a12 * r20, n11 = a10 * r01 + a11 * r11 + a12 * r21,
+            final double n10 = a10 * r00 + a11 * r10 + a12 * r20,
+                    n11 = a10 * r01 + a11 * r11 + a12 * r21,
                     n12 = a10 * r02 + a11 * r12 + a12 * r22;
-            final double n20 = a20 * r00 + a21 * r10 + a22 * r20, n21 = a20 * r01 + a21 * r11 + a22 * r21,
+            final double n20 = a20 * r00 + a21 * r10 + a22 * r20,
+                    n21 = a20 * r01 + a21 * r11 + a22 * r21,
                     n22 = a20 * r02 + a21 * r12 + a22 * r22;
-            a00 = n00; a01 = n01; a02 = n02;
-            a10 = n10; a11 = n11; a12 = n12;
-            a20 = n20; a21 = n21; a22 = n22;
+            a00 = n00;
+            a01 = n01;
+            a02 = n02;
+            a10 = n10;
+            a11 = n11;
+            a12 = n12;
+            a20 = n20;
+            a21 = n21;
+            a22 = n22;
         }
 
         void mul(M o) {
-            final double n00 = a00 * o.a00 + a01 * o.a10 + a02 * o.a20, n01 = a00 * o.a01 + a01 * o.a11 + a02 * o.a21,
+            final double n00 = a00 * o.a00 + a01 * o.a10 + a02 * o.a20,
+                    n01 = a00 * o.a01 + a01 * o.a11 + a02 * o.a21,
                     n02 = a00 * o.a02 + a01 * o.a12 + a02 * o.a22;
-            final double n10 = a10 * o.a00 + a11 * o.a10 + a12 * o.a20, n11 = a10 * o.a01 + a11 * o.a11 + a12 * o.a21,
+            final double n10 = a10 * o.a00 + a11 * o.a10 + a12 * o.a20,
+                    n11 = a10 * o.a01 + a11 * o.a11 + a12 * o.a21,
                     n12 = a10 * o.a02 + a11 * o.a12 + a12 * o.a22;
-            final double n20 = a20 * o.a00 + a21 * o.a10 + a22 * o.a20, n21 = a20 * o.a01 + a21 * o.a11 + a22 * o.a21,
+            final double n20 = a20 * o.a00 + a21 * o.a10 + a22 * o.a20,
+                    n21 = a20 * o.a01 + a21 * o.a11 + a22 * o.a21,
                     n22 = a20 * o.a02 + a21 * o.a12 + a22 * o.a22;
-            final double u0 = a00 * o.t0 + a01 * o.t1 + a02 * o.t2 + t0, u1 = a10 * o.t0 + a11 * o.t1 + a12 * o.t2 + t1,
+            final double u0 = a00 * o.t0 + a01 * o.t1 + a02 * o.t2 + t0,
+                    u1 = a10 * o.t0 + a11 * o.t1 + a12 * o.t2 + t1,
                     u2 = a20 * o.t0 + a21 * o.t1 + a22 * o.t2 + t2;
-            a00 = n00; a01 = n01; a02 = n02; t0 = u0;
-            a10 = n10; a11 = n11; a12 = n12; t1 = u1;
-            a20 = n20; a21 = n21; a22 = n22; t2 = u2;
+            a00 = n00;
+            a01 = n01;
+            a02 = n02;
+            t0 = u0;
+            a10 = n10;
+            a11 = n11;
+            a12 = n12;
+            t1 = u1;
+            a20 = n20;
+            a21 = n21;
+            a22 = n22;
+            t2 = u2;
         }
 
         double px(double x, double y, double z) {
@@ -126,19 +163,28 @@ public final class Decor {
         }
 
         double det() {
-            return a00 * (a11 * a22 - a12 * a21) + a01 * (a12 * a20 - a10 * a22) + a02 * (a10 * a21 - a11 * a20);
+            return a00 * (a11 * a22 - a12 * a21)
+                    + a01 * (a12 * a20 - a10 * a22)
+                    + a02 * (a10 * a21 - a11 * a20);
         }
 
         M prep() {
-            c00 = a11 * a22 - a12 * a21; c01 = a12 * a20 - a10 * a22; c02 = a10 * a21 - a11 * a20;
-            c10 = a02 * a21 - a01 * a22; c11 = a00 * a22 - a02 * a20; c12 = a01 * a20 - a00 * a21;
-            c20 = a01 * a12 - a02 * a11; c21 = a02 * a10 - a00 * a12; c22 = a00 * a11 - a01 * a10;
+            c00 = a11 * a22 - a12 * a21;
+            c01 = a12 * a20 - a10 * a22;
+            c02 = a10 * a21 - a11 * a20;
+            c10 = a02 * a21 - a01 * a22;
+            c11 = a00 * a22 - a02 * a20;
+            c12 = a01 * a20 - a00 * a21;
+            c20 = a01 * a12 - a02 * a11;
+            c21 = a02 * a10 - a00 * a12;
+            c22 = a00 * a11 - a01 * a10;
             sgn = det() < 0 ? -1.0 : 1.0;
             return this;
         }
 
         float shade(double x, double y, double z) {
-            double nx = (c00 * x + c01 * y + c02 * z) * sgn, ny = (c10 * x + c11 * y + c12 * z) * sgn,
+            double nx = (c00 * x + c01 * y + c02 * z) * sgn,
+                    ny = (c10 * x + c11 * y + c12 * z) * sgn,
                     nz = (c20 * x + c21 * y + c22 * z) * sgn;
             final double len = Math.sqrt(nx * nx + ny * ny + nz * nz);
             if (len < 1.0E-12) {
@@ -194,24 +240,45 @@ public final class Decor {
         sn++;
     }
 
-    private static void put4(double[] p, float[] uv, double nx, double ny, double nz, M pos, M nrm, int argb, boolean lit,
-                             boolean flip, int light) {
+    private static void put4(
+            double[] p,
+            float[] uv,
+            double nx,
+            double ny,
+            double nz,
+            M pos,
+            M nrm,
+            int argb,
+            boolean lit,
+            boolean flip,
+            int light) {
         final float sh = lit ? nrm.shade(nx, ny, nz) : 1.0F;
-        final int r = (int) ((argb >> 16 & 255) * sh), g = (int) ((argb >> 8 & 255) * sh), b = (int) ((argb & 255) * sh);
+        final int r = (int) ((argb >> 16 & 255) * sh),
+                g = (int) ((argb >> 8 & 255) * sh),
+                b = (int) ((argb & 255) * sh);
         final int rgba = r | g << 8 | b << 16 | (argb >>> 24) << 24;
         for (int k = 0; k < 4; k++) {
             final int i = flip ? 4 - k & 3 : k;
             final double x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2];
-            vtx(pos.px(x, y, z), pos.py(x, y, z), pos.pz(x, y, z), uv[i * 2], uv[i * 2 + 1], rgba, light);
+            vtx(
+                    pos.px(x, y, z),
+                    pos.py(x, y, z),
+                    pos.pz(x, y, z),
+                    uv[i * 2],
+                    uv[i * 2 + 1],
+                    rgba,
+                    light);
         }
     }
 
     private static final double[] QP = new double[12];
     private static final float[] QU = new float[8];
 
-    private static void model(BakedModel model, M pos, M nrm, ItemStack tintStack, boolean flip, int light) {
+    private static void model(
+            BakedModel model, M pos, M nrm, ItemStack tintStack, boolean flip, int light) {
         for (int d = 0; d < 7; d++) {
-            final java.util.List<BakedQuad> list = d < 6 ? model.getQuads(Direction.values()[d]) : model.getQuads();
+            final java.util.List<BakedQuad> list =
+                    d < 6 ? model.getQuads(Direction.values()[d]) : model.getQuads();
             for (int i = 0, k = list.size(); i < k; i++) {
                 final BakedQuad q = list.get(i);
                 final int[] v = q.getVertices();
@@ -224,10 +291,23 @@ public final class Decor {
                 }
                 int color = -1;
                 if (tintStack != null && q.hasTint()) {
-                    color = tintStack.getItem().getDisplayColor(tintStack, q.getTintIndex()) | -16777216;
+                    color =
+                            tintStack.getItem().getDisplayColor(tintStack, q.getTintIndex())
+                                    | -16777216;
                 }
                 final int f = q.getFace().getId();
-                put4(QP, QU, AoMath.DX[f], AoMath.DY[f], AoMath.DZ[f], pos, nrm, color, true, flip, light);
+                put4(
+                        QP,
+                        QU,
+                        AoMath.DX[f],
+                        AoMath.DY[f],
+                        AoMath.DZ[f],
+                        pos,
+                        nrm,
+                        color,
+                        true,
+                        flip,
+                        light);
             }
         }
     }
@@ -453,7 +533,10 @@ public final class Decor {
         }
         frameNo = PlayerLod.frame();
         try {
-            final Object a = Minecraft.getInstance().getBlocksAtlas().getSprite("minecraft:blocks/water_still");
+            final Object a =
+                    Minecraft.getInstance()
+                            .getBlocksAtlas()
+                            .getSprite("minecraft:blocks/water_still");
             if (a != anchor) {
                 if (anchor != null) {
                     reset();
@@ -531,8 +614,12 @@ public final class Decor {
         touched++;
     }
 
-    public static boolean frame(ItemFrameEntity fr, ItemRenderer ir, BlockRenderDispatcher brd, ModelIdentifier plain,
-                                ModelIdentifier mapModel) {
+    public static boolean frame(
+            ItemFrameEntity fr,
+            ItemRenderer ir,
+            BlockRenderDispatcher brd,
+            ModelIdentifier plain,
+            ModelIdentifier mapModel) {
         if (!open) {
             return false;
         }
@@ -542,8 +629,14 @@ public final class Decor {
             final ItemStack st = fr.getItemStackInItemFrame();
             final int rot = st == null ? 0 : fr.rotation();
             final BlockPos bp = fr.getBlockPos();
-            if (r == null || r.dead || r.stack != st || r.rot != rot || r.yaw != fr.yaw || r.world != fr.world
-                    || r.bp != bp || r.mapRetry != 0 && frameNo >= r.mapRetry) {
+            if (r == null
+                    || r.dead
+                    || r.stack != st
+                    || r.rot != rot
+                    || r.yaw != fr.yaw
+                    || r.world != fr.world
+                    || r.bp != bp
+                    || r.mapRetry != 0 && frameNo >= r.mapRetry) {
                 free(r);
                 r = buildFrame(fr, st, rot, bp, ir, brd, plain, mapModel);
                 h.apex$setRec(r);
@@ -571,8 +664,15 @@ public final class Decor {
         return o != null && ((Rec) o).named;
     }
 
-    private static Rec buildFrame(ItemFrameEntity fr, ItemStack st, int rot, BlockPos bp, ItemRenderer ir,
-                                  BlockRenderDispatcher brd, ModelIdentifier plain, ModelIdentifier mapModel) {
+    private static Rec buildFrame(
+            ItemFrameEntity fr,
+            ItemStack st,
+            int rot,
+            BlockPos bp,
+            ItemRenderer ir,
+            BlockRenderDispatcher brd,
+            ModelIdentifier plain,
+            ModelIdentifier mapModel) {
         final Rec r = new Rec();
         r.stack = st;
         r.rot = rot;
@@ -586,8 +686,13 @@ public final class Decor {
         final Item item = st == null ? null : st.getItem();
         final boolean map = item == Items.FILLED_MAP;
         r.named = st != null && st.hasCustomHoverName();
-        if (net.minecraft.client.render.GameRenderer.anaglyphEnabled || item == Items.COMPASS
-                || st != null && !map && (st.hasEnchantmentGlint() || item instanceof SkullItem || item == Items.BANNER)) {
+        if (net.minecraft.client.render.GameRenderer.anaglyphEnabled
+                || item == Items.COMPASS
+                || st != null
+                        && !map
+                        && (st.hasEnchantmentGlint()
+                                || item instanceof SkullItem
+                                || item == Items.BANNER)) {
             r.vanilla = true;
             return r;
         }
@@ -621,7 +726,8 @@ public final class Decor {
                 r.mapRetry = frameNo + 30;
             }
         }
-        final BakedModel frameModel = brd.getModelShaper().getManager().getModel(map ? mapModel : plain);
+        final BakedModel frameModel =
+                brd.getModelShaper().getManager().getModel(map ? mapModel : plain);
         if (frameModel == null) {
             r.vanilla = true;
             return r;
@@ -653,7 +759,9 @@ public final class Decor {
                 c.translate(-64.0, -64.0, 0.0);
                 c.translate(0.0, 0.0, -1.0);
                 if (data != null) {
-                    final double[] p = {0, 128, -0.01F, 128, 128, -0.01F, 128, 0, -0.01F, 0, 0, -0.01F};
+                    final double[] p = {
+                        0, 128, -0.01F, 128, 128, -0.01F, 128, 0, -0.01F, 0, 0, -0.01F
+                    };
                     final float[] uv = {0, 1, 1, 1, 1, 0, 0, 0};
                     put4(p, uv, 0, 0, 1, c, c, -1, false, c.det() < 0, light);
                     r.g1 = G_MAP;
@@ -669,7 +777,8 @@ public final class Decor {
                 if (!im.isGui3d()) {
                     rel.scale(2.0, 2.0, 2.0);
                 }
-                final ModelTransformation t = im.getTransformations().get(ModelTransformations.Type.FIXED);
+                final ModelTransformation t =
+                        im.getTransformations().get(ModelTransformations.Type.FIXED);
                 if (t != ModelTransformation.NONE) {
                     rel.translate(t.translation.x, t.translation.y, t.translation.z);
                     rel.rotate(t.rotation.y, 0.0, 1.0, 0.0);
@@ -711,8 +820,14 @@ public final class Decor {
         try {
             final DecorHolder h = (DecorHolder) (Object) p;
             Rec r = (Rec) h.apex$rec();
-            if (r == null || r.dead || r.motive != p.motive || r.yaw != p.yaw || r.world != p.world || r.x != p.x
-                    || r.y != p.y || r.z != p.z) {
+            if (r == null
+                    || r.dead
+                    || r.motive != p.motive
+                    || r.yaw != p.yaw
+                    || r.world != p.world
+                    || r.x != p.x
+                    || r.y != p.y
+                    || r.z != p.z) {
                 free(r);
                 r = buildPainting(p);
                 h.apex$setRec(r);
@@ -733,7 +848,9 @@ public final class Decor {
     }
 
     private static int cellLight(PaintingEntity p, double cx, double cy) {
-        int i = MathHelper.floor(p.x), j = MathHelper.floor(p.y + cy / 16.0), k = MathHelper.floor(p.z);
+        int i = MathHelper.floor(p.x),
+                j = MathHelper.floor(p.y + cy / 16.0),
+                k = MathHelper.floor(p.z);
         final Direction dir = p.direction;
         if (dir == Direction.NORTH) {
             i = MathHelper.floor(p.x + cx / 16.0);
@@ -780,7 +897,9 @@ public final class Decor {
         r.lightAt = frameNo;
         r.dead = true;
         r.seen = frameNo;
-        if (net.minecraft.client.render.GameRenderer.anaglyphEnabled || p.motive == null || p.direction == null) {
+        if (net.minecraft.client.render.GameRenderer.anaglyphEnabled
+                || p.motive == null
+                || p.direction == null) {
             r.vanilla = true;
             return r;
         }
@@ -801,32 +920,59 @@ public final class Decor {
         r.cellX = new double[r.cells];
         r.cellY = new double[r.cells];
         sn = 0;
-        final float f = -w / 2.0F, g = -h / 2.0F, hh = 0.5F, mm = 0.75F, nn = 0.8125F, oo = 0.0F, pp = 0.0625F,
-                qq = 0.75F, rr = 0.8125F, ss = 0.001953125F, tt = 0.001953125F, uu = 0.7519531F, vv = 0.7519531F,
-                ww = 0.0F, xx = 0.0625F;
+        final float f = -w / 2.0F,
+                g = -h / 2.0F,
+                hh = 0.5F,
+                mm = 0.75F,
+                nn = 0.8125F,
+                oo = 0.0F,
+                pp = 0.0625F,
+                qq = 0.75F,
+                rr = 0.8125F,
+                ss = 0.001953125F,
+                tt = 0.001953125F,
+                uu = 0.7519531F,
+                vv = 0.7519531F,
+                ww = 0.0F,
+                xx = 0.0625F;
         final double[] P = new double[12];
         final float[] U = new float[8];
         int cell = 0;
         for (int y = 0; y < cw; y++) {
             for (int z = 0; z < ch; z++, cell++) {
-                final float aa = f + (y + 1) * 16, ab = f + y * 16, ac = g + (z + 1) * 16, ad = g + z * 16;
+                final float aa = f + (y + 1) * 16,
+                        ab = f + y * 16,
+                        ac = g + (z + 1) * 16,
+                        ad = g + z * 16;
                 final float ae = (k + w - y * 16) / 256.0F, af = (k + w - (y + 1) * 16) / 256.0F;
                 final float ag = (l + h - z * 16) / 256.0F, ah = (l + h - (z + 1) * 16) / 256.0F;
                 r.cellX[cell] = -w / 2.0 + y * 16 + 8;
                 r.cellY[cell] = -h / 2.0 + z * 16 + 8;
                 final int light = cellLight(p, r.cellX[cell], r.cellY[cell]);
                 r.cellLight[cell] = light;
-                set(P, U, aa, ad, -hh, af, ag, ab, ad, -hh, ae, ag, ab, ac, -hh, ae, ah, aa, ac, -hh, af, ah);
+                set(
+                        P, U, aa, ad, -hh, af, ag, ab, ad, -hh, ae, ag, ab, ac, -hh, ae, ah, aa, ac,
+                        -hh, af, ah);
                 put4(P, U, 0, 0, -1, pos, pos, -1, true, flip, light);
-                set(P, U, aa, ac, hh, mm, oo, ab, ac, hh, nn, oo, ab, ad, hh, nn, pp, aa, ad, hh, mm, pp);
+                set(
+                        P, U, aa, ac, hh, mm, oo, ab, ac, hh, nn, oo, ab, ad, hh, nn, pp, aa, ad,
+                        hh, mm, pp);
                 put4(P, U, 0, 0, 1, pos, pos, -1, true, flip, light);
-                set(P, U, aa, ac, -hh, qq, ss, ab, ac, -hh, rr, ss, ab, ac, hh, rr, tt, aa, ac, hh, qq, tt);
+                set(
+                        P, U, aa, ac, -hh, qq, ss, ab, ac, -hh, rr, ss, ab, ac, hh, rr, tt, aa, ac,
+                        hh, qq, tt);
                 put4(P, U, 0, 1, 0, pos, pos, -1, true, flip, light);
-                set(P, U, aa, ad, hh, qq, ss, ab, ad, hh, rr, ss, ab, ad, -hh, rr, tt, aa, ad, -hh, qq, tt);
+                set(
+                        P, U, aa, ad, hh, qq, ss, ab, ad, hh, rr, ss, ab, ad, -hh, rr, tt, aa, ad,
+                        -hh, qq, tt);
                 put4(P, U, 0, -1, 0, pos, pos, -1, true, flip, light);
-                set(P, U, aa, ac, hh, vv, ww, aa, ad, hh, vv, xx, aa, ad, -hh, uu, xx, aa, ac, -hh, uu, ww);
+                set(
+                        P, U, aa, ac, hh, vv, ww, aa, ad, hh, vv, xx, aa, ad, -hh, uu, xx, aa, ac,
+                        -hh, uu, ww);
                 put4(P, U, -1, 0, 0, pos, pos, -1, true, flip, light);
-                set(P, U, ab, ac, -hh, vv, ww, ab, ad, -hh, vv, xx, ab, ad, hh, uu, xx, ab, ac, hh, uu, ww);
+                set(
+                        P, U, ab, ac, -hh, vv, ww, ab, ad, -hh, vv, xx, ab, ad, hh, uu, xx, ab, ac,
+                        hh, uu, ww);
                 put4(P, U, 1, 0, 0, pos, pos, -1, true, flip, light);
             }
         }
@@ -834,13 +980,49 @@ public final class Decor {
         return r;
     }
 
-    private static void set(double[] p, float[] uv, float x0, float y0, float z0, float u0, float v0, float x1, float y1,
-                            float z1, float u1, float v1, float x2, float y2, float z2, float u2, float v2, float x3,
-                            float y3, float z3, float u3, float v3) {
-        p[0] = x0; p[1] = y0; p[2] = z0; uv[0] = u0; uv[1] = v0;
-        p[3] = x1; p[4] = y1; p[5] = z1; uv[2] = u1; uv[3] = v1;
-        p[6] = x2; p[7] = y2; p[8] = z2; uv[4] = u2; uv[5] = v2;
-        p[9] = x3; p[10] = y3; p[11] = z3; uv[6] = u3; uv[7] = v3;
+    private static void set(
+            double[] p,
+            float[] uv,
+            float x0,
+            float y0,
+            float z0,
+            float u0,
+            float v0,
+            float x1,
+            float y1,
+            float z1,
+            float u1,
+            float v1,
+            float x2,
+            float y2,
+            float z2,
+            float u2,
+            float v2,
+            float x3,
+            float y3,
+            float z3,
+            float u3,
+            float v3) {
+        p[0] = x0;
+        p[1] = y0;
+        p[2] = z0;
+        uv[0] = u0;
+        uv[1] = v0;
+        p[3] = x1;
+        p[4] = y1;
+        p[5] = z1;
+        uv[2] = u1;
+        uv[3] = v1;
+        p[6] = x2;
+        p[7] = y2;
+        p[8] = z2;
+        uv[4] = u2;
+        uv[5] = v2;
+        p[9] = x3;
+        p[10] = y3;
+        p[11] = z3;
+        uv[6] = u3;
+        uv[7] = v3;
     }
 
     private static IntBuffer fb = org.lwjgl.BufferUtils.createIntBuffer(256);
@@ -916,7 +1098,9 @@ public final class Decor {
     private static void drawArena(Arena a, TextureManager tm) {
         a.upload();
         GlStateManager.pushMatrix();
-        GlStateManager.translated(a.ox - BlockEntityRenderDispatcher.offsetX, -BlockEntityRenderDispatcher.offsetY,
+        GlStateManager.translated(
+                a.ox - BlockEntityRenderDispatcher.offsetX,
+                -BlockEntityRenderDispatcher.offsetY,
                 a.oz - BlockEntityRenderDispatcher.offsetZ);
         final int prevVao = Bindings.vao();
         final int prevClient = Bindings.clientTexture();

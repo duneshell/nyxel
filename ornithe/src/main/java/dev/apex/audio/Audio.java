@@ -2,25 +2,6 @@ package dev.apex.audio;
 
 import dev.apex.Apex;
 import dev.apex.misc.AudioDevice;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.options.GameOptions;
-import net.minecraft.client.sound.Sound;
-import net.minecraft.client.sound.SoundCategory;
-import net.minecraft.client.sound.SoundPool;
-import net.minecraft.client.sound.instance.SoundInstance;
-import net.minecraft.client.sound.instance.TickableSoundInstance;
-import net.minecraft.client.sound.system.SoundManager;
-import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.resource.Identifier;
-import net.minecraft.util.math.MathHelper;
-import org.lwjgl.BufferUtils;
-import org.lwjgl.openal.AL;
-import org.lwjgl.openal.AL10;
-import paulscode.sound.SoundBuffer;
-import paulscode.sound.SoundSystemConfig;
-import paulscode.sound.SoundSystemLogger;
-import paulscode.sound.codecs.CodecJOrbis;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.MalformedURLException;
@@ -39,6 +20,24 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.locks.LockSupport;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.sound.Sound;
+import net.minecraft.client.sound.SoundCategory;
+import net.minecraft.client.sound.SoundPool;
+import net.minecraft.client.sound.instance.SoundInstance;
+import net.minecraft.client.sound.instance.TickableSoundInstance;
+import net.minecraft.client.sound.system.SoundManager;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.resource.Identifier;
+import net.minecraft.util.math.MathHelper;
+import org.lwjgl.BufferUtils;
+import org.lwjgl.openal.AL;
+import org.lwjgl.openal.AL10;
+import paulscode.sound.SoundBuffer;
+import paulscode.sound.SoundSystemConfig;
+import paulscode.sound.SoundSystemLogger;
+import paulscode.sound.codecs.CodecJOrbis;
 
 public final class Audio {
     private Audio() {}
@@ -214,7 +213,7 @@ public final class Audio {
     }
 
     public static void play(SoundInstance inst, int delay) {
-        DELAYED.add(new Object[]{inst, ticks + delay});
+        DELAYED.add(new Object[] {inst, ticks + delay});
     }
 
     public static void setVolume(SoundCategory cat, float f) {
@@ -241,7 +240,10 @@ public final class Audio {
     }
 
     private static float volume(SoundInstance inst, Sound sound, SoundCategory c) {
-        return (float) MathHelper.clamp(inst.getVolume() * sound.getPitch(), 0.0, 1.0) * (c != null && c != SoundCategory.MASTER ? options.getSoundCategoryVolume(c) : 1.0F);
+        return (float) MathHelper.clamp(inst.getVolume() * sound.getPitch(), 0.0, 1.0)
+                * (c != null && c != SoundCategory.MASTER
+                        ? options.getSoundCategoryVolume(c)
+                        : 1.0F);
     }
 
     private static float pitch(SoundInstance inst, Sound sound) {
@@ -316,7 +318,7 @@ public final class Audio {
                 VOICES.remove(v.inst);
                 final int period = v.inst.getPeriod();
                 if (!v.cancelled && v.inst.isLooping() && period > 0) {
-                    DELAYED.add(new Object[]{v.inst, ticks + period});
+                    DELAYED.add(new Object[] {v.inst, ticks + period});
                 }
             }
         }
@@ -383,22 +385,26 @@ public final class Audio {
     private static ExecutorService decoders;
 
     private static URL url(final Identifier id) {
-        final String s = String.format("%s:%s:%s", "mcsounddomain", id.getNamespace(), id.getPath());
-        final URLStreamHandler h = new URLStreamHandler() {
-            @Override
-            protected URLConnection openConnection(URL u) {
-                return new URLConnection(u) {
+        final String s =
+                String.format("%s:%s:%s", "mcsounddomain", id.getNamespace(), id.getPath());
+        final URLStreamHandler h =
+                new URLStreamHandler() {
                     @Override
-                    public void connect() {
-                    }
+                    protected URLConnection openConnection(URL u) {
+                        return new URLConnection(u) {
+                            @Override
+                            public void connect() {}
 
-                    @Override
-                    public InputStream getInputStream() throws IOException {
-                        return Minecraft.getInstance().getResourceManager().getResource(id).asStream();
+                            @Override
+                            public InputStream getInputStream() throws IOException {
+                                return Minecraft.getInstance()
+                                        .getResourceManager()
+                                        .getResource(id)
+                                        .asStream();
+                            }
+                        };
                     }
                 };
-            }
-        };
         try {
             return new URL(null, s, h);
         } catch (MalformedURLException e) {
@@ -413,31 +419,32 @@ public final class Audio {
             p = q;
             CACHE.put(id, q);
             final URL u = url(id);
-            decoders.execute(() -> {
-                CodecJOrbis c = new CodecJOrbis();
-                try {
-                    if (!c.initialize(u)) {
-                        q.bad = true;
-                        return;
-                    }
-                    final SoundBuffer b = c.readAll();
-                    if (b == null || b.audioData == null || b.audioData.length == 0) {
-                        q.bad = true;
-                        return;
-                    }
-                    q.channels = b.audioFormat.getChannels();
-                    q.rate = (int) b.audioFormat.getSampleRate();
-                    q.data = b.audioData;
-                } catch (Throwable t) {
-                    q.bad = true;
-                } finally {
-                    try {
-                        c.cleanup();
-                    } catch (Throwable ignored) {
-                    }
-                }
-                LockSupport.unpark(thread);
-            });
+            decoders.execute(
+                    () -> {
+                        CodecJOrbis c = new CodecJOrbis();
+                        try {
+                            if (!c.initialize(u)) {
+                                q.bad = true;
+                                return;
+                            }
+                            final SoundBuffer b = c.readAll();
+                            if (b == null || b.audioData == null || b.audioData.length == 0) {
+                                q.bad = true;
+                                return;
+                            }
+                            q.channels = b.audioFormat.getChannels();
+                            q.rate = (int) b.audioFormat.getSampleRate();
+                            q.data = b.audioData;
+                        } catch (Throwable t) {
+                            q.bad = true;
+                        } finally {
+                            try {
+                                c.cleanup();
+                            } catch (Throwable ignored) {
+                            }
+                        }
+                        LockSupport.unpark(thread);
+                    });
         }
         p.used = System.nanoTime();
         return p;
@@ -576,31 +583,34 @@ public final class Audio {
     }
 
     private static void run() {
-        decoders = Executors.newFixedThreadPool(2, r -> {
-            final Thread t = new Thread(r, "Apex-AudioDecode");
-            t.setDaemon(true);
-            return t;
-        });
+        decoders =
+                Executors.newFixedThreadPool(
+                        2,
+                        r -> {
+                            final Thread t = new Thread(r, "Apex-AudioDecode");
+                            t.setDaemon(true);
+                            return t;
+                        });
         try {
-            SoundSystemConfig.setLogger(new SoundSystemLogger() {
-                @Override
-                public void message(String s, int i) {
-                }
+            SoundSystemConfig.setLogger(
+                    new SoundSystemLogger() {
+                        @Override
+                        public void message(String s, int i) {}
 
-                @Override
-                public void importantMessage(String s, int i) {
-                }
+                        @Override
+                        public void importantMessage(String s, int i) {}
 
-                @Override
-                public void errorMessage(String c, String m, int i) {
-                }
-            });
+                        @Override
+                        public void errorMessage(String c, String m, int i) {}
+                    });
             AudioDevice.start();
             if (!initAl()) {
                 throw new IllegalStateException("no OpenAL sources");
             }
         } catch (Throwable t) {
-            Apex.LOG.warn("Nyxel audio engine could not start, using the vanilla one: {}", String.valueOf(t));
+            Apex.LOG.warn(
+                    "Nyxel audio engine could not start, using the vanilla one: {}",
+                    String.valueOf(t));
             failed = true;
             shutdownAl();
             decoders.shutdownNow();
@@ -611,7 +621,8 @@ public final class Audio {
                 loop();
                 LockSupport.parkNanos(7_000_000L);
             } catch (Throwable t) {
-                Apex.LOG.warn("Nyxel audio engine error, restarting the device: {}", String.valueOf(t));
+                Apex.LOG.warn(
+                        "Nyxel audio engine error, restarting the device: {}", String.valueOf(t));
                 try {
                     reopen();
                 } catch (Throwable t2) {
@@ -698,7 +709,9 @@ public final class Audio {
             if (v.stream) {
                 pump(v);
             }
-            if (AL10.alGetSourcei(sources[v.src], AL10.AL_SOURCE_STATE) == AL10.AL_STOPPED && !v.stream || v.stream && v.ended) {
+            if (AL10.alGetSourcei(sources[v.src], AL10.AL_SOURCE_STATE) == AL10.AL_STOPPED
+                            && !v.stream
+                    || v.stream && v.ended) {
                 release(v, false);
                 ACTIVE.remove(i);
             }
@@ -803,7 +816,9 @@ public final class Audio {
             if (o.rank == incoming.rank && System.nanoTime() - o.startedAt < 500_000_000L) {
                 continue;
             }
-            if (victim == null || o.rank > victim.rank || o.rank == victim.rank && o.startedAt < victim.startedAt) {
+            if (victim == null
+                    || o.rank > victim.rank
+                    || o.rank == victim.rank && o.startedAt < victim.startedAt) {
                 victim = o;
             }
         }
@@ -822,7 +837,11 @@ public final class Audio {
         ONE.clear();
         AL10.alGenBuffers(ONE);
         c.buffer = ONE.get(0);
-        AL10.alBufferData(c.buffer, c.channels == 1 ? AL10.AL_FORMAT_MONO16 : AL10.AL_FORMAT_STEREO16, b, c.rate);
+        AL10.alBufferData(
+                c.buffer,
+                c.channels == 1 ? AL10.AL_FORMAT_MONO16 : AL10.AL_FORMAT_STEREO16,
+                b,
+                c.rate);
         c.bytes = d.length;
         cacheBytes += d.length;
         c.data = null;
@@ -866,7 +885,9 @@ public final class Audio {
                 break;
             }
         }
-        if (v.queued > 0 && !v.pausedHere && AL10.alGetSourcei(src, AL10.AL_SOURCE_STATE) != AL10.AL_PLAYING) {
+        if (v.queued > 0
+                && !v.pausedHere
+                && AL10.alGetSourcei(src, AL10.AL_SOURCE_STATE) != AL10.AL_PLAYING) {
             AL10.alSourcePlay(src);
         }
         if (v.queued == 0 && v.feed.end && v.feed.chunks.isEmpty()) {
@@ -882,7 +903,10 @@ public final class Audio {
         v.feed.count--;
         final ByteBuffer b = BufferUtils.createByteBuffer(d.length);
         b.put(d).flip();
-        AL10.alBufferData(buffer, v.feed.channels == 1 ? AL10.AL_FORMAT_MONO16 : AL10.AL_FORMAT_STEREO16, b,
+        AL10.alBufferData(
+                buffer,
+                v.feed.channels == 1 ? AL10.AL_FORMAT_MONO16 : AL10.AL_FORMAT_STEREO16,
+                b,
                 v.feed.rate);
         ONE.clear();
         ONE.put(buffer).flip();

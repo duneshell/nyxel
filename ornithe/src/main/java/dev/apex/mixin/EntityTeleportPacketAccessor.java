@@ -6,9 +6,18 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(EntityTeleportS2CPacket.class)
 public interface EntityTeleportPacketAccessor {
-    @Accessor("id") int nyxel$id();
-    @Accessor("x") int nyxel$x();
-    @Accessor("y") int nyxel$y();
-    @Accessor("z") int nyxel$z();
-    @Accessor("yaw") byte nyxel$yaw();
+    @Accessor("id")
+    int nyxel$id();
+
+    @Accessor("x")
+    int nyxel$x();
+
+    @Accessor("y")
+    int nyxel$y();
+
+    @Accessor("z")
+    int nyxel$z();
+
+    @Accessor("yaw")
+    byte nyxel$yaw();
 }

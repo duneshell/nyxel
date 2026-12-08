@@ -32,7 +32,11 @@ public final class Snap {
             world = e.world;
             MAP.clear();
         }
-        final double f = NetLerp.pt, dx = (bx - e.x) * f, dy = (by - e.y) * f, dz = (bz - e.z) * f, d2 = dx * dx + dy * dy + dz * dz;
+        final double f = NetLerp.pt,
+                dx = (bx - e.x) * f,
+                dy = (by - e.y) * f,
+                dz = (bz - e.z) * f,
+                d2 = dx * dx + dy * dy + dz * dz;
         if (d2 < 1.0e-8 || d2 > 16.0) {
             return;
         }

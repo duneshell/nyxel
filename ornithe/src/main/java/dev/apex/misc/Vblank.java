@@ -64,8 +64,15 @@ final class Vblank {
         }
         winTried = true;
         try {
-            final MethodHandle qpf = Native.fn("kernel32", "QueryPerformanceFrequency", Native.INT, Native.ADDRESS);
-            final MethodHandle d = Native.fn("dwmapi", "DwmGetCompositionTimingInfo", Native.INT, Native.ADDRESS, Native.ADDRESS);
+            final MethodHandle qpf =
+                    Native.fn("kernel32", "QueryPerformanceFrequency", Native.INT, Native.ADDRESS);
+            final MethodHandle d =
+                    Native.fn(
+                            "dwmapi",
+                            "DwmGetCompositionTimingInfo",
+                            Native.INT,
+                            Native.ADDRESS,
+                            Native.ADDRESS);
             if (qpf == null || d == null) {
                 return false;
             }
@@ -174,7 +181,8 @@ final class Vblank {
                     continue;
                 }
                 final double p = (b[1] - a[1]) / (double) (b[0] - a[0]);
-                final double err = hzHint > 0.0 ? Math.abs(p - 1.0e9 / hzHint) / (1.0e9 / hzHint) : p / 1.0e9;
+                final double err =
+                        hzHint > 0.0 ? Math.abs(p - 1.0e9 / hzHint) / (1.0e9 / hzHint) : p / 1.0e9;
                 if (err < bestErr) {
                     bestErr = err;
                     bestBits = bits;
@@ -240,8 +248,12 @@ final class Vblank {
 
         final Object linker = linkerC.getMethod("nativeLinker").invoke(null);
         final Object lookup = linkerC.getMethod("defaultLookup").invoke(linker);
-        final java.util.Optional<?> openSym = (java.util.Optional<?>) lookupC.getMethod("find", String.class).invoke(lookup, "open");
-        final java.util.Optional<?> ioctlSym = (java.util.Optional<?>) lookupC.getMethod("find", String.class).invoke(lookup, "ioctl");
+        final java.util.Optional<?> openSym =
+                (java.util.Optional<?>)
+                        lookupC.getMethod("find", String.class).invoke(lookup, "open");
+        final java.util.Optional<?> ioctlSym =
+                (java.util.Optional<?>)
+                        lookupC.getMethod("find", String.class).invoke(lookup, "ioctl");
         if (!openSym.isPresent() || !ioctlSym.isPresent()) {
             return false;
         }
@@ -249,30 +261,40 @@ final class Vblank {
         final Object jLong = valueC.getField("JAVA_LONG").get(null);
         final Object addr = valueC.getField("ADDRESS").get(null);
         final Object noOpts = java.lang.reflect.Array.newInstance(optC, 0);
-        final java.lang.reflect.Method of = descC.getMethod("of", layoutC, java.lang.reflect.Array.newInstance(layoutC, 0).getClass());
-        final java.lang.reflect.Method down = linkerC.getMethod("downcallHandle", segC, descC, noOpts.getClass());
+        final java.lang.reflect.Method of =
+                descC.getMethod(
+                        "of", layoutC, java.lang.reflect.Array.newInstance(layoutC, 0).getClass());
+        final java.lang.reflect.Method down =
+                linkerC.getMethod("downcallHandle", segC, descC, noOpts.getClass());
 
         final Object openArgs = java.lang.reflect.Array.newInstance(layoutC, 2);
         java.lang.reflect.Array.set(openArgs, 0, addr);
         java.lang.reflect.Array.set(openArgs, 1, jInt);
-        final MethodHandle open = (MethodHandle) down.invoke(linker, openSym.get(), of.invoke(null, jInt, openArgs), noOpts);
+        final MethodHandle open =
+                (MethodHandle)
+                        down.invoke(linker, openSym.get(), of.invoke(null, jInt, openArgs), noOpts);
 
         final Object ioArgs = java.lang.reflect.Array.newInstance(layoutC, 3);
         java.lang.reflect.Array.set(ioArgs, 0, jInt);
         java.lang.reflect.Array.set(ioArgs, 1, jLong);
         java.lang.reflect.Array.set(ioArgs, 2, addr);
-        ioctl = (MethodHandle) down.invoke(linker, ioctlSym.get(), of.invoke(null, jInt, ioArgs), noOpts);
+        ioctl =
+                (MethodHandle)
+                        down.invoke(linker, ioctlSym.get(), of.invoke(null, jInt, ioArgs), noOpts);
 
         final Object arena = arenaC.getMethod("global").invoke(null);
         seg = allocC.getMethod("allocate", long.class).invoke(arena, 24L);
-        buf = ((ByteBuffer) segC.getMethod("asByteBuffer").invoke(seg)).order(ByteOrder.nativeOrder());
+        buf =
+                ((ByteBuffer) segC.getMethod("asByteBuffer").invoke(seg))
+                        .order(ByteOrder.nativeOrder());
 
         final java.io.File[] cards = new java.io.File("/sys/class/drm").listFiles();
         final java.util.List<String> order = new java.util.ArrayList<>();
         if (cards != null) {
             java.util.Arrays.sort(cards);
             for (java.io.File c : cards) {
-                if (c.getName().matches("card\\d+") && new java.io.File(c, "device/mem_info_vram_used").canRead()) {
+                if (c.getName().matches("card\\d+")
+                        && new java.io.File(c, "device/mem_info_vram_used").canRead()) {
                     order.add(c.getName());
                 }
             }
@@ -285,7 +307,9 @@ final class Vblank {
         for (String name : order) {
             final Object path;
             try {
-                path = allocC.getMethod("allocateFrom", String.class).invoke(arena, "/dev/dri/" + name);
+                path =
+                        allocC.getMethod("allocateFrom", String.class)
+                                .invoke(arena, "/dev/dri/" + name);
             } catch (NoSuchMethodException old) {
                 return false;
             }

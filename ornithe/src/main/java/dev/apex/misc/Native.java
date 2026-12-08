@@ -8,8 +8,9 @@ final class Native {
     private Native() {}
 
     static final String OS = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
-    static final boolean WINDOWS = OS.contains("win"), MAC = OS.contains("mac") || OS.contains("darwin"), LINUX = OS.contains("linux");
-
+    static final boolean WINDOWS = OS.contains("win"),
+            MAC = OS.contains("mac") || OS.contains("darwin"),
+            LINUX = OS.contains("linux");
     private static boolean init, ok;
     private static Class<?> linkerC, lookupC, segC, layoutC, descC, optC, arenaC, allocC;
     private static Object linker, defaultLookup, arena, noOpts;
@@ -159,7 +160,8 @@ final class Native {
 
     static ByteBuffer buffer(Object seg) {
         try {
-            return ((ByteBuffer) segC.getMethod("asByteBuffer").invoke(seg)).order(ByteOrder.nativeOrder());
+            return ((ByteBuffer) segC.getMethod("asByteBuffer").invoke(seg))
+                    .order(ByteOrder.nativeOrder());
         } catch (Throwable t) {
             return null;
         }

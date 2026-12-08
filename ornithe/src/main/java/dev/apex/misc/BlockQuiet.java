@@ -1,10 +1,12 @@
 package dev.apex.misc;
 
+import java.util.Arrays;
+import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.CactusBlock;
 import net.minecraft.block.FireBlock;
-import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.Leaves2Block;
+import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.SugarCaneBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
@@ -14,16 +16,15 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
-import java.util.Arrays;
-import java.util.List;
-
 public final class BlockQuiet {
-    private BlockQuiet() {
-    }
+    private BlockQuiet() {}
 
     private static boolean candidate(Block b) {
-        return b instanceof FireBlock || b instanceof CactusBlock || b instanceof SugarCaneBlock
-                || b instanceof LeavesBlock || b instanceof Leaves2Block;
+        return b instanceof FireBlock
+                || b instanceof CactusBlock
+                || b instanceof SugarCaneBlock
+                || b instanceof LeavesBlock
+                || b instanceof Leaves2Block;
     }
 
     private static boolean dead;
@@ -31,18 +32,23 @@ public final class BlockQuiet {
 
     public static boolean narrow;
 
-    private static final ClassValue<Boolean> INERT = new ClassValue<>() {
-        @Override
-        protected Boolean computeValue(Class<?> c) {
-            return c.getName().startsWith("net.minecraft.")
-                    && (net.minecraft.block.PlantBlock.class.isAssignableFrom(c)
-                    || net.minecraft.block.SugarCaneBlock.class.isAssignableFrom(c)
-                    || c == net.minecraft.block.Blocks.AIR.getClass());
-        }
-    };
+    private static final ClassValue<Boolean> INERT =
+            new ClassValue<>() {
+                @Override
+                protected Boolean computeValue(Class<?> c) {
+                    return c.getName().startsWith("net.minecraft.")
+                            && (net.minecraft.block.PlantBlock.class.isAssignableFrom(c)
+                                    || net.minecraft.block.SugarCaneBlock.class.isAssignableFrom(c)
+                                    || c == net.minecraft.block.Blocks.AIR.getClass());
+                }
+            };
 
     private static boolean inert(Block b) {
-        return INERT.get(b.getClass()) && !b.isOpaqueCube() && !b.isFullCube() && b.getLightLevel() == 0 && b.getOpacity() == 0;
+        return INERT.get(b.getClass())
+                && !b.isOpaqueCube()
+                && !b.isFullCube()
+                && b.getLightLevel() == 0
+                && b.getOpacity() == 0;
     }
 
     public static boolean local(BlockState a, BlockState b) {
@@ -50,7 +56,9 @@ public final class BlockQuiet {
             return false;
         }
         final Block x = a.getBlock(), y = b.getBlock();
-        return inert(x) && inert(y) && x.isTranslucent() == y.isTranslucent()
+        return inert(x)
+                && inert(y)
+                && x.isTranslucent() == y.isTranslucent()
                 && x.getAmbientOcclusionLight() == y.getAmbientOcclusionLight();
     }
 
@@ -68,8 +76,7 @@ public final class BlockQuiet {
         try {
             final var d = Minecraft.getInstance().getBlockRenderDispatcher();
             final boolean same = same(d.getModel(a, world, pos), d.getModel(b, world, pos));
-            if (same && skipped++ == 0) {
-            }
+            if (same && skipped++ == 0) {}
             return same;
         } catch (Throwable t) {
             dead = true;
@@ -100,8 +107,10 @@ public final class BlockQuiet {
         }
         for (int i = 0; i < n; i++) {
             final BakedQuad a = p.get(i), b = q.get(i);
-            if (a != b && (a.getTintIndex() != b.getTintIndex() || a.getFace() != b.getFace()
-                    || !Arrays.equals(a.getVertices(), b.getVertices()))) {
+            if (a != b
+                    && (a.getTintIndex() != b.getTintIndex()
+                            || a.getFace() != b.getFace()
+                            || !Arrays.equals(a.getVertices(), b.getVertices()))) {
                 return false;
             }
         }

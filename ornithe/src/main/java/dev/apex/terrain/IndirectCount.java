@@ -17,19 +17,29 @@ final class IndirectCount {
 
     private static boolean has(String f) {
         try {
-            final Object caps = Class.forName("org.lwjgl.opengl.GLContext").getMethod("getCapabilities").invoke(null);
-            return Class.forName("org.lwjgl.opengl.ContextCapabilities").getField(f).getBoolean(caps);
+            final Object caps =
+                    Class.forName("org.lwjgl.opengl.GLContext")
+                            .getMethod("getCapabilities")
+                            .invoke(null);
+            return Class.forName("org.lwjgl.opengl.ContextCapabilities")
+                    .getField(f)
+                    .getBoolean(caps);
         } catch (Throwable ignored) {
             return false;
         }
     }
 
     static MethodHandle find(String base, MethodType type) {
-        final String[][] tries = has("OpenGL46")
-                ? new String[][] {{"org.lwjgl.opengl.GL46C", base}, {"org.lwjgl.opengl.GL46", base}}
-                : has("GL_ARB_indirect_parameters")
-                ? new String[][] {{"org.lwjgl.opengl.ARBIndirectParameters", base + "ARB"}}
-                : new String[0][];
+        final String[][] tries =
+                has("OpenGL46")
+                        ? new String[][] {
+                            {"org.lwjgl.opengl.GL46C", base}, {"org.lwjgl.opengl.GL46", base}
+                        }
+                        : has("GL_ARB_indirect_parameters")
+                                ? new String[][] {
+                                    {"org.lwjgl.opengl.ARBIndirectParameters", base + "ARB"}
+                                }
+                                : new String[0][];
         for (final String[] t : tries) {
             try {
                 return MethodHandles.publicLookup().findStatic(Class.forName(t[0]), t[1], type);
@@ -40,7 +50,10 @@ final class IndirectCount {
     }
 
     private static MethodHandle find() {
-        return find("glMultiDrawArraysIndirectCount", MethodType.methodType(void.class, int.class, long.class, long.class, int.class, int.class));
+        return find(
+                "glMultiDrawArraysIndirectCount",
+                MethodType.methodType(
+                        void.class, int.class, long.class, long.class, int.class, int.class));
     }
 
     static void draw(int mode, int max, int stride) throws Throwable {

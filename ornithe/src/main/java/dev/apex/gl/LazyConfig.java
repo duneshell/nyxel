@@ -18,7 +18,10 @@ public final class LazyConfig {
                     final java.util.Properties p = new java.util.Properties();
                     try (java.io.InputStream in = new java.io.FileInputStream(f)) {
                         p.load(in);
-                        on = !"false".equalsIgnoreCase(p.getProperty("gl.lazyState", "true").trim());
+                        on =
+                                !"false"
+                                        .equalsIgnoreCase(
+                                                p.getProperty("gl.lazyState", "true").trim());
                     } catch (Exception ignored) {
                     }
                 }

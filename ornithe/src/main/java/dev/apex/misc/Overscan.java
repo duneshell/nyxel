@@ -59,7 +59,11 @@ public final class Overscan {
             if (m == 0) {
                 return;
             }
-            if (fbo == 0 || rt.width != sw || rt.height != sh || m != margin || depthFmtMade != Hitchless.depthFormat()) {
+            if (fbo == 0
+                    || rt.width != sw
+                    || rt.height != sh
+                    || m != margin
+                    || depthFmtMade != Hitchless.depthFormat()) {
                 make(rt.width, rt.height, m);
             }
             target = fbo;
@@ -97,7 +101,15 @@ public final class Overscan {
         GL11.glBindTexture(GL11.GL_TEXTURE_2D, color);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_NEAREST);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_NEAREST);
-        GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, 32856, fw, fh, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE,
+        GL11.glTexImage2D(
+                GL11.GL_TEXTURE_2D,
+                0,
+                32856,
+                fw,
+                fh,
+                0,
+                GL11.GL_RGBA,
+                GL11.GL_UNSIGNED_BYTE,
                 (java.nio.ByteBuffer) null);
         GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
         depth = GL30.glGenRenderbuffers();
@@ -106,13 +118,20 @@ public final class Overscan {
         GL30.glBindRenderbuffer(GL30.GL_RENDERBUFFER, 0);
         fbo = GL30.glGenFramebuffers();
         GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, fbo);
-        GL30.glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0, GL11.GL_TEXTURE_2D, color, 0);
+        GL30.glFramebufferTexture2D(
+                GL30.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0, GL11.GL_TEXTURE_2D, color, 0);
         final boolean stencil = depthFmtMade == 0x88F0 || depthFmtMade == 0x8CAD;
-        GL30.glFramebufferRenderbuffer(GL30.GL_FRAMEBUFFER, stencil ? 0x821A : GL30.GL_DEPTH_ATTACHMENT, GL30.GL_RENDERBUFFER, depth);
+        GL30.glFramebufferRenderbuffer(
+                GL30.GL_FRAMEBUFFER,
+                stencil ? 0x821A : GL30.GL_DEPTH_ATTACHMENT,
+                GL30.GL_RENDERBUFFER,
+                depth);
         final int st = GL30.glCheckFramebufferStatus(GL30.GL_FRAMEBUFFER);
         if (st != GL30.GL_FRAMEBUFFER_COMPLETE) {
             broken = true;
-            Apex.LOG.warn("Hitchless overscan: the larger target is incomplete (0x{}); off", Integer.toHexString(st));
+            Apex.LOG.warn(
+                    "Hitchless overscan: the larger target is incomplete (0x{}); off",
+                    Integer.toHexString(st));
         }
     }
 
@@ -127,13 +146,56 @@ public final class Overscan {
         active = false;
         final RenderTarget rt = net.minecraft.client.Minecraft.getInstance().getRenderTarget();
         final int src = fbo();
-        if (!Hitchless.blitNamed(src, rt.frameBufferId, margin, margin, margin + sw, margin + sh, 0, 0, sw, sh, GL11.GL_COLOR_BUFFER_BIT)
-                || depthToo && !Hitchless.blitNamed(src, rt.frameBufferId, margin, margin, margin + sw, margin + sh, 0, 0, sw, sh, GL11.GL_DEPTH_BUFFER_BIT)) {
+        if (!Hitchless.blitNamed(
+                        src,
+                        rt.frameBufferId,
+                        margin,
+                        margin,
+                        margin + sw,
+                        margin + sh,
+                        0,
+                        0,
+                        sw,
+                        sh,
+                        GL11.GL_COLOR_BUFFER_BIT)
+                || depthToo
+                        && !Hitchless.blitNamed(
+                                src,
+                                rt.frameBufferId,
+                                margin,
+                                margin,
+                                margin + sw,
+                                margin + sh,
+                                0,
+                                0,
+                                sw,
+                                sh,
+                                GL11.GL_DEPTH_BUFFER_BIT)) {
             GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, src);
             GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, rt.frameBufferId);
-            dev.apex.gl.Brk.blit(margin, margin, margin + sw, margin + sh, 0, 0, sw, sh, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
+            dev.apex.gl.Brk.blit(
+                    margin,
+                    margin,
+                    margin + sw,
+                    margin + sh,
+                    0,
+                    0,
+                    sw,
+                    sh,
+                    GL11.GL_COLOR_BUFFER_BIT,
+                    GL11.GL_NEAREST);
             if (depthToo) {
-                dev.apex.gl.Brk.blit(margin, margin, margin + sw, margin + sh, 0, 0, sw, sh, GL11.GL_DEPTH_BUFFER_BIT, GL11.GL_NEAREST);
+                dev.apex.gl.Brk.blit(
+                        margin,
+                        margin,
+                        margin + sw,
+                        margin + sh,
+                        0,
+                        0,
+                        sw,
+                        sh,
+                        GL11.GL_DEPTH_BUFFER_BIT,
+                        GL11.GL_NEAREST);
             }
         }
         GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, rt.frameBufferId);
@@ -146,7 +208,8 @@ public final class Overscan {
 
     public static void identity() {
         if (active && matrixMode == 5889) {
-            com.mojang.blaze3d.platform.GlStateManager.scalef(sw / (float) fw, sh / (float) fh, 1.0F);
+            com.mojang.blaze3d.platform.GlStateManager.scalef(
+                    sw / (float) fw, sh / (float) fh, 1.0F);
         }
     }
 
@@ -175,8 +238,10 @@ public final class Overscan {
             return true;
         }
         broken = true;
-        Apex.LOG.warn("Hitchless overscan: the world's projection was not widened (aspect {} for a {} target); off",
-                String.format("%.4f", projAspect), String.format("%.4f", targetAspect));
+        Apex.LOG.warn(
+                "Hitchless overscan: the world's projection was not widened (aspect {} for a {} target); off",
+                String.format("%.4f", projAspect),
+                String.format("%.4f", targetAspect));
         return false;
     }
 }

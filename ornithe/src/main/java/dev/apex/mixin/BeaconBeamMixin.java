@@ -9,8 +9,14 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(BeaconRenderer.class)
 public abstract class BeaconBeamMixin {
-    @Redirect(method = "render(Lnet/minecraft/block/entity/BeaconBlockEntity;DDDFI)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/vertex/Tessellator;end()V", ordinal = 0), require = 0)
+    @Redirect(
+            method = "render(Lnet/minecraft/block/entity/BeaconBlockEntity;DDDFI)V",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Lcom/mojang/blaze3d/vertex/Tessellator;end()V",
+                            ordinal = 0),
+            require = 0)
     private void apex$inner(Tessellator t) {
         if (Legion.on() && Legion.dynamicQuads(t.getBuilder())) {
             t.getBuilder().end();
@@ -19,8 +25,14 @@ public abstract class BeaconBeamMixin {
         t.end();
     }
 
-    @Redirect(method = "render(Lnet/minecraft/block/entity/BeaconBlockEntity;DDDFI)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/vertex/Tessellator;end()V", ordinal = 1), require = 0)
+    @Redirect(
+            method = "render(Lnet/minecraft/block/entity/BeaconBlockEntity;DDDFI)V",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Lcom/mojang/blaze3d/vertex/Tessellator;end()V",
+                            ordinal = 1),
+            require = 0)
     private void apex$outer(Tessellator t) {
         if (Legion.on() && Legion.dynamicQuads(t.getBuilder())) {
             t.getBuilder().end();

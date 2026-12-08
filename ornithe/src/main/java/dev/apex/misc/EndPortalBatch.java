@@ -5,12 +5,11 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tessellator;
 import dev.apex.Apex;
+import java.util.Random;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Camera;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.Vec3d;
-
-import java.util.Random;
 
 public final class EndPortalBatch {
     private EndPortalBatch() {}
@@ -24,7 +23,6 @@ public final class EndPortalBatch {
     private static double[] pos = new double[3 * 64];
     private static int count;
     private static float camX, camZ;
-
     private static final float[] N = new float[16], O = new float[16];
     private static final float[][] COL = new float[16][3];
     private static final double[] COS = new double[16], SIN = new double[16];
@@ -136,46 +134,51 @@ public final class EndPortalBatch {
     private static final int CHUNK = 32;
     private static boolean gpuTried, gpuOk;
     private static int gProg, gVao, gVbo, gQ, gL, gFog;
-    private static final java.nio.FloatBuffer QB = org.lwjgl.BufferUtils.createFloatBuffer(CHUNK * 4);
-    private static final java.nio.FloatBuffer LB = org.lwjgl.BufferUtils.createFloatBuffer(CHUNK * 15 * 4);
+    private static final java.nio.FloatBuffer QB =
+            org.lwjgl.BufferUtils.createFloatBuffer(CHUNK * 4);
+    private static final java.nio.FloatBuffer LB =
+            org.lwjgl.BufferUtils.createFloatBuffer(CHUNK * 15 * 4);
 
-    private static final String GVS = "#version 330 compatibility\n"
-            + "layout(location=0) in vec3 aC;\n"
-            + "uniform vec4 uQ[32];\n"
-            + "out vec2 vC; flat out int vI; out float vE;\n"
-            + "void main() {\n"
-            + "  int i = int(aC.z); vec4 q = uQ[i];\n"
-            + "  vec4 e = gl_ModelViewMatrix * vec4(q.x + aC.x, q.y, q.z + aC.y, 1.0);\n"
-            + "  gl_Position = gl_ProjectionMatrix * e;\n"
-            + "  vC = aC.xy; vI = i; vE = abs(e.z);\n"
-            + "}\n";
+    private static final String GVS =
+            "#version 330 compatibility\n"
+                    + "layout(location=0) in vec3 aC;\n"
+                    + "uniform vec4 uQ[32];\n"
+                    + "out vec2 vC; flat out int vI; out float vE;\n"
+                    + "void main() {\n"
+                    + "  int i = int(aC.z); vec4 q = uQ[i];\n"
+                    + "  vec4 e = gl_ModelViewMatrix * vec4(q.x + aC.x, q.y, q.z + aC.y, 1.0);\n"
+                    + "  gl_Position = gl_ProjectionMatrix * e;\n"
+                    + "  vC = aC.xy; vI = i; vE = abs(e.z);\n"
+                    + "}\n";
 
-    private static final String GFS = "#version 330 compatibility\n"
-            + "uniform sampler2D uTex; uniform vec4 uL[480]; uniform vec3 uC[15]; uniform int uFog;\n"
-            + "in vec2 vC; flat in int vI; in float vE;\n"
-            + "void main() {\n"
-            + "  vec3 s = vec3(0.0);\n"
-            + "  for (int m = 0; m < 15; m++) {\n"
-            + "    vec4 l = uL[vI * 15 + m];\n"
-            + "    vec2 uv = vec2(l.z + l.x * vC.x - l.y * vC.y, l.w + l.y * vC.x + l.x * vC.y);\n"
-            + "    s += texture(uTex, uv).rgb * uC[m];\n"
-            + "  }\n"
-            + "  if (uFog != 0) {\n"
-            + "    float f;\n"
-            + "    if (uFog == 1) { f = clamp((gl_Fog.end - vE) * gl_Fog.scale, 0.0, 1.0); }\n"
-            + "    else if (uFog == 2) { f = clamp(exp(-gl_Fog.density * vE), 0.0, 1.0); }\n"
-            + "    else { float d = gl_Fog.density * vE; f = clamp(exp(-d * d), 0.0, 1.0); }\n"
-            + "    s = s * f + 15.0 * (1.0 - f) * gl_Fog.color.rgb;\n"
-            + "  }\n"
-            + "  gl_FragColor = vec4(s, 1.0);\n"
-            + "}\n";
+    private static final String GFS =
+            "#version 330 compatibility\n"
+                    + "uniform sampler2D uTex; uniform vec4 uL[480]; uniform vec3 uC[15]; uniform int uFog;\n"
+                    + "in vec2 vC; flat in int vI; in float vE;\n"
+                    + "void main() {\n"
+                    + "  vec3 s = vec3(0.0);\n"
+                    + "  for (int m = 0; m < 15; m++) {\n"
+                    + "    vec4 l = uL[vI * 15 + m];\n"
+                    + "    vec2 uv = vec2(l.z + l.x * vC.x - l.y * vC.y, l.w + l.y * vC.x + l.x * vC.y);\n"
+                    + "    s += texture(uTex, uv).rgb * uC[m];\n"
+                    + "  }\n"
+                    + "  if (uFog != 0) {\n"
+                    + "    float f;\n"
+                    + "    if (uFog == 1) { f = clamp((gl_Fog.end - vE) * gl_Fog.scale, 0.0, 1.0); }\n"
+                    + "    else if (uFog == 2) { f = clamp(exp(-gl_Fog.density * vE), 0.0, 1.0); }\n"
+                    + "    else { float d = gl_Fog.density * vE; f = clamp(exp(-d * d), 0.0, 1.0); }\n"
+                    + "    s = s * f + 15.0 * (1.0 - f) * gl_Fog.color.rgb;\n"
+                    + "  }\n"
+                    + "  gl_FragColor = vec4(s, 1.0);\n"
+                    + "}\n";
 
     private static int gShader(int type, String src) {
         final int sh = org.lwjgl.opengl.GL20.glCreateShader(type);
         org.lwjgl.opengl.GL20.glShaderSource(sh, src);
         org.lwjgl.opengl.GL20.glCompileShader(sh);
         if (org.lwjgl.opengl.GL20.glGetShaderi(sh, 35713) == 0) {
-            throw new IllegalStateException("portal shader: " + org.lwjgl.opengl.GL20.glGetShaderInfoLog(sh, 4096));
+            throw new IllegalStateException(
+                    "portal shader: " + org.lwjgl.opengl.GL20.glGetShaderInfoLog(sh, 4096));
         }
         return sh;
     }
@@ -187,7 +190,8 @@ public final class EndPortalBatch {
         org.lwjgl.opengl.GL20.glAttachShader(gProg, f);
         org.lwjgl.opengl.GL20.glLinkProgram(gProg);
         if (org.lwjgl.opengl.GL20.glGetProgrami(gProg, 35714) == 0) {
-            throw new IllegalStateException("portal program: " + org.lwjgl.opengl.GL20.glGetProgramInfoLog(gProg, 2048));
+            throw new IllegalStateException(
+                    "portal program: " + org.lwjgl.opengl.GL20.glGetProgramInfoLog(gProg, 2048));
         }
         org.lwjgl.opengl.GL20.glDeleteShader(v);
         org.lwjgl.opengl.GL20.glDeleteShader(f);
@@ -209,7 +213,9 @@ public final class EndPortalBatch {
             }
         }
         corners.flip();
-        final int prevVao = Bindings.vao(), prevBuf = Bindings.arrayBuffer(), prevProg = Bindings.program();
+        final int prevVao = Bindings.vao(),
+                prevBuf = Bindings.arrayBuffer(),
+                prevProg = Bindings.program();
         try {
             gVao = org.lwjgl.opengl.GL30.glGenVertexArrays();
             gVbo = org.lwjgl.opengl.GL15.glGenBuffers();
@@ -238,7 +244,9 @@ public final class EndPortalBatch {
                 gInit();
                 gpuOk = true;
             } catch (Throwable t) {
-                Apex.LOG.warn("End portal shader unavailable, drawing the 15 layers one by one: {}", t.toString());
+                Apex.LOG.warn(
+                        "End portal shader unavailable, drawing the 15 layers one by one: {}",
+                        t.toString());
             }
         }
         if (!gpuOk) {
@@ -249,13 +257,16 @@ public final class EndPortalBatch {
             org.lwjgl.opengl.GL30.glBindVertexArray(gVao);
             org.lwjgl.opengl.GL20.glUseProgram(gProg);
             final int fm = dev.apex.terrain.Fog.fogEnabled() ? dev.apex.terrain.Fog.fogMode() : 0;
-            org.lwjgl.opengl.GL20.glUniform1i(gFog, fm == 9729 ? 1 : fm == 2048 ? 2 : fm == 2049 ? 3 : 0);
+            org.lwjgl.opengl.GL20.glUniform1i(
+                    gFog, fm == 9729 ? 1 : fm == 2048 ? 2 : fm == 2049 ? 3 : 0);
             for (int start = 0; start < count; start += CHUNK) {
                 final int n = Math.min(CHUNK, count - start);
                 QB.clear();
                 LB.clear();
                 for (int i = 0; i < n; i++) {
-                    final double d = pos[(start + i) * 3], e = pos[(start + i) * 3 + 1], f = pos[(start + i) * 3 + 2];
+                    final double d = pos[(start + i) * 3],
+                            e = pos[(start + i) * 3 + 1],
+                            f = pos[(start + i) * 3 + 2];
                     final double q = e + L;
                     QB.put((float) d).put((float) q).put((float) f).put(0.0F);
                     final float r = (float) (-q) + oy;
@@ -266,7 +277,10 @@ public final class EndPortalBatch {
                         final double s0 = d + cs, t0 = f + ct;
                         final double u00 = (c * s0 - sn * t0 + 0.5 * q) * iq;
                         final double v00 = (sn * s0 + c * t0 + 0.5 * q) * iq + time;
-                        LB.put((float) (c * iq)).put((float) (sn * iq)).put((float) (u00 - Math.floor(u00))).put((float) (v00 - Math.floor(v00)));
+                        LB.put((float) (c * iq))
+                                .put((float) (sn * iq))
+                                .put((float) (u00 - Math.floor(u00)))
+                                .put((float) (v00 - Math.floor(v00)));
                     }
                 }
                 QB.flip();
@@ -289,7 +303,16 @@ public final class EndPortalBatch {
         }
     }
 
-    private static void layer(BufferBuilder b, int m, double d, double e, double f, float ox, float oy, float oz, double time) {
+    private static void layer(
+            BufferBuilder b,
+            int m,
+            double d,
+            double e,
+            double f,
+            float ox,
+            float oy,
+            float oz,
+            double time) {
         final float n = N[m];
         final float r = (float) (-(e + L)) + oy;
         final double o = O[m];
@@ -305,7 +328,10 @@ public final class EndPortalBatch {
         final double dux = c * iq, duz = -sn * iq, dvx = sn * iq, dvz = c * iq;
         b.vertex(d, q, f).texture(u00, v00).color(cr, cg, cb, 255).nextVertex();
         b.vertex(d, q, f + 1.0).texture(u00 + duz, v00 + dvz).color(cr, cg, cb, 255).nextVertex();
-        b.vertex(d + 1.0, q, f + 1.0).texture(u00 + dux + duz, v00 + dvx + dvz).color(cr, cg, cb, 255).nextVertex();
+        b.vertex(d + 1.0, q, f + 1.0)
+                .texture(u00 + dux + duz, v00 + dvx + dvz)
+                .color(cr, cg, cb, 255)
+                .nextVertex();
         b.vertex(d + 1.0, q, f).texture(u00 + dux, v00 + dvx).color(cr, cg, cb, 255).nextVertex();
     }
 

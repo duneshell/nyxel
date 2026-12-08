@@ -7,17 +7,22 @@ import java.lang.reflect.Field;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
 import org.junit.jupiter.api.Test;
 
-/** FIX P0.7: entity mesh attributes at unaligned offsets (offset 25) can be misread by some drivers. */
+/**
+ * FIX P0.7: entity mesh attributes at unaligned offsets (offset 25) can be misread by some drivers.
+ */
 class LegionAttribTest {
     private static int bytes(int[] a) {
         switch (a[2]) {
-            case 5126: return a[1] * 4;
-            case 5121: return a[1];
-            case 36255: return 4;
-            default: throw new AssertionError("type " + a[2]);
+            case 5126:
+                return a[1] * 4;
+            case 5121:
+                return a[1];
+            case 36255:
+                return 4;
+            default:
+                throw new AssertionError("type " + a[2]);
         }
     }
 

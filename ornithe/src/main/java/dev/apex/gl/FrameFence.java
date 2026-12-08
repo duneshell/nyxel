@@ -21,6 +21,7 @@ public final class FrameFence {
     public static boolean fencedNow() {
         return on && fencedNow;
     }
+
     private static long next = 1L;
     private static long done;
     private static long endLast, endPrev;
@@ -167,7 +168,9 @@ public final class FrameFence {
             final Signal sig = signal;
             final long want = SEQS[head];
             if (sig != null) {
-                final long t0 = System.nanoTime(), spin = t0 + 300_000L, until = t0 + Math.min(timeoutNs, 100_000_000L);
+                final long t0 = System.nanoTime(),
+                        spin = t0 + 300_000L,
+                        until = t0 + Math.min(timeoutNs, 100_000_000L);
                 while (sig.done() < want) {
                     final long t = System.nanoTime();
                     if (t >= until) {

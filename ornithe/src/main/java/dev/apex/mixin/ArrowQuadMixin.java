@@ -20,7 +20,8 @@ public abstract class ArrowQuadMixin extends EntityRenderer<ArrowEntity> {
         super(dispatcher);
     }
 
-    private static void apex$quad(float[] p, int q, float[][] v, float nx, float ny, float nz, int turns) {
+    private static void apex$quad(
+            float[] p, int q, float[][] v, float nx, float ny, float nz, int turns) {
         for (int t = 0; t < turns; t++) {
             for (int j = 0; j < 4; j++) {
                 final float y = v[j][1];
@@ -48,18 +49,56 @@ public abstract class ArrowQuadMixin extends EntityRenderer<ArrowEntity> {
         if (apex$mesh == null) {
             final float n = 0.0F, o = 0.15625F, pp = 5.0F / 32.0F, qq = 10.0F / 32.0F, k = 0.5F;
             final float[] p = new float[6 * 32];
-            apex$quad(p, 0, new float[][] {{-7, -2, -2, n, pp}, {-7, -2, 2, o, pp}, {-7, 2, 2, o, qq}, {-7, 2, -2, n, qq}}, 1, 0, 0, 0);
-            apex$quad(p, 1, new float[][] {{-7, 2, -2, n, pp}, {-7, 2, 2, o, pp}, {-7, -2, 2, o, qq}, {-7, -2, -2, n, qq}}, -1, 0, 0, 0);
+            apex$quad(
+                    p,
+                    0,
+                    new float[][] {
+                        {-7, -2, -2, n, pp},
+                        {-7, -2, 2, o, pp},
+                        {-7, 2, 2, o, qq},
+                        {-7, 2, -2, n, qq}
+                    },
+                    1,
+                    0,
+                    0,
+                    0);
+            apex$quad(
+                    p,
+                    1,
+                    new float[][] {
+                        {-7, 2, -2, n, pp},
+                        {-7, 2, 2, o, pp},
+                        {-7, -2, 2, o, qq},
+                        {-7, -2, -2, n, qq}
+                    },
+                    -1,
+                    0,
+                    0,
+                    0);
             for (int u = 0; u < 4; u++) {
-                apex$quad(p, 2 + u, new float[][] {{-8, -2, 0, 0, 0}, {8, -2, 0, k, 0}, {8, 2, 0, k, pp}, {-8, 2, 0, 0, pp}}, 0, 0, 1, u + 1);
+                apex$quad(
+                        p,
+                        2 + u,
+                        new float[][] {
+                            {-8, -2, 0, 0, 0}, {8, -2, 0, k, 0}, {8, 2, 0, k, pp}, {-8, 2, 0, 0, pp}
+                        },
+                        0,
+                        0,
+                        1,
+                        u + 1);
             }
             apex$mesh = Legion.quadMesh(p);
         }
         return apex$mesh;
     }
 
-    @Inject(method = "render(Lnet/minecraft/entity/projectile/ArrowEntity;DDDFF)V", at = @At("HEAD"), cancellable = true, require = 0)
-    private void apex$legion(ArrowEntity a, double d, double e, double f, float g, float h, CallbackInfo ci) {
+    @Inject(
+            method = "render(Lnet/minecraft/entity/projectile/ArrowEntity;DDDFF)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
+    private void apex$legion(
+            ArrowEntity a, double d, double e, double f, float g, float h, CallbackInfo ci) {
         if (!Legion.on()) {
             return;
         }

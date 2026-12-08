@@ -19,16 +19,22 @@ public final class FastLayers {
     private FastLayers() {}
 
     public static void cape(PlayerRenderer parent, ClientPlayerEntity p, float h) {
-        if (!p.hasInfo() || p.isInvisible() || !p.isModelPartVisible(PlayerModelPart.CAPE)
+        if (!p.hasInfo()
+                || p.isInvisible()
+                || !p.isModelPartVisible(PlayerModelPart.CAPE)
                 || p.getCapeTextureLocation() == null) {
             return;
         }
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         parent.bindTexture(p.getCapeTextureLocation());
-        final double dx = p.lastCapeX + (p.capeX - p.lastCapeX) * h - (p.prevX + (p.x - p.prevX) * h);
-        final double dy = p.lastCapeY + (p.capeY - p.lastCapeY) * h - (p.prevY + (p.y - p.prevY) * h);
-        final double dz = p.lastCapeZ + (p.capeZ - p.lastCapeZ) * h - (p.prevZ + (p.z - p.prevZ) * h);
-        final float yaw = (p.prevBodyYaw + (p.bodyYaw - p.prevBodyYaw) * h) * (float) Math.PI / 180.0F;
+        final double dx =
+                p.lastCapeX + (p.capeX - p.lastCapeX) * h - (p.prevX + (p.x - p.prevX) * h);
+        final double dy =
+                p.lastCapeY + (p.capeY - p.lastCapeY) * h - (p.prevY + (p.y - p.prevY) * h);
+        final double dz =
+                p.lastCapeZ + (p.capeZ - p.lastCapeZ) * h - (p.prevZ + (p.z - p.prevZ) * h);
+        final float yaw =
+                (p.prevBodyYaw + (p.bodyYaw - p.prevBodyYaw) * h) * (float) Math.PI / 180.0F;
         final double sin = MathHelper.sin(yaw);
         final double cos = -MathHelper.cos(yaw);
         float lift = MathHelper.clamp((float) dy * 10.0F, -6.0F, 32.0F);
@@ -38,8 +44,14 @@ public final class FastLayers {
             back = 0.0F;
         }
         final float stride = p.prevStrideDistance + (p.strideDistance - p.prevStrideDistance) * h;
-        lift += MathHelper.sin((p.prevHorizontalSpeed + (p.horizontalVelocity - p.prevHorizontalSpeed) * h) * 6.0F)
-                * 32.0F * stride;
+        lift +=
+                MathHelper.sin(
+                                (p.prevHorizontalSpeed
+                                                + (p.horizontalVelocity - p.prevHorizontalSpeed)
+                                                        * h)
+                                        * 6.0F)
+                        * 32.0F
+                        * stride;
         if (p.isSneaking()) {
             lift += 25.0F;
         }
@@ -59,7 +71,8 @@ public final class FastLayers {
     }
 
     public static boolean far(net.minecraft.entity.Entity e, double r2) {
-        final net.minecraft.entity.Entity c = net.minecraft.client.Minecraft.getInstance().getCamera();
+        final net.minecraft.entity.Entity c =
+                net.minecraft.client.Minecraft.getInstance().getCamera();
         if (c == null || c == e) {
             return false;
         }
@@ -88,16 +101,24 @@ public final class FastLayers {
             }
             return false;
         }
-        if (e == null || s == null || StillCache.isOpen()
-                || (type != ModelTransformations.Type.THIRD_PERSON && type != ModelTransformations.Type.HEAD)) {
+        if (e == null
+                || s == null
+                || StillCache.isOpen()
+                || (type != ModelTransformations.Type.THIRD_PERSON
+                        && type != ModelTransformations.Type.HEAD)) {
             return false;
         }
         final Item item = s.getItem();
-        if (item == null || item == Items.SKULL || item == Items.BANNER || item == Items.FISHING_ROD
-                || item == Items.BOW || s.hasEnchantmentGlint()) {
+        if (item == null
+                || item == Items.SKULL
+                || item == Items.BANNER
+                || item == Items.FISHING_ROD
+                || item == Items.BOW
+                || s.hasEnchantmentGlint()) {
             return false;
         }
-        if (e instanceof PlayerEntity && (((PlayerEntity) e).isUsingItem() || ((PlayerEntity) e).fishingBobber != null)) {
+        if (e instanceof PlayerEntity
+                && (((PlayerEntity) e).isUsingItem() || ((PlayerEntity) e).fishingBobber != null)) {
             return false;
         }
         long key = 1L << 62;
@@ -106,7 +127,8 @@ public final class FastLayers {
         key ^= (long) item.getDisplayColor(s, 0) * 0x9E3779B97F4A7C15L;
         key = key * 31 + type.ordinal();
         key = key * 31 + (e instanceof LocalClientPlayerEntity ? 1 : 0);
-        net.minecraft.client.Minecraft.getInstance().getTextureManager()
+        net.minecraft.client.Minecraft.getInstance()
+                .getTextureManager()
                 .bind(net.minecraft.client.render.texture.TextureAtlas.BLOCKS_LOCATION);
         if (StillCache.shape(key, true)) {
             return true;

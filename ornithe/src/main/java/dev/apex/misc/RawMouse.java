@@ -130,9 +130,23 @@ final class RawMouse {
                     if (!Native.LINUX || System.getenv("DISPLAY") == null || window == 0L) {
                         return false;
                     }
-                    final MethodHandle open = Native.fn("libX11.so.6", "XOpenDisplay", Native.ADDRESS, Native.ADDRESS);
-                    query = Native.fn("libX11.so.6", "XQueryPointer", Native.INT, Native.ADDRESS, Native.LONG, Native.ADDRESS,
-                            Native.ADDRESS, Native.ADDRESS, Native.ADDRESS, Native.ADDRESS, Native.ADDRESS, Native.ADDRESS);
+                    final MethodHandle open =
+                            Native.fn(
+                                    "libX11.so.6", "XOpenDisplay", Native.ADDRESS, Native.ADDRESS);
+                    query =
+                            Native.fn(
+                                    "libX11.so.6",
+                                    "XQueryPointer",
+                                    Native.INT,
+                                    Native.ADDRESS,
+                                    Native.LONG,
+                                    Native.ADDRESS,
+                                    Native.ADDRESS,
+                                    Native.ADDRESS,
+                                    Native.ADDRESS,
+                                    Native.ADDRESS,
+                                    Native.ADDRESS,
+                                    Native.ADDRESS);
                     if (open == null || query == null) {
                         return false;
                     }
@@ -153,7 +167,10 @@ final class RawMouse {
                 if (!ok) {
                     return false;
                 }
-                final int r = (Integer) query.invokeWithArguments(dpy, win, rootR, childR, rx, ry, wx, wy, mask);
+                final int r =
+                        (Integer)
+                                query.invokeWithArguments(
+                                        dpy, win, rootR, childR, rx, ry, wx, wy, mask);
                 if (r == 0) {
                     return false;
                 }
@@ -180,17 +197,51 @@ final class RawMouse {
     private static void run() {
         try {
             final String x11 = "libX11.so.6", xi = "libXi.so.6";
-            final MethodHandle open = Native.fn(x11, "XOpenDisplay", Native.ADDRESS, Native.ADDRESS);
-            final MethodHandle root = Native.fn(x11, "XDefaultRootWindow", Native.LONG, Native.ADDRESS);
-            final MethodHandle query = Native.fn(x11, "XQueryExtension", Native.INT, Native.ADDRESS, Native.ADDRESS, Native.ADDRESS,
-                    Native.ADDRESS, Native.ADDRESS);
-            final MethodHandle next = Native.fn(x11, "XNextEvent", Native.INT, Native.ADDRESS, Native.ADDRESS);
-            final MethodHandle getData = Native.fn(x11, "XGetEventData", Native.INT, Native.ADDRESS, Native.ADDRESS);
-            final MethodHandle freeData = Native.fn(x11, "XFreeEventData", null, Native.ADDRESS, Native.ADDRESS);
+            final MethodHandle open =
+                    Native.fn(x11, "XOpenDisplay", Native.ADDRESS, Native.ADDRESS);
+            final MethodHandle root =
+                    Native.fn(x11, "XDefaultRootWindow", Native.LONG, Native.ADDRESS);
+            final MethodHandle query =
+                    Native.fn(
+                            x11,
+                            "XQueryExtension",
+                            Native.INT,
+                            Native.ADDRESS,
+                            Native.ADDRESS,
+                            Native.ADDRESS,
+                            Native.ADDRESS,
+                            Native.ADDRESS);
+            final MethodHandle next =
+                    Native.fn(x11, "XNextEvent", Native.INT, Native.ADDRESS, Native.ADDRESS);
+            final MethodHandle getData =
+                    Native.fn(x11, "XGetEventData", Native.INT, Native.ADDRESS, Native.ADDRESS);
+            final MethodHandle freeData =
+                    Native.fn(x11, "XFreeEventData", null, Native.ADDRESS, Native.ADDRESS);
             final MethodHandle flush = Native.fn(x11, "XFlush", Native.INT, Native.ADDRESS);
-            final MethodHandle version = Native.fn(xi, "XIQueryVersion", Native.INT, Native.ADDRESS, Native.ADDRESS, Native.ADDRESS);
-            final MethodHandle select = Native.fn(xi, "XISelectEvents", Native.INT, Native.ADDRESS, Native.LONG, Native.ADDRESS, Native.INT);
-            if (open == null || root == null || query == null || next == null || getData == null || freeData == null || version == null
+            final MethodHandle version =
+                    Native.fn(
+                            xi,
+                            "XIQueryVersion",
+                            Native.INT,
+                            Native.ADDRESS,
+                            Native.ADDRESS,
+                            Native.ADDRESS);
+            final MethodHandle select =
+                    Native.fn(
+                            xi,
+                            "XISelectEvents",
+                            Native.INT,
+                            Native.ADDRESS,
+                            Native.LONG,
+                            Native.ADDRESS,
+                            Native.INT);
+            if (open == null
+                    || root == null
+                    || query == null
+                    || next == null
+                    || getData == null
+                    || freeData == null
+                    || version == null
                     || select == null) {
                 return;
             }
@@ -199,7 +250,10 @@ final class RawMouse {
                 return;
             }
             final Object pOp = Native.alloc(4), pEv = Native.alloc(4), pErr = Native.alloc(4);
-            if ((Integer) query.invokeWithArguments(dpy, Native.cString("XInputExtension"), pOp, pEv, pErr) == 0) {
+            if ((Integer)
+                            query.invokeWithArguments(
+                                    dpy, Native.cString("XInputExtension"), pOp, pEv, pErr)
+                    == 0) {
                 return;
             }
             final int opcode = Native.buffer(pOp).getInt(0);
@@ -223,10 +277,32 @@ final class RawMouse {
                 flush.invokeWithArguments(dpy);
             }
             ok = true;
-            final MethodHandle kcToKs = Native.fn(x11, "XkbKeycodeToKeysym", Native.LONG, Native.ADDRESS, Native.INT, Native.INT, Native.INT);
-            final MethodHandle getState = Native.fn(x11, "XkbGetState", Native.INT, Native.ADDRESS, Native.INT, Native.ADDRESS);
+            final MethodHandle kcToKs =
+                    Native.fn(
+                            x11,
+                            "XkbKeycodeToKeysym",
+                            Native.LONG,
+                            Native.ADDRESS,
+                            Native.INT,
+                            Native.INT,
+                            Native.INT);
+            final MethodHandle getState =
+                    Native.fn(
+                            x11,
+                            "XkbGetState",
+                            Native.INT,
+                            Native.ADDRESS,
+                            Native.INT,
+                            Native.ADDRESS);
             final Object state = Native.alloc(32);
-            final MethodHandle getFocus = Native.fn(x11, "XGetInputFocus", Native.INT, Native.ADDRESS, Native.ADDRESS, Native.ADDRESS);
+            final MethodHandle getFocus =
+                    Native.fn(
+                            x11,
+                            "XGetInputFocus",
+                            Native.INT,
+                            Native.ADDRESS,
+                            Native.ADDRESS,
+                            Native.ADDRESS);
             final Object focusW = Native.alloc(8), focusR = Native.alloc(4);
             keysOk = kcToKs != null && getState != null;
             final Object ev = Native.alloc(192);
@@ -234,7 +310,9 @@ final class RawMouse {
             while (true) {
                 next.invokeWithArguments(dpy, ev);
                 final int evtype = eb.getInt(36);
-                if (eb.getInt(0) != 35 || eb.getInt(32) != opcode || (evtype != 17 && evtype != 13 && evtype != 14)) {
+                if (eb.getInt(0) != 35
+                        || eb.getInt(32) != opcode
+                        || (evtype != 17 && evtype != 13 && evtype != 14)) {
                     continue;
                 }
                 if (evtype == 13 || evtype == 14) {
@@ -273,10 +351,16 @@ final class RawMouse {
                         if ((mods & 4) != 0) {
                             continue;
                         }
-                        final long ks = (Long) kcToKs.invokeWithArguments(dpy, keycode, group, (mods & 1) != 0 ? 1 : 0);
+                        final long ks =
+                                (Long)
+                                        kcToKs.invokeWithArguments(
+                                                dpy, keycode, group, (mods & 1) != 0 ? 1 : 0);
                         int c = keysymChar(ks);
                         if (c > 0 && (mods & 2) != 0 && Character.isLetter(c)) {
-                            c = Character.isUpperCase(c) ? Character.toLowerCase(c) : Character.toUpperCase(c);
+                            c =
+                                    Character.isUpperCase(c)
+                                            ? Character.toLowerCase(c)
+                                            : Character.toUpperCase(c);
                         }
                         if (c != 0) {
                             pushKey(c);

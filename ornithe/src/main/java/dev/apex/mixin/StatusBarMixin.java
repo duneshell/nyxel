@@ -3,8 +3,6 @@ package dev.apex.mixin;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tessellator;
-import dev.apex.Apex;
-import dev.apex.ApexConfig;
 import net.minecraft.client.gui.GameGui;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -15,18 +13,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GameGui.class)
 public abstract class StatusBarMixin extends net.minecraft.client.gui.GuiElement {
-    @Unique
-    private int[] apex$q = new int[6 * 96];
-    @Unique
-    private int apex$n;
+    @Unique private int[] apex$q = new int[6 * 96];
+    @Unique private int apex$n;
 
     @Inject(method = "renderStatusBars", at = @At("HEAD"))
     private void apex$begin(net.minecraft.client.render.Window window, CallbackInfo ci) {
         this.apex$n = 0;
     }
 
-    @Redirect(method = "renderStatusBars", require = 0,
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GameGui;drawTexture(IIIIII)V"))
+    @Redirect(
+            method = "renderStatusBars",
+            require = 0,
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Lnet/minecraft/client/gui/GameGui;drawTexture(IIIIII)V"))
     private void apex$queue(GameGui self, int x, int y, int u, int v, int w, int h) {
         if (dev.apex.misc.GuiEngine.active()) {
             self.drawTexture(x, y, u, v, w, h);

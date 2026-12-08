@@ -13,7 +13,9 @@ public abstract class HitchlessTargetMixin {
     @Inject(method = "draw(II)V", at = @At("HEAD"), cancellable = true, require = 0)
     private void nyxel$toHitchless(int w, int h, CallbackInfo ci) {
         final RenderTarget self = (RenderTarget) (Object) this;
-        if (Hitchless.ownsWindow() && self == Minecraft.getInstance().getRenderTarget() && Hitchless.present(self, w, h)) {
+        if (Hitchless.ownsWindow()
+                && self == Minecraft.getInstance().getRenderTarget()
+                && Hitchless.present(self, w, h)) {
             ci.cancel();
         }
     }

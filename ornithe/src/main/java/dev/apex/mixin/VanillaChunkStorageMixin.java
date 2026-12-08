@@ -12,7 +12,12 @@ public abstract class VanillaChunkStorageMixin {
         return Math.min(distance, 1);
     }
 
-    @ModifyVariable(method = "setViewDistance(I)V", at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 0)
+    @ModifyVariable(
+            method = "setViewDistance(I)V",
+            at = @At("HEAD"),
+            argsOnly = true,
+            ordinal = 0,
+            require = 0)
     private int nyxel$smallDistance(int distance) {
         return Math.min(distance, 1);
     }

@@ -2,13 +2,18 @@ package dev.apex.misc;
 
 import dev.apex.Apex;
 import dev.apex.ApexConfig;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.FloatBuffer;
+import java.nio.IntBuffer;
+import java.util.IdentityHashMap;
 import net.minecraft.client.render.model.entity.PlayerModel;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.BakedQuad;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.Direction;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.Direction;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.ARBBufferStorage;
 import org.lwjgl.opengl.ContextCapabilities;
@@ -25,20 +30,20 @@ import org.lwjgl.opengl.GL43;
 import org.lwjgl.opengl.GL44;
 import org.lwjgl.opengl.GLContext;
 
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
-import java.nio.FloatBuffer;
-import java.nio.IntBuffer;
-import java.util.IdentityHashMap;
-
 public final class Legion {
     private Legion() {}
 
     private static final int HEAD = 28;
-    private static final int MAXPARTS = 48, MAXMESH = 3072, MAXCLS = 16, MAXFLOATS = 1 << 18, MAXN = 8192, MAXCMD = 1024;
-    private static final int REC_BYTES = MAXFLOATS * 4, INT_BYTES = MAXN * 4, CMD_BYTES = MAXCMD * 20;
+    private static final int MAXPARTS = 48,
+            MAXMESH = 3072,
+            MAXCLS = 16,
+            MAXFLOATS = 1 << 18,
+            MAXN = 8192,
+            MAXCMD = 1024;
+    private static final int REC_BYTES = MAXFLOATS * 4,
+            INT_BYTES = MAXN * 4,
+            CMD_BYTES = MAXCMD * 20;
     private static final int REGION = REC_BYTES + INT_BYTES + CMD_BYTES, RING = 128;
-
     private static boolean tried, ok, failed, active, persistent;
 
     public static void warmup() {
@@ -53,16 +58,30 @@ public final class Legion {
             }
         }
     }
+
     private static int prog, vao, meshVbo, ring;
     private static int uFog, uFogMode, uAlpha, uAlphaRef, uTex, uLight;
     private static final long MESH_CAP = 96L << 20;
     private static final int VERT = 32, MAXQUADS = 9216;
-    /** Mesh vertex attributes: index, components, GL type, normalized, byte offset. Every offset is a multiple of 4 (P0.7). Attribute 4 is the per-instance record index. */
-    static final int[][] MESH_ATTRIBS = {{0, 3, 5126, 0, 0}, {1, 2, 5126, 0, 12}, {2, 4, 36255, 1, 20}, {3, 4, 5121, 0, 24}, {5, 4, 5121, 1, 28}};
+
+    /**
+     * Mesh vertex attributes: index, components, GL type, normalized, byte offset. Every offset is
+     * a multiple of 4 (P0.7). Attribute 4 is the per-instance record index.
+     */
+    static final int[][] MESH_ATTRIBS = {
+        {0, 3, 5126, 0, 0},
+        {1, 2, 5126, 0, 12},
+        {2, 4, 36255, 1, 20},
+        {3, 4, 5121, 0, 24},
+        {5, 4, 5121, 1, 28}
+    };
+
     private static int ebo;
 
     private static ByteBuffer mapped;
-    private static final ByteBuffer[] rbRec = new ByteBuffer[RING], rbInt = new ByteBuffer[RING], rbCmd = new ByteBuffer[RING];
+    private static final ByteBuffer[] rbRec = new ByteBuffer[RING],
+            rbInt = new ByteBuffer[RING],
+            rbCmd = new ByteBuffer[RING];
     private static final FloatBuffer[] fRec = new FloatBuffer[RING];
     private static final IntBuffer[] iInt = new IntBuffer[RING], iCmd = new IntBuffer[RING];
     private static final long[] fence = new long[RING];
@@ -70,11 +89,17 @@ public final class Legion {
     private static int region = -1;
 
     private static final IdentityHashMap<Object, Integer> MESH = new IdentityHashMap<>();
-    private static final int[] meshFirst = new int[MAXMESH], meshCount = new int[MAXMESH], meshParts = new int[MAXMESH], meshLod = new int[MAXMESH];
+    private static final int[] meshFirst = new int[MAXMESH],
+            meshCount = new int[MAXMESH],
+            meshParts = new int[MAXMESH],
+            meshLod = new int[MAXMESH];
     private static int meshes, meshVerts;
 
     private static final float[] rec = new float[MAXFLOATS];
-    private static final int[] recOff = new int[MAXN], recMesh = new int[MAXN], recCls = new int[MAXN], recPass = new int[MAXN];
+    private static final int[] recOff = new int[MAXN],
+            recMesh = new int[MAXN],
+            recCls = new int[MAXN],
+            recPass = new int[MAXN];
     private static final int[] recTex = new int[MAXN];
     private static int n, recEnd;
     private static final float[] recPar = new float[MAXN * 6];
@@ -105,7 +130,10 @@ public final class Legion {
             if (still == 0) {
                 still = 1;
                 for (int i = 0; i < count; i++) {
-                    if (par[i * 6 + 5] == 0.0F || att[i] != 0 || meshLod[mesh[i]] >= 0 || !EntityEngine.hFree(meshModel[mesh[i]])) {
+                    if (par[i * 6 + 5] == 0.0F
+                            || att[i] != 0
+                            || meshLod[mesh[i]] >= 0
+                            || !EntityEngine.hFree(meshModel[mesh[i]])) {
                         still = 2;
                         break;
                     }
@@ -119,7 +147,9 @@ public final class Legion {
                 if (par[i * 6 + 5] == 0.0F && (att[i] == 1 || att[i] == 2)) {
                     continue;
                 }
-                if (par[i * 6 + 5] == 0.0F || att[i] != 0 || EntityEngine.posable(meshModel[mesh[i]]) == 0) {
+                if (par[i * 6 + 5] == 0.0F
+                        || att[i] != 0
+                        || EntityEngine.posable(meshModel[mesh[i]]) == 0) {
                     return false;
                 }
             }
@@ -136,8 +166,10 @@ public final class Legion {
                 if (o == null) {
                     return false;
                 }
-                final Class<?> m = o.getClass() == net.minecraft.client.render.model.entity.SheepFurModel.class
-                        ? net.minecraft.client.render.model.entity.SheepModel.class : o.getClass();
+                final Class<?> m =
+                        o.getClass() == net.minecraft.client.render.model.entity.SheepFurModel.class
+                                ? net.minecraft.client.render.model.entity.SheepModel.class
+                                : o.getClass();
                 if (k == null) {
                     k = m;
                 } else if (k != m) {
@@ -149,7 +181,10 @@ public final class Legion {
 
         public float[] bodyArgs() {
             for (int i = 0; i < count; i++) {
-                if (att[i] == 0 && pass[i] == 0 && par[i * 6 + 5] != 0.0F && EntityEngine.posable(meshModel[mesh[i]]) != 0) {
+                if (att[i] == 0
+                        && pass[i] == 0
+                        && par[i * 6 + 5] != 0.0F
+                        && EntityEngine.posable(meshModel[mesh[i]]) != 0) {
                     return java.util.Arrays.copyOfRange(par, i * 6, i * 6 + 6);
                 }
             }
@@ -157,7 +192,10 @@ public final class Legion {
         }
 
         boolean sameShape(Cached o) {
-            return o != null && o.count == count && java.util.Arrays.equals(o.mesh, mesh) && java.util.Arrays.equals(o.pass, pass)
+            return o != null
+                    && o.count == count
+                    && java.util.Arrays.equals(o.mesh, mesh)
+                    && java.util.Arrays.equals(o.pass, pass)
                     && java.util.Arrays.equals(o.tex, tex);
         }
 
@@ -183,9 +221,11 @@ public final class Legion {
     private static final int[] NO_ITEM = new int[0];
 
     private static int[] buildItem(BakedModel model) {
-        final java.util.TreeMap<Integer, java.util.ArrayList<BakedQuad>> byTint = new java.util.TreeMap<>();
+        final java.util.TreeMap<Integer, java.util.ArrayList<BakedQuad>> byTint =
+                new java.util.TreeMap<>();
         for (int d = 0; d < 7; d++) {
-            final java.util.List<BakedQuad> list = d < 6 ? model.getQuads(Direction.values()[d]) : model.getQuads();
+            final java.util.List<BakedQuad> list =
+                    d < 6 ? model.getQuads(Direction.values()[d]) : model.getQuads();
             for (int i = 0, k = list.size(); i < k; i++) {
                 final BakedQuad q = list.get(i);
                 final Integer t = q.hasTint() ? q.getTintIndex() : -1;
@@ -284,7 +324,9 @@ public final class Legion {
             return false;
         }
         try {
-            if (LegionState.unit != 0 || !flatMode && (!LegionState.tex0On || LegionState.tex0 <= 0) || LegionState.tex2On && !cpuMode) {
+            if (LegionState.unit != 0
+                    || !flatMode && (!LegionState.tex0On || LegionState.tex0 <= 0)
+                    || LegionState.tex2On && !cpuMode) {
                 return false;
             }
             final int pass;
@@ -294,21 +336,43 @@ public final class Legion {
                 }
                 pass = 7;
             } else if (perVertexLight) {
-                if (!LegionState.blend || LegionState.blendSrc != 774 || LegionState.blendDst != 768 || LegionState.depthFunc != 515
-                        || !LegionState.depthMask || !LegionState.tex0On || LegionState.tex0 <= 0) {
+                if (!LegionState.blend
+                        || LegionState.blendSrc != 774
+                        || LegionState.blendDst != 768
+                        || LegionState.depthFunc != 515
+                        || !LegionState.depthMask
+                        || !LegionState.tex0On
+                        || LegionState.tex0 <= 0) {
                     return false;
                 }
                 pass = 8;
-            } else if ((LegionState.lighting || vertexColours) && LegionState.depthFunc == 515 && LegionState.depthMask && !LegionState.blend) {
+            } else if ((LegionState.lighting || vertexColours)
+                    && LegionState.depthFunc == 515
+                    && LegionState.depthMask
+                    && !LegionState.blend) {
                 pass = cpuMode && LegionState.cull ? 2 : 0;
-            } else if (LegionState.lighting && LegionState.depthFunc == 515 && LegionState.depthMask && LegionState.blendSrc == 770
+            } else if (LegionState.lighting
+                    && LegionState.depthFunc == 515
+                    && LegionState.depthMask
+                    && LegionState.blendSrc == 770
                     && LegionState.blendDst == 771) {
                 pass = 5;
-            } else if (vertexColours && !LegionState.lighting && LegionState.blend && LegionState.blendSrc == 770 && LegionState.blendDst == 771
-                    && LegionState.depthFunc == 515 && !LegionState.depthMask) {
+            } else if (vertexColours
+                    && !LegionState.lighting
+                    && LegionState.blend
+                    && LegionState.blendSrc == 770
+                    && LegionState.blendDst == 771
+                    && LegionState.depthFunc == 515
+                    && !LegionState.depthMask) {
                 pass = 6;
-            } else if (!LegionState.lighting && LegionState.blend && LegionState.blendSrc == 768 && LegionState.blendDst == 1
-                    && LegionState.depthFunc == 514 && !LegionState.depthMask && model != null && itemBase == model) {
+            } else if (!LegionState.lighting
+                    && LegionState.blend
+                    && LegionState.blendSrc == 768
+                    && LegionState.blendDst == 1
+                    && LegionState.depthFunc == 514
+                    && !LegionState.depthMask
+                    && model != null
+                    && itemBase == model) {
                 pass = 1;
             } else {
                 return false;
@@ -334,17 +398,29 @@ public final class Legion {
             }
             MatrixMirror.modelview(mvBuf);
             final float[] mv = ITEM_MV;
-            mv[0] = mvBuf.get(0); mv[1] = mvBuf.get(1); mv[2] = mvBuf.get(2);
-            mv[3] = mvBuf.get(4); mv[4] = mvBuf.get(5); mv[5] = mvBuf.get(6);
-            mv[6] = mvBuf.get(8); mv[7] = mvBuf.get(9); mv[8] = mvBuf.get(10);
-            mv[9] = mvBuf.get(12); mv[10] = mvBuf.get(13); mv[11] = mvBuf.get(14);
+            mv[0] = mvBuf.get(0);
+            mv[1] = mvBuf.get(1);
+            mv[2] = mvBuf.get(2);
+            mv[3] = mvBuf.get(4);
+            mv[4] = mvBuf.get(5);
+            mv[5] = mvBuf.get(6);
+            mv[6] = mvBuf.get(8);
+            mv[7] = mvBuf.get(9);
+            mv[8] = mvBuf.get(10);
+            mv[9] = mvBuf.get(12);
+            mv[10] = mvBuf.get(13);
+            mv[11] = mvBuf.get(14);
             final float[] tm = ITEM_TM;
             java.util.Arrays.fill(tm, 0.0F);
             if (pass == 1) {
                 mvBuf.clear();
                 MatrixMirror.texture(mvBuf);
-                tm[0] = mvBuf.get(0); tm[1] = mvBuf.get(1); tm[2] = mvBuf.get(4);
-                tm[3] = mvBuf.get(5); tm[4] = mvBuf.get(12); tm[5] = mvBuf.get(13);
+                tm[0] = mvBuf.get(0);
+                tm[1] = mvBuf.get(1);
+                tm[2] = mvBuf.get(4);
+                tm[3] = mvBuf.get(5);
+                tm[4] = mvBuf.get(12);
+                tm[5] = mvBuf.get(13);
             }
             mvBuf.clear();
             final float[] r = rec;
@@ -352,9 +428,14 @@ public final class Legion {
                 final int tint = g[i * 2], mesh = g[i * 2 + 1];
                 int c = color;
                 if (blkF >= 0.0F) {
-                    final float cr = tint >= 0 ? blkG * blkF : blkF, cg = tint >= 0 ? blkH * blkF : blkF, cb = tint >= 0 ? blkI * blkF : blkF;
-                    c = 0xFF000000 | (Math.min(255, (int) (cr * 255.0F + 0.5F)) << 16) | (Math.min(255, (int) (cg * 255.0F + 0.5F)) << 8)
-                            | Math.min(255, (int) (cb * 255.0F + 0.5F));
+                    final float cr = tint >= 0 ? blkG * blkF : blkF,
+                            cg = tint >= 0 ? blkH * blkF : blkF,
+                            cb = tint >= 0 ? blkI * blkF : blkF;
+                    c =
+                            0xFF000000
+                                    | (Math.min(255, (int) (cr * 255.0F + 0.5F)) << 16)
+                                    | (Math.min(255, (int) (cg * 255.0F + 0.5F)) << 8)
+                                    | Math.min(255, (int) (cb * 255.0F + 0.5F));
                 } else if (color == -1 && tint >= 0 && stack != null && stack.getItem() != null) {
                     c = stack.getItem().getDisplayColor(stack, tint) | 0xFF000000;
                 }
@@ -458,8 +539,14 @@ public final class Legion {
         return requeue(c, c == null ? null : c.data, m, lu, lv, now);
     }
 
-    private static boolean requeue(Cached c, float[] data, float[] m, float lu, float lv, long now) {
-        if (!active || failed || c == null || c.glint && c.rate == null || n + c.count > MAXN || recEnd + data.length > MAXFLOATS) {
+    private static boolean requeue(
+            Cached c, float[] data, float[] m, float lu, float lv, long now) {
+        if (!active
+                || failed
+                || c == null
+                || c.glint && c.rate == null
+                || n + c.count > MAXN
+                || recEnd + data.length > MAXFLOATS) {
             return false;
         }
         try {
@@ -483,7 +570,8 @@ public final class Legion {
                 rec[base + 15] = c.pass[i] == 1 ? 1 : c.pass[i] == 4 ? data[at + 15] : 0;
                 if (c.pass[i] == 1) {
                     for (int k = 0; k < 2; k++) {
-                        final double v = data[at + 24 + k] + (double) c.rate[i * 2 + k] * (now - c.t);
+                        final double v =
+                                data[at + 24 + k] + (double) c.rate[i * 2 + k] * (now - c.t);
                         rec[base + 24 + k] = (float) (v - Math.floor(v));
                     }
                 }
@@ -507,12 +595,15 @@ public final class Legion {
             return false;
         }
     }
+
     private static final FloatBuffer mvBuf = BufferUtils.createFloatBuffer(16);
     private static ByteBuffer scratch;
 
     private static ByteBuffer scratch(int bytes) {
         if (scratch == null || scratch.capacity() < bytes) {
-            scratch = ByteBuffer.allocateDirect(Math.max(bytes, 65536) * 2).order(ByteOrder.nativeOrder());
+            scratch =
+                    ByteBuffer.allocateDirect(Math.max(bytes, 65536) * 2)
+                            .order(ByteOrder.nativeOrder());
         }
         scratch.clear();
         return scratch;
@@ -534,7 +625,10 @@ public final class Legion {
     }
 
     private static float[] posed = new float[4096];
-    private static final float[] pTmp = new float[MAXPARTS * 12], pA = new float[12], pB = new float[12], pC = new float[12];
+    private static final float[] pTmp = new float[MAXPARTS * 12],
+            pA = new float[12],
+            pB = new float[12],
+            pC = new float[12];
     private static final float[] cHead = new float[12], cArm = new float[12], ry = new float[12];
     private static final float[] pKey = new float[11];
 
@@ -548,7 +642,15 @@ public final class Legion {
     }
 
     private static boolean inv(float[] m, float[] o) {
-        final float a = m[0], b = m[3], c = m[6], d = m[1], e = m[4], f = m[7], g = m[2], h = m[5], i = m[8];
+        final float a = m[0],
+                b = m[3],
+                c = m[6],
+                d = m[1],
+                e = m[4],
+                f = m[7],
+                g = m[2],
+                h = m[5],
+                i = m[8];
         final float A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g;
         final float det = a * A + b * B + c * C;
         if (Math.abs(det) < 1.0e-20F) {
@@ -558,16 +660,30 @@ public final class Legion {
         final float r00 = A * s, r01 = -(b * i - c * h) * s, r02 = (b * f - c * e) * s;
         final float r10 = B * s, r11 = (a * i - c * g) * s, r12 = -(a * f - c * d) * s;
         final float r20 = C * s, r21 = -(a * h - b * g) * s, r22 = (a * e - b * d) * s;
-        o[0] = r00; o[1] = r10; o[2] = r20;
-        o[3] = r01; o[4] = r11; o[5] = r21;
-        o[6] = r02; o[7] = r12; o[8] = r22;
+        o[0] = r00;
+        o[1] = r10;
+        o[2] = r20;
+        o[3] = r01;
+        o[4] = r11;
+        o[5] = r21;
+        o[6] = r02;
+        o[7] = r12;
+        o[8] = r22;
         o[9] = -(r00 * m[9] + r01 * m[10] + r02 * m[11]);
         o[10] = -(r10 * m[9] + r11 * m[10] + r12 * m[11]);
         o[11] = -(r20 * m[9] + r21 * m[10] + r22 * m[11]);
         return true;
     }
 
-    private static boolean under(float[] data, int bAt, int part, float[] newParts, float[] out, float[] tA, float[] tB, float[] tC) {
+    private static boolean under(
+            float[] data,
+            int bAt,
+            int part,
+            float[] newParts,
+            float[] out,
+            float[] tA,
+            float[] tB,
+            float[] tC) {
         rowToCol(data, bAt + HEAD + part * 12, tA);
         rowToCol(newParts, part * 12, tB);
         if (!inv(tA, tC)) {
@@ -591,13 +707,22 @@ public final class Legion {
         if (posed.length < c.data.length) {
             posed = new float[c.data.length * 2];
         }
-        final long per = p.entity == net.minecraft.client.Minecraft.getInstance().player ? 0L : poseNs;
+        final long per =
+                p.entity == net.minecraft.client.Minecraft.getInstance().player ? 0L : poseNs;
         if (per > 0L) {
             final long t = System.nanoTime();
             final float[] k = rKey;
-            k[0] = p.rightItem; k[1] = p.baby ? 1.0F : 0.0F; k[2] = p.sneak ? 1.0F : 0.0F; k[3] = p.aim ? 1.0F : 0.0F; k[4] = p.overlay;
-            k[5] = p.usePre ? 1.0F : 0.0F; k[6] = p.swing != 0.0F ? 1.0F : 0.0F;
-            if (c.rlData != null && c.rlData.length >= c.data.length && t - c.rlAt < per && java.util.Arrays.equals(c.rlKey, k)) {
+            k[0] = p.rightItem;
+            k[1] = p.baby ? 1.0F : 0.0F;
+            k[2] = p.sneak ? 1.0F : 0.0F;
+            k[3] = p.aim ? 1.0F : 0.0F;
+            k[4] = p.overlay;
+            k[5] = p.usePre ? 1.0F : 0.0F;
+            k[6] = p.swing != 0.0F ? 1.0F : 0.0F;
+            if (c.rlData != null
+                    && c.rlData.length >= c.data.length
+                    && t - c.rlAt < per
+                    && java.util.Arrays.equals(c.rlKey, k)) {
                 return requeue(c, c.rlData, m, lu, lv, now);
             }
             if (!poseInto(c, m, p, posed)) {
@@ -626,8 +751,16 @@ public final class Legion {
             if (still) {
                 final float[] k = c.stillKey;
                 final float[] now = pKey;
-                now[0] = p.df; now[1] = p.g; now[2] = p.i; now[3] = p.j; now[4] = p.swing; now[5] = p.rightItem;
-                now[6] = p.baby ? 1.0F : 0.0F; now[7] = p.sneak ? 1.0F : 0.0F; now[8] = p.aim ? 1.0F : 0.0F; now[9] = p.overlay;
+                now[0] = p.df;
+                now[1] = p.g;
+                now[2] = p.i;
+                now[3] = p.j;
+                now[4] = p.swing;
+                now[5] = p.rightItem;
+                now[6] = p.baby ? 1.0F : 0.0F;
+                now[7] = p.sneak ? 1.0F : 0.0F;
+                now[8] = p.aim ? 1.0F : 0.0F;
+                now[9] = p.overlay;
                 now[10] = p.bodyDelta;
                 if (c.stillHave && java.util.Arrays.equals(k, now)) {
                     System.arraycopy(c.stillData, 0, d, 0, c.data.length);
@@ -645,12 +778,31 @@ public final class Legion {
                 final Object model = meshModel[mesh];
                 if (c.par[po + 5] != 0.0F && c.att[q] == 0 && EntityEngine.posable(model) != 0) {
                     EntityEngine.posePt = p.pt;
-                    final int got = EntityEngine.bonesFor(model, p.entity, c.par[po] + p.df, p.g, p.h, p.i, p.j, c.par[po + 5],
-                            p.swing, p.rightItem, p.baby, p.sneak, p.aim, pTmp, 0);
+                    final int got =
+                            EntityEngine.bonesFor(
+                                    model,
+                                    p.entity,
+                                    c.par[po] + p.df,
+                                    p.g,
+                                    p.h,
+                                    p.i,
+                                    p.j,
+                                    c.par[po + 5],
+                                    p.swing,
+                                    p.rightItem,
+                                    p.baby,
+                                    p.sneak,
+                                    p.aim,
+                                    pTmp,
+                                    0);
                     if (got != parts) {
                         return false;
                     }
-                    if (bodyAt < 0 && c.pass[q] != 1 && model instanceof net.minecraft.client.render.model.entity.HumanoidModel) {
+                    if (bodyAt < 0
+                            && c.pass[q] != 1
+                            && model
+                                    instanceof
+                                    net.minecraft.client.render.model.entity.HumanoidModel) {
                         bodyAt = at;
                         bodyMesh = mesh;
                         headOk = under(c.data, at, 0, pTmp, cHead, pA, pB, pC);
@@ -696,9 +848,11 @@ public final class Legion {
                 final double rad = Math.toRadians(p.bodyDelta);
                 final float cs = (float) Math.cos(rad), sn = (float) Math.sin(rad);
                 java.util.Arrays.fill(ry, 0.0F);
-                ry[0] = cs; ry[2] = -sn;
+                ry[0] = cs;
+                ry[2] = -sn;
                 ry[4] = 1.0F;
-                ry[6] = sn; ry[8] = cs;
+                ry[6] = sn;
+                ry[8] = cs;
                 at = 0;
                 for (int q = 0; q < c.count; q++) {
                     final int len = HEAD + meshParts[c.mesh[q]] * 12;
@@ -722,7 +876,10 @@ public final class Legion {
         }
     }
 
-    private static final float[] sTmp = new float[MAXPARTS * 12], sA = new float[12], sB = new float[12], sC = new float[12];
+    private static final float[] sTmp = new float[MAXPARTS * 12],
+            sA = new float[12],
+            sB = new float[12],
+            sC = new float[12];
     private static final float[] sHead = new float[12], sArm = new float[12], sRy = new float[12];
 
     static boolean poseShadow(Cached c, float[] m, Pose p, float[] d, boolean locked) {
@@ -740,12 +897,42 @@ public final class Legion {
                 final int po = q * 6;
                 final Object model = meshModel[mesh];
                 if (c.par[po + 5] != 0.0F && c.att[q] == 0 && EntityEngine.shadowPosable(model)) {
-                    int got = EntityEngine.bonesPure(model, c.par[po] + p.df, p.g, p.h, p.i, p.j, c.par[po + 5], p.swing, p.rightItem, p.baby,
-                            p.sneak, p.ride, p.aim, sTmp, 0);
+                    int got =
+                            EntityEngine.bonesPure(
+                                    model,
+                                    c.par[po] + p.df,
+                                    p.g,
+                                    p.h,
+                                    p.i,
+                                    p.j,
+                                    c.par[po + 5],
+                                    p.swing,
+                                    p.rightItem,
+                                    p.baby,
+                                    p.sneak,
+                                    p.ride,
+                                    p.aim,
+                                    sTmp,
+                                    0);
                     if (got < 0 && locked) {
                         EntityEngine.posePt = p.pt;
-                        got = EntityEngine.bonesFor(model, p.entity, c.par[po] + p.df, p.g, p.h, p.i, p.j, c.par[po + 5], p.swing,
-                                p.rightItem, p.baby, p.sneak, p.aim, sTmp, 0);
+                        got =
+                                EntityEngine.bonesFor(
+                                        model,
+                                        p.entity,
+                                        c.par[po] + p.df,
+                                        p.g,
+                                        p.h,
+                                        p.i,
+                                        p.j,
+                                        c.par[po + 5],
+                                        p.swing,
+                                        p.rightItem,
+                                        p.baby,
+                                        p.sneak,
+                                        p.aim,
+                                        sTmp,
+                                        0);
                     }
                     if (got != parts) {
                         for (int k = 0; k < parts; k++) {
@@ -790,9 +977,11 @@ public final class Legion {
                 final double rad = Math.toRadians(p.bodyDelta);
                 final float cs = (float) Math.cos(rad), sn = (float) Math.sin(rad);
                 java.util.Arrays.fill(sRy, 0.0F);
-                sRy[0] = cs; sRy[2] = -sn;
+                sRy[0] = cs;
+                sRy[2] = -sn;
                 sRy[4] = 1.0F;
-                sRy[6] = sn; sRy[8] = cs;
+                sRy[6] = sn;
+                sRy[8] = cs;
                 at = 0;
                 for (int q = 0; q < c.count; q++) {
                     final int len = HEAD + meshParts[c.mesh[q]] * 12;
@@ -962,6 +1151,7 @@ public final class Legion {
         java.util.Arrays.fill(layerKey, 0);
         layerCount = 0;
     }
+
     private static boolean layersFull;
 
     private static int checks, mismatches;
@@ -976,7 +1166,9 @@ public final class Legion {
     }
 
     private static int frameNo;
-    private static int[] gCount = new int[PASSES * MAXCLS * 8], cmdStart = new int[PASSES * MAXCLS], cmdNum = new int[PASSES * MAXCLS];
+    private static int[] gCount = new int[PASSES * MAXCLS * 8],
+            cmdStart = new int[PASSES * MAXCLS],
+            cmdNum = new int[PASSES * MAXCLS];
 
     public static int frameNo() {
         return frameNo;
@@ -1054,7 +1246,8 @@ public final class Legion {
         java.util.Arrays.fill(rej, 0);
     }
 
-    static boolean tryQueue(Object self, Entity e, float f, float g, float h, float i, float j, float k) {
+    static boolean tryQueue(
+            Object self, Entity e, float f, float g, float h, float i, float j, float k) {
         if (!active || failed || n >= MAXN) {
             return false;
         }
@@ -1085,30 +1278,79 @@ public final class Legion {
                 rej[0]++;
                 return false;
             }
-            final boolean basic = LegionState.unit == 0 && LegionState.tex0On && LegionState.tex0 > 0;
+            final boolean basic =
+                    LegionState.unit == 0 && LegionState.tex0On && LegionState.tex0 > 0;
             final int pass;
-            if (basic && LegionState.lighting && !LegionState.blend && LegionState.depthFunc == 515 && LegionState.depthMask) {
+            if (basic
+                    && LegionState.lighting
+                    && !LegionState.blend
+                    && LegionState.depthFunc == 515
+                    && LegionState.depthMask) {
                 pass = LegionState.cull ? 2 : 0;
-            } else if (basic && !LegionState.lighting && LegionState.blend && LegionState.blendSrc == 768 && LegionState.blendDst == 1
-                    && LegionState.depthFunc == 514 && !LegionState.depthMask && prevOk && baseEntity == e && baseMesh == mesh) {
+            } else if (basic
+                    && !LegionState.lighting
+                    && LegionState.blend
+                    && LegionState.blendSrc == 768
+                    && LegionState.blendDst == 1
+                    && LegionState.depthFunc == 514
+                    && !LegionState.depthMask
+                    && prevOk
+                    && baseEntity == e
+                    && baseMesh == mesh) {
                 pass = 1;
-            } else if (LegionState.unit == 0 && !LegionState.tex0On && LegionState.blend && LegionState.blendSrc == 770
-                    && LegionState.blendDst == 771 && LegionState.depthFunc == 514 && prevOk && baseEntity == e && baseMesh == mesh
+            } else if (LegionState.unit == 0
+                    && !LegionState.tex0On
+                    && LegionState.blend
+                    && LegionState.blendSrc == 770
+                    && LegionState.blendDst == 771
+                    && LegionState.depthFunc == 514
+                    && prevOk
+                    && baseEntity == e
+                    && baseMesh == mesh
                     && baseCl >= 0) {
                 pass = 3;
-            } else if (basic && LegionState.blend && LegionState.blendSrc == 1 && LegionState.blendDst == 1 && LegionState.depthFunc == 515
-                    && LegionState.depthMask && prevOk && baseEntity == e && baseMesh == mesh) {
+            } else if (basic
+                    && LegionState.blend
+                    && LegionState.blendSrc == 1
+                    && LegionState.blendDst == 1
+                    && LegionState.depthFunc == 515
+                    && LegionState.depthMask
+                    && prevOk
+                    && baseEntity == e
+                    && baseMesh == mesh) {
                 pass = 4;
-            } else if (e != null && LegionState.unit == 0 && LegionState.tex0On && LegionState.tex0 > 0
-                    && LegionState.lighting && LegionState.blend && LegionState.blendSrc == 770 && LegionState.blendDst == 771
-                    && LegionState.depthFunc == 515 && LegionState.depthMask && prevOk && baseEntity == e) {
+            } else if (e != null
+                    && LegionState.unit == 0
+                    && LegionState.tex0On
+                    && LegionState.tex0 > 0
+                    && LegionState.lighting
+                    && LegionState.blend
+                    && LegionState.blendSrc == 770
+                    && LegionState.blendDst == 771
+                    && LegionState.depthFunc == 515
+                    && LegionState.depthMask
+                    && prevOk
+                    && baseEntity == e) {
                 pass = 5;
-            } else if (e != null && LegionState.unit == 0 && LegionState.tex0On && LegionState.tex0 > 0 && LegionState.lighting
-                    && LegionState.blend && LegionState.blendSrc == 770 && LegionState.blendDst == 771 && LegionState.depthFunc == 515
+            } else if (e != null
+                    && LegionState.unit == 0
+                    && LegionState.tex0On
+                    && LegionState.tex0 > 0
+                    && LegionState.lighting
+                    && LegionState.blend
+                    && LegionState.blendSrc == 770
+                    && LegionState.blendDst == 771
+                    && LegionState.depthFunc == 515
                     && !LegionState.depthMask) {
                 pass = 6;
-            } else if (basic && LegionState.blend && LegionState.blendSrc == 1 && LegionState.blendDst == 1 && LegionState.depthFunc == 514
-                    && prevOk && baseEntity == e && baseMesh == mesh) {
+            } else if (basic
+                    && LegionState.blend
+                    && LegionState.blendSrc == 1
+                    && LegionState.blendDst == 1
+                    && LegionState.depthFunc == 514
+                    && prevOk
+                    && baseEntity == e
+                    && baseMesh == mesh) {
                 pass = 9;
             } else {
                 rej[1]++;
@@ -1132,7 +1374,12 @@ public final class Legion {
             }
             if (Tableau.capturing) {
                 final int po = n * 6;
-                recPar[po] = f; recPar[po + 1] = g; recPar[po + 2] = h; recPar[po + 3] = i; recPar[po + 4] = j; recPar[po + 5] = k;
+                recPar[po] = f;
+                recPar[po + 1] = g;
+                recPar[po + 2] = h;
+                recPar[po + 3] = i;
+                recPar[po + 4] = j;
+                recPar[po + 5] = k;
                 long hid = 0L;
                 for (int p = 0; p < parts && p < 64; p++) {
                     final int o = base + HEAD + p * 12;
@@ -1167,13 +1414,26 @@ public final class Legion {
             r[base + 12] = LegionState.lu;
             r[base + 13] = LegionState.lv;
             r[base + 14] = (int) (cl & 0xFFFFFFL);
-            r[base + 15] = pass == 1 ? 1 : pass == 3 ? (LegionState.lighting ? 2 : 3) : pass == 4 && !LegionState.lighting ? 4 : 0;
+            r[base + 15] =
+                    pass == 1
+                            ? 1
+                            : pass == 3
+                                    ? (LegionState.lighting ? 2 : 3)
+                                    : pass == 4 && !LegionState.lighting ? 4 : 0;
             r[base + 16] = LegionState.r;
             r[base + 17] = LegionState.g;
             r[base + 18] = LegionState.b;
             r[base + 19] = LegionState.a;
             r[base + 23] = ovPacked();
-            r[base + 26] = (hurtNow || LegionState.ovA > 0.0F) && LegionState.tex2On && pass != 1 && pass != 3 && pass != 4 && pass != 5 ? ovAmount() : 0.0F;
+            r[base + 26] =
+                    (hurtNow || LegionState.ovA > 0.0F)
+                                    && LegionState.tex2On
+                                    && pass != 1
+                                    && pass != 3
+                                    && pass != 4
+                                    && pass != 5
+                            ? ovAmount()
+                            : 0.0F;
             r[base + 27] = 0.0F;
             if (pass == 1) {
                 mvBuf.clear();
@@ -1214,16 +1474,34 @@ public final class Legion {
     private static void verify() {
         checks++;
         final int tex = GL11.glGetInteger(32873);
-        final boolean lit = GL11.glIsEnabled(2896), blend = GL11.glIsEnabled(3042), cull = GL11.glIsEnabled(2884);
+        final boolean lit = GL11.glIsEnabled(2896),
+                blend = GL11.glIsEnabled(3042),
+                cull = GL11.glIsEnabled(2884);
         final String bad;
         if (tex != LegionState.tex0) {
             bad = "texture " + tex + " vs " + LegionState.tex0;
-        } else if (lit != LegionState.lighting || blend != LegionState.blend || cull != LegionState.cull) {
-            bad = "switches lighting/blend/cull " + lit + "/" + blend + "/" + cull + " vs " + LegionState.lighting + "/"
-                    + LegionState.blend + "/" + LegionState.cull;
-        } else if (GL11.glGetInteger(2932) != LegionState.depthFunc || GL11.glGetBoolean(2930) != LegionState.depthMask) {
+        } else if (lit != LegionState.lighting
+                || blend != LegionState.blend
+                || cull != LegionState.cull) {
+            bad =
+                    "switches lighting/blend/cull "
+                            + lit
+                            + "/"
+                            + blend
+                            + "/"
+                            + cull
+                            + " vs "
+                            + LegionState.lighting
+                            + "/"
+                            + LegionState.blend
+                            + "/"
+                            + LegionState.cull;
+        } else if (GL11.glGetInteger(2932) != LegionState.depthFunc
+                || GL11.glGetBoolean(2930) != LegionState.depthMask) {
             bad = "depth func/mask";
-        } else if (blend && (GL11.glGetInteger(3041) != LegionState.blendSrc || GL11.glGetInteger(3040) != LegionState.blendDst)) {
+        } else if (blend
+                && (GL11.glGetInteger(3041) != LegionState.blendSrc
+                        || GL11.glGetInteger(3040) != LegionState.blendDst)) {
             bad = "blend function";
         } else {
             return;
@@ -1233,7 +1511,9 @@ public final class Legion {
         baseOk = false;
         if (++mismatches >= 3) {
             failed = true;
-            Apex.LOG.warn("LEGION switched off: GL state mirror differs from the driver ({}); raw GL calls outside GlStateManager", bad);
+            Apex.LOG.warn(
+                    "LEGION switched off: GL state mirror differs from the driver ({}); raw GL calls outside GlStateManager",
+                    bad);
         }
     }
 
@@ -1266,7 +1546,12 @@ public final class Legion {
         if (w >= 16 && h >= 16 && w <= 512 && h <= 512) {
             for (int q = 0; q < classes; q++) {
                 final Cls x = CLS[q];
-                if (x.w == w && x.h == h && x.minF == minF && x.magF == magF && x.wrap == wrap && x.fmt == fmt) {
+                if (x.w == w
+                        && x.h == h
+                        && x.minF == minF
+                        && x.magF == magF
+                        && x.wrap == wrap
+                        && x.fmt == fmt) {
                     cls = x;
                     ci = q;
                     break;
@@ -1301,7 +1586,10 @@ public final class Legion {
         }
         if (!TexCopy.toLayer(tex, cls.tex, layer, cls.w, cls.h)) {
             cls.bad = true;
-            Apex.LOG.warn("LEGION: texture copy into a {}x{} array failed (image copy and framebuffer copy), that texture size uses the normal path", cls.w, cls.h);
+            Apex.LOG.warn(
+                    "LEGION: texture copy into a {}x{} array failed (image copy and framebuffer copy), that texture size uses the normal path",
+                    cls.w,
+                    cls.h);
             return false;
         }
         cls.copied[layer] = now;
@@ -1346,7 +1634,11 @@ public final class Legion {
 
     private static int addMesh(Object model) {
         final float[][] parts = EntityEngine.legionMesh(model);
-        return addParts(parts, model.getClass() == PlayerModel.class && parts != null && parts.length == 12 ? 7 : -1);
+        return addParts(
+                parts,
+                model.getClass() == PlayerModel.class && parts != null && parts.length == 12
+                        ? 7
+                        : -1);
     }
 
     private static int[] vcol;
@@ -1364,8 +1656,14 @@ public final class Legion {
     }
 
     private static float ovPacked() {
-        return LegionState.ovA > 0.0F ? (float) (Math.round(LegionState.ovR * 255.0F) << 16 | Math.round(LegionState.ovG * 255.0F) << 8 | Math.round(LegionState.ovB * 255.0F)) : 0.0F;
+        return LegionState.ovA > 0.0F
+                ? (float)
+                        (Math.round(LegionState.ovR * 255.0F) << 16
+                                | Math.round(LegionState.ovG * 255.0F) << 8
+                                | Math.round(LegionState.ovB * 255.0F))
+                : 0.0F;
     }
+
     private static boolean dynReady, dynBad;
     private static ByteBuffer stage;
     private static long stageLo;
@@ -1442,13 +1740,22 @@ public final class Legion {
         }
     }
 
-    private static void dynWrite(int slot, java.nio.ByteBuffer src, int stride, int colourAt, int[] order, int uvAt, int lmAt) {
+    private static void dynWrite(
+            int slot,
+            java.nio.ByteBuffer src,
+            int stride,
+            int colourAt,
+            int[] order,
+            int uvAt,
+            int lmAt) {
         final int verts = order.length;
         final ByteBuffer bb = stageAt(slot, verts * VERT);
         final int up = snorm(0.0F) | (snorm(1.0F) << 10);
         for (int v = 0; v < verts; v++) {
             final int o = order[v] * stride;
-            bb.putFloat(src.getFloat(o)).putFloat(src.getFloat(o + 4)).putFloat(src.getFloat(o + 8));
+            bb.putFloat(src.getFloat(o))
+                    .putFloat(src.getFloat(o + 4))
+                    .putFloat(src.getFloat(o + 8));
             if (uvAt < 0) {
                 bb.putFloat(0.0F).putFloat(0.0F);
             } else {
@@ -1459,7 +1766,8 @@ public final class Legion {
             if (lmAt < 0) {
                 bb.put((byte) 0).put((byte) 0);
             } else {
-                bb.put((byte) Math.min(255, src.getShort(o + lmAt) & 0xFFFF)).put((byte) Math.min(255, src.getShort(o + lmAt + 2) & 0xFFFF));
+                bb.put((byte) Math.min(255, src.getShort(o + lmAt) & 0xFFFF))
+                        .put((byte) Math.min(255, src.getShort(o + lmAt + 2) & 0xFFFF));
             }
             bb.put((byte) 0);
             bb.putInt(src.getInt(o + colourAt));
@@ -1474,8 +1782,17 @@ public final class Legion {
         return o;
     }
 
-    private static boolean dynGo(com.mojang.blaze3d.vertex.BufferBuilder b, int[] order, int uvAt, int lmAt, int colourAt, int stride, int count, boolean line,
-                                 boolean flat, boolean lights) {
+    private static boolean dynGo(
+            com.mojang.blaze3d.vertex.BufferBuilder b,
+            int[] order,
+            int uvAt,
+            int lmAt,
+            int colourAt,
+            int stride,
+            int count,
+            boolean line,
+            boolean flat,
+            boolean lights) {
         if (!dynSlots()) {
             return false;
         }
@@ -1513,7 +1830,13 @@ public final class Legion {
     }
 
     public static boolean cpuPosed(float[] w, int vertices, boolean hurt) {
-        if (!active || failed || vertices == 0 || StillCache.isOpen() || vertices % 4 != 0 || vertices / 4 > BIG_QUADS || !dynSlots()
+        if (!active
+                || failed
+                || vertices == 0
+                || StillCache.isOpen()
+                || vertices % 4 != 0
+                || vertices / 4 > BIG_QUADS
+                || !dynSlots()
                 || LegionState.tex2On && !hurt && LegionState.ovA <= 0.0F) {
             return false;
         }
@@ -1525,7 +1848,11 @@ public final class Legion {
             final ByteBuffer bb = stageAt(slot, vertices * VERT);
             for (int v = 0; v < vertices; v++) {
                 final int o = v * 8;
-                bb.putFloat(w[o]).putFloat(w[o + 1]).putFloat(w[o + 2]).putFloat(w[o + 3]).putFloat(w[o + 4]);
+                bb.putFloat(w[o])
+                        .putFloat(w[o + 1])
+                        .putFloat(w[o + 2])
+                        .putFloat(w[o + 3])
+                        .putFloat(w[o + 4]);
                 bb.putInt(snorm(w[o + 5]) | (snorm(w[o + 6]) << 10) | (snorm(w[o + 7]) << 20));
                 bb.put((byte) 0).put((byte) 0).put((byte) 0).put((byte) 0);
                 bb.putInt(0);
@@ -1536,8 +1863,11 @@ public final class Legion {
         }
         meshCount[slot] = vertices / 4 * 6;
         meshLine[slot] = false;
-        final int col = (Math.round(LegionState.a * 255.0F) << 24) | (Math.round(LegionState.r * 255.0F) << 16) | (Math.round(LegionState.g * 255.0F) << 8)
-                | Math.round(LegionState.b * 255.0F);
+        final int col =
+                (Math.round(LegionState.a * 255.0F) << 24)
+                        | (Math.round(LegionState.r * 255.0F) << 16)
+                        | (Math.round(LegionState.g * 255.0F) << 8)
+                        | Math.round(LegionState.b * 255.0F);
         cpuMode = true;
         cpuOverlay = LegionState.tex2On;
         forced = new int[] {-1, slot};
@@ -1555,7 +1885,11 @@ public final class Legion {
     }
 
     public static boolean dynamicQuads(com.mojang.blaze3d.vertex.BufferBuilder b) {
-        if (!active || failed || b.getDrawMode() != 7 || b.getFormat() != com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR) {
+        if (!active
+                || failed
+                || b.getDrawMode() != 7
+                || b.getFormat()
+                        != com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR) {
             return false;
         }
         final int vc = b.getVertexCount();
@@ -1566,7 +1900,11 @@ public final class Legion {
     }
 
     public static boolean dynamicLines(com.mojang.blaze3d.vertex.BufferBuilder b) {
-        if (!active || failed || classes == 0 || b.getDrawMode() != 3 || b.getFormat() != com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR) {
+        if (!active
+                || failed
+                || classes == 0
+                || b.getDrawMode() != 3
+                || b.getFormat() != com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR) {
             return false;
         }
         final int vc = b.getVertexCount();
@@ -1577,7 +1915,11 @@ public final class Legion {
     }
 
     public static boolean dynamicStrip(com.mojang.blaze3d.vertex.BufferBuilder b) {
-        if (!active || failed || classes == 0 || b.getDrawMode() != 5 || b.getFormat() != com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR) {
+        if (!active
+                || failed
+                || classes == 0
+                || b.getDrawMode() != 5
+                || b.getFormat() != com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR) {
             return false;
         }
         final int vc = b.getVertexCount();
@@ -1595,7 +1937,10 @@ public final class Legion {
     }
 
     public static boolean dynamicMining(com.mojang.blaze3d.vertex.BufferBuilder b) {
-        if (!active || failed || b.getDrawMode() != 7 || b.getFormat() != com.mojang.blaze3d.vertex.DefaultVertexFormat.BLOCK) {
+        if (!active
+                || failed
+                || b.getDrawMode() != 7
+                || b.getFormat() != com.mojang.blaze3d.vertex.DefaultVertexFormat.BLOCK) {
             return false;
         }
         final int vc = b.getVertexCount();
@@ -1724,7 +2069,9 @@ public final class Legion {
         }
         frameDigest = h;
         n = 0;
-        final int prevProg = Bindings.program(), prevVao = Bindings.vao(), prevBuf = Bindings.arrayBuffer();
+        final int prevProg = Bindings.program(),
+                prevVao = Bindings.vao(),
+                prevBuf = Bindings.arrayBuffer();
         final int prevSsbo = Bindings.ssbo(), prevInd = Bindings.indirect();
         final int prevUnit = Bindings.activeTexture(33984 + LegionState.unit);
         final boolean cullWas = LegionState.cull;
@@ -1797,7 +2144,11 @@ public final class Legion {
                             instance++;
                         }
                     }
-                    ic.put(meshCount[m]).put(c).put(meshLine[m] ? LINE_FIRST : 0).put(meshFirst[m]).put(first);
+                    ic.put(meshCount[m])
+                            .put(c)
+                            .put(meshLine[m] ? LINE_FIRST : 0)
+                            .put(meshFirst[m])
+                            .put(first);
                     commands++;
                 }
                 cmdNum[pc] = commands - cmdStart[pc];
@@ -1914,7 +2265,12 @@ public final class Legion {
                     final int num = cmdNum[pass * cl + c];
                     if (num > 0) {
                         GL11.glBindTexture(35866, CLS[c].tex);
-                        GL43.glMultiDrawElementsIndirect(pass == 7 ? 1 : 4, 5123, cmdBase + (long) cmdStart[pass * cl + c] * 20L, num, 0);
+                        GL43.glMultiDrawElementsIndirect(
+                                pass == 7 ? 1 : 4,
+                                5123,
+                                cmdBase + (long) cmdStart[pass * cl + c] * 20L,
+                                num,
+                                0);
                     }
                 }
             }
@@ -1975,81 +2331,86 @@ public final class Legion {
         EntityEngine.partsOn = 0;
     }
 
-    private static final String VS = "#version 430 compatibility\n"
-            + "layout(std430, binding = 0) readonly buffer Inst { float d[]; };\n"
-            + "layout(location = 0) in vec3 aPos;\n"
-            + "layout(location = 1) in vec2 aUv;\n"
-            + "layout(location = 2) in vec4 aN4;\n"
-            + "layout(location = 3) in vec4 aBL;\n"
-            + "layout(location = 4) in int aRec;\n"
-            + "layout(location = 5) in vec4 aCol;\n"
-            + "invariant gl_Position;\n"
-            + "out vec3 vUv; out vec4 vCol; out vec2 vLm; out float vDist; out float vOv; out float vFlat; out vec3 vOvC;\n"
-            + "void main() {\n"
-            + "  int b = aRec;\n"
-            + "  vec3 aN = aN4.xyz;\n"
-            + "  mat4 mv = mat4(d[b], d[b+1], d[b+2], 0.0, d[b+3], d[b+4], d[b+5], 0.0,\n"
-            + "                 d[b+6], d[b+7], d[b+8], 0.0, d[b+9], d[b+10], d[b+11], 1.0);\n"
-            + "  int o = b + " + HEAD + " + int(aBL.x) * 12;\n"
-            + "  vec4 r0 = vec4(d[o], d[o+1], d[o+2], d[o+3]);\n"
-            + "  vec4 r1 = vec4(d[o+4], d[o+5], d[o+6], d[o+7]);\n"
-            + "  vec4 r2 = vec4(d[o+8], d[o+9], d[o+10], d[o+11]);\n"
-            + "  vec4 v4 = vec4(aPos, 1.0);\n"
-            + "  vec3 p = vec3(dot(r0, v4), dot(r1, v4), dot(r2, v4));\n"
-            + "  vec3 n = vec3(dot(r0.xyz, aN), dot(r1.xyz, aN), dot(r2.xyz, aN));\n"
-            + "  vec4 e = mv * vec4(p, 1.0);\n"
-            + "  gl_Position = gl_ProjectionMatrix * e;\n"
-            + "  vec4 col = vec4(d[b+16], d[b+17], d[b+18], d[b+19]);\n"
-            + "  vec2 uv = aUv;\n"
-            + "  if (d[b+15] > 2.5) {\n"
-            + "    vCol = col;\n"
-            + "  } else if (d[b+15] > 0.5 && d[b+15] < 1.5) {\n"
-            + "    vCol = col;\n"
-            + "    uv = vec2(d[b+20] * aUv.x + d[b+22] * aUv.y + d[b+24], d[b+21] * aUv.x + d[b+23] * aUv.y + d[b+25]);\n"
-            + "  } else {\n"
-            + "    vec3 ne = mat3(mv) * n;\n"
-            + "    float nl = length(ne);\n"
-            + "    ne = nl > 0.0 ? ne / nl : vec3(0.0, 1.0, 0.0);\n"
-            + "    vec3 lit = gl_LightModel.ambient.rgb\n"
-            + "      + gl_LightSource[0].diffuse.rgb * max(dot(ne, normalize(gl_LightSource[0].position.xyz)), 0.0)\n"
-            + "      + gl_LightSource[1].diffuse.rgb * max(dot(ne, normalize(gl_LightSource[1].position.xyz)), 0.0);\n"
-            + "    vCol = vec4(min(lit, vec3(1.0)) * col.rgb, col.a);\n"
-            + "  }\n"
-            + "  if (d[b+27] > 0.5) { vCol = aCol; }\n"
-            + "  vUv = vec3(uv, d[b+14]);\n"
-            + "  vLm = d[b+27] > 1.5 ? aBL.yz : vec2(d[b+12], d[b+13]);\n"
-            + "  vDist = abs(e.z);\n"
-            + "  vOv = d[b+15] > 0.5 ? 0.0 : d[b+26];\n"
-            + "  float pk = d[b+23]; vOvC = pk > 0.5 ? vec3(floor(pk / 65536.0), mod(floor(pk / 256.0), 256.0), mod(pk, 256.0)) / 255.0 : vec3(1.0, 0.0, 0.0);\n"
-            + "  vFlat = d[b+15] > 1.5 && d[b+15] < 3.5 ? 1.0 : 0.0;\n"
-            + "}\n";
+    private static final String VS =
+            "#version 430 compatibility\n"
+                    + "layout(std430, binding = 0) readonly buffer Inst { float d[]; };\n"
+                    + "layout(location = 0) in vec3 aPos;\n"
+                    + "layout(location = 1) in vec2 aUv;\n"
+                    + "layout(location = 2) in vec4 aN4;\n"
+                    + "layout(location = 3) in vec4 aBL;\n"
+                    + "layout(location = 4) in int aRec;\n"
+                    + "layout(location = 5) in vec4 aCol;\n"
+                    + "invariant gl_Position;\n"
+                    + "out vec3 vUv; out vec4 vCol; out vec2 vLm; out float vDist; out float vOv; out float vFlat; out vec3 vOvC;\n"
+                    + "void main() {\n"
+                    + "  int b = aRec;\n"
+                    + "  vec3 aN = aN4.xyz;\n"
+                    + "  mat4 mv = mat4(d[b], d[b+1], d[b+2], 0.0, d[b+3], d[b+4], d[b+5], 0.0,\n"
+                    + "                 d[b+6], d[b+7], d[b+8], 0.0, d[b+9], d[b+10], d[b+11], 1.0);\n"
+                    + "  int o = b + "
+                    + HEAD
+                    + " + int(aBL.x) * 12;\n"
+                    + "  vec4 r0 = vec4(d[o], d[o+1], d[o+2], d[o+3]);\n"
+                    + "  vec4 r1 = vec4(d[o+4], d[o+5], d[o+6], d[o+7]);\n"
+                    + "  vec4 r2 = vec4(d[o+8], d[o+9], d[o+10], d[o+11]);\n"
+                    + "  vec4 v4 = vec4(aPos, 1.0);\n"
+                    + "  vec3 p = vec3(dot(r0, v4), dot(r1, v4), dot(r2, v4));\n"
+                    + "  vec3 n = vec3(dot(r0.xyz, aN), dot(r1.xyz, aN), dot(r2.xyz, aN));\n"
+                    + "  vec4 e = mv * vec4(p, 1.0);\n"
+                    + "  gl_Position = gl_ProjectionMatrix * e;\n"
+                    + "  vec4 col = vec4(d[b+16], d[b+17], d[b+18], d[b+19]);\n"
+                    + "  vec2 uv = aUv;\n"
+                    + "  if (d[b+15] > 2.5) {\n"
+                    + "    vCol = col;\n"
+                    + "  } else if (d[b+15] > 0.5 && d[b+15] < 1.5) {\n"
+                    + "    vCol = col;\n"
+                    + "    uv = vec2(d[b+20] * aUv.x + d[b+22] * aUv.y + d[b+24], d[b+21] * aUv.x + d[b+23] * aUv.y + d[b+25]);\n"
+                    + "  } else {\n"
+                    + "    vec3 ne = mat3(mv) * n;\n"
+                    + "    float nl = length(ne);\n"
+                    + "    ne = nl > 0.0 ? ne / nl : vec3(0.0, 1.0, 0.0);\n"
+                    + "    vec3 lit = gl_LightModel.ambient.rgb\n"
+                    + "      + gl_LightSource[0].diffuse.rgb * max(dot(ne, normalize(gl_LightSource[0].position.xyz)), 0.0)\n"
+                    + "      + gl_LightSource[1].diffuse.rgb * max(dot(ne, normalize(gl_LightSource[1].position.xyz)), 0.0);\n"
+                    + "    vCol = vec4(min(lit, vec3(1.0)) * col.rgb, col.a);\n"
+                    + "  }\n"
+                    + "  if (d[b+27] > 0.5) { vCol = aCol; }\n"
+                    + "  vUv = vec3(uv, d[b+14]);\n"
+                    + "  vLm = d[b+27] > 1.5 ? aBL.yz : vec2(d[b+12], d[b+13]);\n"
+                    + "  vDist = abs(e.z);\n"
+                    + "  vOv = d[b+15] > 0.5 ? 0.0 : d[b+26];\n"
+                    + "  float pk = d[b+23]; vOvC = pk > 0.5 ? vec3(floor(pk / 65536.0), mod(floor(pk / 256.0), 256.0), mod(pk, 256.0)) / 255.0 : vec3(1.0, 0.0, 0.0);\n"
+                    + "  vFlat = d[b+15] > 1.5 && d[b+15] < 3.5 ? 1.0 : 0.0;\n"
+                    + "}\n";
 
-    private static final String FS = "#version 430 compatibility\n"
-            + "uniform sampler2DArray uTex; uniform sampler2D uLight;\n"
-            + "uniform int uFog; uniform int uFogMode; uniform int uAlpha; uniform float uAlphaRef;\n"
-            + "in vec3 vUv; in vec4 vCol; in vec2 vLm; in float vDist; in float vOv; in float vFlat; in vec3 vOvC;\n"
-            + "void main() {\n"
-            + "  vec4 c = (vFlat > 0.5 ? vec4(1.0) : texture(uTex, vUv)) * vCol;\n"
-            + "  c.rgb = mix(c.rgb, vOvC, vOv);\n"
-            + "  vec4 lm = texture(uLight, (gl_TextureMatrix[1] * vec4(vLm, 0.0, 1.0)).xy);\n"
-            + "  c.rgb *= lm.rgb;\n"
-            + "  if (uAlpha == 1 && c.a <= uAlphaRef) discard;\n"
-            + "  if (uFog == 1) {\n"
-            + "    float f;\n"
-            + "    if (uFogMode == 9729) f = (gl_Fog.end - vDist) * gl_Fog.scale;\n"
-            + "    else if (uFogMode == 2049) { float x = gl_Fog.density * vDist; f = exp(-x * x); }\n"
-            + "    else f = exp(-gl_Fog.density * vDist);\n"
-            + "    c.rgb = mix(gl_Fog.color.rgb, c.rgb, clamp(f, 0.0, 1.0));\n"
-            + "  }\n"
-            + "  gl_FragColor = c;\n"
-            + "}\n";
+    private static final String FS =
+            "#version 430 compatibility\n"
+                    + "uniform sampler2DArray uTex; uniform sampler2D uLight;\n"
+                    + "uniform int uFog; uniform int uFogMode; uniform int uAlpha; uniform float uAlphaRef;\n"
+                    + "in vec3 vUv; in vec4 vCol; in vec2 vLm; in float vDist; in float vOv; in float vFlat; in vec3 vOvC;\n"
+                    + "void main() {\n"
+                    + "  vec4 c = (vFlat > 0.5 ? vec4(1.0) : texture(uTex, vUv)) * vCol;\n"
+                    + "  c.rgb = mix(c.rgb, vOvC, vOv);\n"
+                    + "  vec4 lm = texture(uLight, (gl_TextureMatrix[1] * vec4(vLm, 0.0, 1.0)).xy);\n"
+                    + "  c.rgb *= lm.rgb;\n"
+                    + "  if (uAlpha == 1 && c.a <= uAlphaRef) discard;\n"
+                    + "  if (uFog == 1) {\n"
+                    + "    float f;\n"
+                    + "    if (uFogMode == 9729) f = (gl_Fog.end - vDist) * gl_Fog.scale;\n"
+                    + "    else if (uFogMode == 2049) { float x = gl_Fog.density * vDist; f = exp(-x * x); }\n"
+                    + "    else f = exp(-gl_Fog.density * vDist);\n"
+                    + "    c.rgb = mix(gl_Fog.color.rgb, c.rgb, clamp(f, 0.0, 1.0));\n"
+                    + "  }\n"
+                    + "  gl_FragColor = c;\n"
+                    + "}\n";
 
     private static int shader(int type, String src) {
         final int s = GL20.glCreateShader(type);
         GL20.glShaderSource(s, src);
         GL20.glCompileShader(s);
         if (GL20.glGetShaderi(s, 35713) == 0) {
-            throw new IllegalStateException("legion shader: " + org.lwjgl.opengl.GL20.glGetShaderInfoLog(s, 4096));
+            throw new IllegalStateException(
+                    "legion shader: " + org.lwjgl.opengl.GL20.glGetShaderInfoLog(s, 4096));
         }
         return s;
     }
@@ -2066,7 +2427,8 @@ public final class Legion {
         GL20.glAttachShader(prog, f);
         GL20.glLinkProgram(prog);
         if (GL20.glGetProgrami(prog, 35714) == 0) {
-            throw new IllegalStateException("legion program: " + GL20.glGetProgramInfoLog(prog, 2048));
+            throw new IllegalStateException(
+                    "legion program: " + GL20.glGetProgramInfoLog(prog, 2048));
         }
         GL20.glDeleteShader(v);
         GL20.glDeleteShader(f);
@@ -2077,7 +2439,9 @@ public final class Legion {
         uTex = GL20.glGetUniformLocation(prog, "uTex");
         uLight = GL20.glGetUniformLocation(prog, "uLight");
 
-        final int prevVao = GL11.glGetInteger(34229), prevBuf = GL11.glGetInteger(34964), prevProg = GL11.glGetInteger(35725);
+        final int prevVao = GL11.glGetInteger(34229),
+                prevBuf = GL11.glGetInteger(34964),
+                prevProg = GL11.glGetInteger(35725);
         try {
             vao = GL30.glGenVertexArrays();
             meshVbo = GL15.glGenBuffers();
@@ -2093,7 +2457,12 @@ public final class Legion {
             final java.nio.ShortBuffer ix = BufferUtils.createShortBuffer(MAXQUADS * 6 + 128);
             for (int q = 0; q < MAXQUADS; q++) {
                 final int b0 = q * 4;
-                ix.put((short) b0).put((short) (b0 + 1)).put((short) (b0 + 2)).put((short) b0).put((short) (b0 + 2)).put((short) (b0 + 3));
+                ix.put((short) b0)
+                        .put((short) (b0 + 1))
+                        .put((short) (b0 + 2))
+                        .put((short) b0)
+                        .put((short) (b0 + 2))
+                        .put((short) (b0 + 3));
             }
             for (int i = 0; i < 64; i++) {
                 ix.put((short) i).put((short) (i + 1));

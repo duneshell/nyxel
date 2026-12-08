@@ -9,8 +9,14 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(MobRenderer.class)
 public abstract class LeashStripMixin {
-    @Redirect(method = "renderRiders(Lnet/minecraft/entity/living/mob/MobEntity;DDDFF)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/vertex/Tessellator;end()V", ordinal = 0), require = 0)
+    @Redirect(
+            method = "renderRiders(Lnet/minecraft/entity/living/mob/MobEntity;DDDFF)V",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Lcom/mojang/blaze3d/vertex/Tessellator;end()V",
+                            ordinal = 0),
+            require = 0)
     private void apex$first(Tessellator t) {
         if (Legion.on() && Legion.dynamicStrip(t.getBuilder())) {
             t.getBuilder().end();
@@ -19,8 +25,14 @@ public abstract class LeashStripMixin {
         t.end();
     }
 
-    @Redirect(method = "renderRiders(Lnet/minecraft/entity/living/mob/MobEntity;DDDFF)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/vertex/Tessellator;end()V", ordinal = 1), require = 0)
+    @Redirect(
+            method = "renderRiders(Lnet/minecraft/entity/living/mob/MobEntity;DDDFF)V",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Lcom/mojang/blaze3d/vertex/Tessellator;end()V",
+                            ordinal = 1),
+            require = 0)
     private void apex$second(Tessellator t) {
         if (Legion.on() && Legion.dynamicStrip(t.getBuilder())) {
             t.getBuilder().end();

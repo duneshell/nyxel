@@ -1,10 +1,9 @@
 package dev.apex;
 
+import dev.apex.cull.CullEngine;
 import net.fabricmc.api.ClientModInitializer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
-import dev.apex.cull.CullEngine;
 
 public final class Apex implements ClientModInitializer {
     public static final Logger LOG = LogManager.getLogger("Nyxel");

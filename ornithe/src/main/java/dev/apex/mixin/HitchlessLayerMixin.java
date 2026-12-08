@@ -14,9 +14,16 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(GameRenderer.class)
 public abstract class HitchlessLayerMixin {
-    @WrapOperation(method = "render(IFJ)V", require = 0, at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/render/world/WorldRenderer;renderEntities(Lnet/minecraft/entity/Entity;Lnet/minecraft/client/render/Culler;F)V"))
-    private void nyxel$entities(WorldRenderer wr, Entity camera, Culler culler, float partial, Operation<Void> op) {
+    @WrapOperation(
+            method = "render(IFJ)V",
+            require = 0,
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/client/render/world/WorldRenderer;renderEntities(Lnet/minecraft/entity/Entity;Lnet/minecraft/client/render/Culler;F)V"))
+    private void nyxel$entities(
+            WorldRenderer wr, Entity camera, Culler culler, float partial, Operation<Void> op) {
         dev.apex.misc.HitchShadow.MODEL_LOCK.lock();
         try {
             entities(wr, camera, culler, partial, op);
@@ -25,7 +32,8 @@ public abstract class HitchlessLayerMixin {
         }
     }
 
-    private void entities(WorldRenderer wr, Entity camera, Culler culler, float partial, Operation<Void> op) {
+    private void entities(
+            WorldRenderer wr, Entity camera, Culler culler, float partial, Operation<Void> op) {
         final int n = Hitchless.planLayers(partial);
         for (int j = 0; j < n; j++) {
             if (Hitchless.beginLayer(j, true)) {
@@ -41,8 +49,14 @@ public abstract class HitchlessLayerMixin {
         op.call(wr, camera, culler, partial);
     }
 
-    @WrapOperation(method = "render(IFJ)V", require = 0, at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/render/GameRenderer;renderItemInHand(FI)V"))
+    @WrapOperation(
+            method = "render(IFJ)V",
+            require = 0,
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/client/render/GameRenderer;renderItemInHand(FI)V"))
     private void nyxel$hand(GameRenderer self, float partial, int pass, Operation<Void> op) {
         nyxel$hand0(self, partial, pass, op);
     }
@@ -61,8 +75,14 @@ public abstract class HitchlessLayerMixin {
         op.call(self, partial, pass);
     }
 
-    @WrapOperation(method = "render(IFJ)V", require = 0, at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/render/GameRenderer;renderSnowAndRain(F)V"))
+    @WrapOperation(
+            method = "render(IFJ)V",
+            require = 0,
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/client/render/GameRenderer;renderSnowAndRain(F)V"))
     private void nyxel$rain(GameRenderer self, float partial, Operation<Void> op) {
         final net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         if (mc.world != null && mc.world.getRain(partial) > 0.0F) {
@@ -87,9 +107,16 @@ public abstract class HitchlessLayerMixin {
         op.call(self, partial);
     }
 
-    @WrapOperation(method = "render(IFJ)V", require = 0, at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/entity/particle/ParticleManager;renderLitParticles(Lnet/minecraft/entity/Entity;F)V"))
-    private void nyxel$litParticles(ParticleManager pm, Entity camera, float partial, Operation<Void> op) {
+    @WrapOperation(
+            method = "render(IFJ)V",
+            require = 0,
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/client/entity/particle/ParticleManager;renderLitParticles(Lnet/minecraft/entity/Entity;F)V"))
+    private void nyxel$litParticles(
+            ParticleManager pm, Entity camera, float partial, Operation<Void> op) {
         final int n = Hitchless.layerCount();
         for (int j = 0; j < n; j++) {
             if (Hitchless.beginLayer(j, false)) {
@@ -104,13 +131,21 @@ public abstract class HitchlessLayerMixin {
         op.call(pm, camera, partial);
     }
 
-    @WrapOperation(method = "render(IFJ)V", require = 0, at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/entity/particle/ParticleManager;renderParticles(Lnet/minecraft/entity/Entity;F)V"))
-    private void nyxel$particles(ParticleManager pm, Entity camera, float partial, Operation<Void> op) {
+    @WrapOperation(
+            method = "render(IFJ)V",
+            require = 0,
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/client/entity/particle/ParticleManager;renderParticles(Lnet/minecraft/entity/Entity;F)V"))
+    private void nyxel$particles(
+            ParticleManager pm, Entity camera, float partial, Operation<Void> op) {
         nyxel$particles0(pm, camera, partial, op);
     }
 
-    private void nyxel$particles0(ParticleManager pm, Entity camera, float partial, Operation<Void> op) {
+    private void nyxel$particles0(
+            ParticleManager pm, Entity camera, float partial, Operation<Void> op) {
         final int n = Hitchless.layerCount();
         for (int j = 0; j < n; j++) {
             if (Hitchless.beginLayer(j, false)) {

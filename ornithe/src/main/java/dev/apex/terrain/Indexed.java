@@ -17,15 +17,39 @@ final class Indexed {
         final MethodHandles.Lookup l = MethodHandles.publicLookup();
         for (final String cls : new String[] {"org.lwjgl.opengl.GL32C", "org.lwjgl.opengl.GL32"}) {
             try {
-                m = l.findStatic(Class.forName(cls), "nglMultiDrawElementsBaseVertex",
-                        MethodType.methodType(void.class, int.class, long.class, int.class, long.class, int.class, long.class));
+                m =
+                        l.findStatic(
+                                Class.forName(cls),
+                                "nglMultiDrawElementsBaseVertex",
+                                MethodType.methodType(
+                                        void.class,
+                                        int.class,
+                                        long.class,
+                                        int.class,
+                                        long.class,
+                                        int.class,
+                                        long.class));
                 break;
             } catch (Throwable ignored) {
             }
         }
-        c = IndirectCount.find("glMultiDrawElementsIndirectCount", MethodType.methodType(void.class, int.class, int.class, long.class, long.class, int.class, int.class));
+        c =
+                IndirectCount.find(
+                        "glMultiDrawElementsIndirectCount",
+                        MethodType.methodType(
+                                void.class,
+                                int.class,
+                                int.class,
+                                long.class,
+                                long.class,
+                                int.class,
+                                int.class));
         try {
-            a = l.findStatic(Class.forName("org.lwjgl.system.MemoryUtil"), "memAddress", MethodType.methodType(long.class, Buffer.class));
+            a =
+                    l.findStatic(
+                            Class.forName("org.lwjgl.system.MemoryUtil"),
+                            "memAddress",
+                            MethodType.methodType(long.class, Buffer.class));
         } catch (Throwable ignored) {
         }
         MULTI = m;
@@ -82,16 +106,27 @@ final class Indexed {
         if (zeros.capacity() < n * 8) {
             zeros = ByteBuffer.allocateDirect(Integer.highestOneBit(n * 8 - 1) << 1);
         }
-        MULTI.invokeExact(mode, (long) ADDR.invokeExact((Buffer) counts), UNSIGNED_INT, (long) ADDR.invokeExact((Buffer) zeros), n,
+        MULTI.invokeExact(
+                mode,
+                (long) ADDR.invokeExact((Buffer) counts),
+                UNSIGNED_INT,
+                (long) ADDR.invokeExact((Buffer) zeros),
+                n,
                 (long) ADDR.invokeExact((Buffer) bases));
     }
 
-    static void multiDrawAt(int mode, IntBuffer counts, java.nio.LongBuffer offsets, int n) throws Throwable {
+    static void multiDrawAt(int mode, IntBuffer counts, java.nio.LongBuffer offsets, int n)
+            throws Throwable {
         dev.apex.gl.LazyState.sync();
         if (zeros.capacity() < n * 8) {
             zeros = ByteBuffer.allocateDirect(Integer.highestOneBit(n * 8 - 1) << 1);
         }
-        MULTI.invokeExact(mode, (long) ADDR.invokeExact((Buffer) counts), UNSIGNED_INT, (long) ADDR.invokeExact((Buffer) offsets), n,
+        MULTI.invokeExact(
+                mode,
+                (long) ADDR.invokeExact((Buffer) counts),
+                UNSIGNED_INT,
+                (long) ADDR.invokeExact((Buffer) offsets),
+                n,
                 (long) ADDR.invokeExact((Buffer) zeros));
     }
 

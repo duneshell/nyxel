@@ -1,6 +1,6 @@
 package dev.apex.mixin;
 
-import dev.apex.ApexConfig;
+import java.util.List;
 import net.minecraft.entity.data.DataTracker;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -9,14 +9,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.List;
-
 @Mixin(DataTracker.class)
 public abstract class DataTrackerMixin {
-    @Unique
-    private int apex$mask;
-    @Unique
-    private byte[] apex$vals;
+    @Unique private int apex$mask;
+    @Unique private byte[] apex$vals;
 
     @Inject(method = "getByte(I)B", at = @At("HEAD"), cancellable = true)
     private void apex$getByte(int id, CallbackInfoReturnable<Byte> cir) {
@@ -36,14 +32,10 @@ public abstract class DataTrackerMixin {
         }
     }
 
-    @Unique
-    private int apex$fmask;
-    @Unique
-    private float[] apex$fvals;
-    @Unique
-    private int apex$imask;
-    @Unique
-    private int[] apex$ivals;
+    @Unique private int apex$fmask;
+    @Unique private float[] apex$fvals;
+    @Unique private int apex$imask;
+    @Unique private int[] apex$ivals;
 
     @Inject(method = "getFloat(I)F", at = @At("HEAD"), cancellable = true)
     private void apex$getFloat(int id, CallbackInfoReturnable<Float> cir) {

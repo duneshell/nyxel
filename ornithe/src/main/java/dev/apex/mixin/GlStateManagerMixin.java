@@ -1,7 +1,7 @@
 package dev.apex.mixin;
 
-import dev.apex.font.FontBatch;
 import com.mojang.blaze3d.platform.GlStateManager;
+import dev.apex.font.FontBatch;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -26,7 +26,8 @@ public abstract class GlStateManagerMixin {
     }
 
     @Inject(method = "genTextures", at = @At("HEAD"), require = 0)
-    private static void apex$newTexture(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Integer> cir) {
+    private static void apex$newTexture(
+            org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Integer> cir) {
         dev.apex.misc.StillCache.abort();
     }
 
@@ -46,12 +47,20 @@ public abstract class GlStateManagerMixin {
         }
     }
 
-    @org.spongepowered.asm.mixin.injection.ModifyVariable(method = "blendFuncSeparate(IIII)V", at = @At("HEAD"), argsOnly = true, ordinal = 2)
+    @org.spongepowered.asm.mixin.injection.ModifyVariable(
+            method = "blendFuncSeparate(IIII)V",
+            at = @At("HEAD"),
+            argsOnly = true,
+            ordinal = 2)
     private static int nyxel$offSrcA(int v) {
         return dev.apex.misc.Hitchless.offscreen ? 1 : v;
     }
 
-    @org.spongepowered.asm.mixin.injection.ModifyVariable(method = "blendFuncSeparate(IIII)V", at = @At("HEAD"), argsOnly = true, ordinal = 3)
+    @org.spongepowered.asm.mixin.injection.ModifyVariable(
+            method = "blendFuncSeparate(IIII)V",
+            at = @At("HEAD"),
+            argsOnly = true,
+            ordinal = 3)
     private static int nyxel$offDstA(int v) {
         return dev.apex.misc.Hitchless.offscreen ? 771 : v;
     }

@@ -1,7 +1,6 @@
 package dev.apex.misc;
 
 import dev.apex.Apex;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -13,12 +12,19 @@ public final class ClassPreload {
     private ClassPreload() {}
 
     private static final java.util.Set<Path> OTHER = new java.util.HashSet<>();
-    private static final String[] GAME_SKIP = {"net/minecraft/server/", "net/minecraft/realms/", "net/minecraft/datafixer/"};
+    private static final String[] GAME_SKIP = {
+        "net/minecraft/server/", "net/minecraft/realms/", "net/minecraft/datafixer/"
+    };
     private static final String[] LIBRARY = {
-            "it.unimi.dsi.fastutil.longs.LongSets", "it.unimi.dsi.fastutil.longs.LongOpenHashSet",
-            "it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap", "it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap",
-            "io.netty.util.internal.PlatformDependent", "io.netty.buffer.Unpooled", "io.netty.util.Recycler",
-            "io.netty.buffer.AdaptivePoolingAllocator", "io.netty.buffer.PooledByteBufAllocator"
+        "it.unimi.dsi.fastutil.longs.LongSets",
+        "it.unimi.dsi.fastutil.longs.LongOpenHashSet",
+        "it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap",
+        "it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap",
+        "io.netty.util.internal.PlatformDependent",
+        "io.netty.buffer.Unpooled",
+        "io.netty.util.Recycler",
+        "io.netty.buffer.AdaptivePoolingAllocator",
+        "io.netty.buffer.PooledByteBufAllocator"
     };
 
     public static void start() {
@@ -52,7 +58,8 @@ public final class ClassPreload {
             names.addAll(rest);
             long joined = 0L;
             for (int w = 0; w < 1200 && !settled; w++) {
-                final net.minecraft.client.Minecraft m0 = net.minecraft.client.Minecraft.getInstance();
+                final net.minecraft.client.Minecraft m0 =
+                        net.minecraft.client.Minecraft.getInstance();
                 if (m0 != null && m0.screen != null) {
                     settled = true;
                     Thread.sleep(1200);
@@ -62,13 +69,15 @@ public final class ClassPreload {
             }
             for (int i = 0; i < names.size(); i++) {
                 if (!settled) {
-                    final net.minecraft.client.Minecraft m0 = net.minecraft.client.Minecraft.getInstance();
+                    final net.minecraft.client.Minecraft m0 =
+                            net.minecraft.client.Minecraft.getInstance();
                     if (m0 != null && m0.screen != null) {
                         settled = true;
                         Thread.sleep(1200);
                     }
                 }
-                final net.minecraft.client.Minecraft m = net.minecraft.client.Minecraft.getInstance();
+                final net.minecraft.client.Minecraft m =
+                        net.minecraft.client.Minecraft.getInstance();
                 if (m != null && m.world != null) {
                     if (joined == 0L) {
                         joined = System.nanoTime();
@@ -101,8 +110,13 @@ public final class ClassPreload {
                     }
                 }
             }
-            for (String name : new String[] {"net.minecraft.entity.FishingBobberEntity", "net.minecraft.entity.ItemEntity",
-                    "net.minecraft.entity.living.ArmorStandEntity", "net.minecraft.entity.living.mob.hostile.WitherEntity"}) {
+            for (String name :
+                    new String[] {
+                        "net.minecraft.entity.FishingBobberEntity",
+                        "net.minecraft.entity.ItemEntity",
+                        "net.minecraft.entity.living.ArmorStandEntity",
+                        "net.minecraft.entity.living.mob.hostile.WitherEntity"
+                    }) {
                 try {
                     Class.forName(name, true, cl);
                 } catch (Throwable ignored) {
@@ -128,7 +142,9 @@ public final class ClassPreload {
                     for (Class<?> a : m.getParameterTypes()) {
                         if (a.getName().startsWith("net.minecraft.") && seen.add(a)) {
                             n++;
-                            if (c == net.minecraft.client.network.handler.ClientPlayNetworkHandler.class) {
+                            if (c
+                                    == net.minecraft.client.network.handler.ClientPlayNetworkHandler
+                                            .class) {
                                 q.add(a);
                             }
                         }
@@ -145,14 +161,18 @@ public final class ClassPreload {
         final List<Path> out = new ArrayList<>();
         final Class<?> fl = Class.forName("net.fabricmc.loader.api.FabricLoader");
         final Object inst = fl.getMethod("getInstance").invoke(null);
-        final Collection<Object> mods = (Collection<Object>) fl.getMethod("getAllMods").invoke(inst);
+        final Collection<Object> mods =
+                (Collection<Object>) fl.getMethod("getAllMods").invoke(inst);
         final Class<?> mc = Class.forName("net.fabricmc.loader.api.ModContainer");
         final Class<?> mm = Class.forName("net.fabricmc.loader.api.metadata.ModMetadata");
         for (Object m : mods) {
             final Object meta = mc.getMethod("getMetadata").invoke(m);
             final String id = String.valueOf(mm.getMethod("getId").invoke(meta));
             final boolean want = id.equals("minecraft") || id.equals("nyxel");
-            if (!want && (id.equals("fabricloader") || id.startsWith("fabric-") || id.equals("java"))) {
+            if (!want
+                    && (id.equals("fabricloader")
+                            || id.startsWith("fabric-")
+                            || id.equals("java"))) {
                 continue;
             }
             final List<Path> rs = new ArrayList<>();
@@ -171,25 +191,30 @@ public final class ClassPreload {
 
     private static void collect(Path root, List<String> names) {
         try (Stream<Path> s = Files.walk(root)) {
-            s.forEach(p -> {
-                final String f = p.toString();
-                if (!f.endsWith(".class") || f.contains("/mixin/") || f.contains("/mixins/") || f.contains("module-info")
-                        || f.endsWith("Mixin.class") || f.contains("Accessor")) {
-                    return;
-                }
-                String rel = root.relativize(p).toString().replace('\\', '/');
-                if (OTHER.contains(root) && !rel.toLowerCase().contains("glint")) {
-                    return;
-                }
-                if (rel.startsWith("net/minecraft/")) {
-                    for (String skip : GAME_SKIP) {
-                        if (rel.startsWith(skip)) {
+            s.forEach(
+                    p -> {
+                        final String f = p.toString();
+                        if (!f.endsWith(".class")
+                                || f.contains("/mixin/")
+                                || f.contains("/mixins/")
+                                || f.contains("module-info")
+                                || f.endsWith("Mixin.class")
+                                || f.contains("Accessor")) {
                             return;
                         }
-                    }
-                }
-                names.add(rel.substring(0, rel.length() - 6).replace('/', '.'));
-            });
+                        String rel = root.relativize(p).toString().replace('\\', '/');
+                        if (OTHER.contains(root) && !rel.toLowerCase().contains("glint")) {
+                            return;
+                        }
+                        if (rel.startsWith("net/minecraft/")) {
+                            for (String skip : GAME_SKIP) {
+                                if (rel.startsWith(skip)) {
+                                    return;
+                                }
+                            }
+                        }
+                        names.add(rel.substring(0, rel.length() - 6).replace('/', '.'));
+                    });
         } catch (Throwable ignored) {
         }
     }

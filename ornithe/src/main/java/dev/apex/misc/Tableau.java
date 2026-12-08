@@ -57,7 +57,6 @@ public final class Tableau {
         boolean capSneak;
     }
 
-
     public static final int CAPTURE = 3;
     public static boolean capturing;
     public static boolean shadowCapturing;
@@ -93,6 +92,7 @@ public final class Tableau {
         m[7] = s * y0 + c * y2;
         m[8] = s * z0 + c * z2;
     }
+
     private static double yShift;
     private static float scaleRatio = 1.0F, pivotY;
     public static Object laneNone;
@@ -111,7 +111,15 @@ public final class Tableau {
     }
 
     private static boolean invert(float[] m, float[] o) {
-        final float a = m[0], b = m[3], c = m[6], d = m[1], e = m[4], f = m[7], g = m[2], h = m[5], i = m[8];
+        final float a = m[0],
+                b = m[3],
+                c = m[6],
+                d = m[1],
+                e = m[4],
+                f = m[7],
+                g = m[2],
+                h = m[5],
+                i = m[8];
         final float A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g;
         final float det = a * A + b * B + c * C;
         if (Math.abs(det) < 1.0e-12F) {
@@ -121,20 +129,36 @@ public final class Tableau {
         final float r00 = A * s, r01 = -(b * i - c * h) * s, r02 = (b * f - c * e) * s;
         final float r10 = B * s, r11 = (a * i - c * g) * s, r12 = -(a * f - c * d) * s;
         final float r20 = C * s, r21 = -(a * h - b * g) * s, r22 = (a * e - b * d) * s;
-        o[0] = r00; o[1] = r10; o[2] = r20;
-        o[3] = r01; o[4] = r11; o[5] = r21;
-        o[6] = r02; o[7] = r12; o[8] = r22;
+        o[0] = r00;
+        o[1] = r10;
+        o[2] = r20;
+        o[3] = r01;
+        o[4] = r11;
+        o[5] = r21;
+        o[6] = r02;
+        o[7] = r12;
+        o[8] = r22;
         o[9] = -(r00 * m[9] + r01 * m[10] + r02 * m[11]);
         o[10] = -(r10 * m[9] + r11 * m[10] + r12 * m[11]);
         o[11] = -(r20 * m[9] + r21 * m[10] + r22 * m[11]);
         return true;
     }
 
-    private static int instanced(Object e, Rec r, long look, double x, double y, double z, Legion.Pose pose, boolean hurt, float yaw) {
+    private static int instanced(
+            Object e,
+            Rec r,
+            long look,
+            double x,
+            double y,
+            double z,
+            Legion.Pose pose,
+            boolean hurt,
+            float yaw) {
         if (!Legion.on() || StreamVbo.compileDepth > 0) {
             return -1;
         }
-        if (e instanceof net.minecraft.entity.Entity && ((net.minecraft.entity.Entity) e).isOnFire()) {
+        if (e instanceof net.minecraft.entity.Entity
+                && ((net.minecraft.entity.Entity) e).isOnFire()) {
             look = mix(look, 0xF17EL);
         }
         final int frame = PlayerLod.frame();
@@ -170,7 +194,8 @@ public final class Tableau {
                 r.lg = null;
                 return NONE;
             }
-            if (posedNow ? Legion.requeuePosed(r.lg, orig, LegionState.lu, LegionState.lv, now, pose)
+            if (posedNow
+                    ? Legion.requeuePosed(r.lg, orig, LegionState.lu, LegionState.lv, now, pose)
                     : Legion.requeue(r.lg, orig, LegionState.lu, LegionState.lv, now)) {
                 return REPLAYED;
             }
@@ -192,8 +217,13 @@ public final class Tableau {
         capN0 = Legion.queued();
         capMiss = 0;
         capRej = Legion.rejState();
-        r.capKind = e.getClass().getSimpleName() + (e instanceof net.minecraft.entity.Entity && ((net.minecraft.entity.Entity) e).isInvisible() ? " invisible" : "")
-                + (e instanceof ArmorStandEntity ? hologramWhy((ArmorStandEntity) e) : "");
+        r.capKind =
+                e.getClass().getSimpleName()
+                        + (e instanceof net.minecraft.entity.Entity
+                                        && ((net.minecraft.entity.Entity) e).isInvisible()
+                                ? " invisible"
+                                : "")
+                        + (e instanceof ArmorStandEntity ? hologramWhy((ArmorStandEntity) e) : "");
         capturing = true;
         current = r;
         return CAPTURE;
@@ -260,7 +290,10 @@ public final class Tableau {
             r.lgFirst = null;
             r.lg = c;
             r.lgYaw = r.capYaw;
-            r.lgUntil = System.nanoTime() + 8_000_000_000L + ((System.identityHashCode(r) & 0xFFL) * 15_600_000L);
+            r.lgUntil =
+                    System.nanoTime()
+                            + 8_000_000_000L
+                            + ((System.identityHashCode(r) & 0xFFL) * 15_600_000L);
             if (r.wantPose) {
                 checkPose(r, c);
             }
@@ -268,14 +301,28 @@ public final class Tableau {
             r.lg = null;
             r.lgFirst = null;
             if (capWhy == null) {
-                capWhy = (capMiss == 0 ? "empty capture, nothing queued" : "capture drawn another way " + capMiss + "x") + " [" + r.capKind + " rejects before " + capRej
-                        + " after " + Legion.rejState() + "]";
+                capWhy =
+                        (capMiss == 0
+                                        ? "empty capture, nothing queued"
+                                        : "capture drawn another way " + capMiss + "x")
+                                + " ["
+                                + r.capKind
+                                + " rejects before "
+                                + capRej
+                                + " after "
+                                + Legion.rejState()
+                                + "]";
             }
             r.lgBlocked = PlayerLod.frame() + 3000;
         }
     }
 
-    public static int beginPlayer(net.minecraft.entity.living.player.PlayerEntity e, double x, double y, double z, float pt) {
+    public static int beginPlayer(
+            net.minecraft.entity.living.player.PlayerEntity e,
+            double x,
+            double y,
+            double z,
+            float pt) {
         if (inside || capturing) {
             return NONE;
         }
@@ -287,13 +334,28 @@ public final class Tableau {
             int useItem = 0;
             if (e.isUsingItem()) {
                 final net.minecraft.item.ItemStack held = e.getStackInHand();
-                useItem = held != null && held.getUseAction() == net.minecraft.item.UseAction.BLOCK ? 3 : -1;
+                useItem =
+                        held != null && held.getUseAction() == net.minecraft.item.UseAction.BLOCK
+                                ? 3
+                                : -1;
             }
-            if (e.deathTime != 0 || e.isInvisible() || e.isSpectator() || e.hasVehicle()
-                    || useItem < 0 || e.isSleeping() || !posed && (sneak || useItem != 0)
+            if (e.deathTime != 0
+                    || e.isInvisible()
+                    || e.isSpectator()
+                    || e.hasVehicle()
+                    || useItem < 0
+                    || e.isSleeping()
+                    || !posed && (sneak || useItem != 0)
                     || sneak && capeShown(e)
-                    || e instanceof net.minecraft.client.entity.living.player.LocalClientPlayerEntity
-                            && (sneak || useItem != 0 || e.handSwinging || e.handSwingProgress != 0.0F || e.lastHandSwingProgress != 0.0F)) {
+                    || e
+                                    instanceof
+                                    net.minecraft.client.entity.living.player
+                                            .LocalClientPlayerEntity
+                            && (sneak
+                                    || useItem != 0
+                                    || e.handSwinging
+                                    || e.handSwingProgress != 0.0F
+                                    || e.lastHandSwingProgress != 0.0F)) {
                 forget(r);
                 return shadowOrSkip(e, r, x, y, z, pt, 1.0F, true);
             }
@@ -309,7 +371,14 @@ public final class Tableau {
             final long look = playerLook(e, r, posed);
             Legion.Pose pose = null;
             if (posed) {
-                pose = livingPose(e, r, pt, useItem == 3 ? 3 : e.getStackInHand() != null ? 1 : 0, swingOf(e, pt), 1.0F);
+                pose =
+                        livingPose(
+                                e,
+                                r,
+                                pt,
+                                useItem == 3 ? 3 : e.getStackInHand() != null ? 1 : 0,
+                                swingOf(e, pt),
+                                1.0F);
                 if (pose == null) {
                     return NONE;
                 }
@@ -317,7 +386,11 @@ public final class Tableau {
                 pose.sneak = sneak;
                 pose.aim = false;
             }
-            if (posed && r.lg != null && r.posedReady && r.lgLook == look && ReplayGame.skip(e, x, y, z)) {
+            if (posed
+                    && r.lg != null
+                    && r.posedReady
+                    && r.lgLook == look
+                    && ReplayGame.skip(e, x, y, z)) {
                 r.liveLu = LegionState.lu;
                 r.liveLv = LegionState.lv;
                 return REPLAYED;
@@ -341,31 +414,60 @@ public final class Tableau {
         }
     }
 
-    public static boolean lane(net.minecraft.client.render.entity.EntityRenderDispatcher disp, net.minecraft.entity.Entity entity,
-                               float f, double camX, double camY, double camZ) {
-        if ((entity instanceof ArmorStandEntity) && !inside && !capturing && hologram(entity)
-                && disp.textureManager != null && !disp.shouldRenderHitboxes()
+    public static boolean lane(
+            net.minecraft.client.render.entity.EntityRenderDispatcher disp,
+            net.minecraft.entity.Entity entity,
+            float f,
+            double camX,
+            double camY,
+            double camZ) {
+        if ((entity instanceof ArmorStandEntity)
+                && !inside
+                && !capturing
+                && hologram(entity)
+                && disp.textureManager != null
+                && !disp.shouldRenderHitboxes()
                 && !((dev.apex.mixin.DispatcherSolidAccessor) (Object) disp).apex$solid()) {
-            final net.minecraft.client.render.entity.EntityRenderer<net.minecraft.entity.Entity> hr = disp.getRenderer(entity);
+            final net.minecraft.client.render.entity.EntityRenderer<net.minecraft.entity.Entity>
+                    hr = disp.getRenderer(entity);
             if (hr instanceof net.minecraft.client.render.entity.LivingEntityRenderer) {
                 prime(entity);
-                ((net.minecraft.client.render.entity.LivingEntityRenderer<net.minecraft.entity.living.LivingEntity>) (Object) hr).renderNameTag(
-                        (net.minecraft.entity.living.LivingEntity) entity, entity.prevTickX + (entity.x - entity.prevTickX) * f - camX,
-                        entity.prevTickY + (entity.y - entity.prevTickY) * f - camY, entity.prevTickZ + (entity.z - entity.prevTickZ) * f - camZ);
+                ((net.minecraft.client.render.entity.LivingEntityRenderer<
+                                        net.minecraft.entity.living.LivingEntity>)
+                                (Object) hr)
+                        .renderNameTag(
+                                (net.minecraft.entity.living.LivingEntity) entity,
+                                entity.prevTickX + (entity.x - entity.prevTickX) * f - camX,
+                                entity.prevTickY + (entity.y - entity.prevTickY) * f - camY,
+                                entity.prevTickZ + (entity.z - entity.prevTickZ) * f - camZ);
                 if (entity.isOnFire()) {
-                    extras(disp, entity, entity.prevTickX + (entity.x - entity.prevTickX) * f - camX, entity.prevTickY + (entity.y - entity.prevTickY) * f - camY,
-                            entity.prevTickZ + (entity.z - entity.prevTickZ) * f - camZ, f);
+                    extras(
+                            disp,
+                            entity,
+                            entity.prevTickX + (entity.x - entity.prevTickX) * f - camX,
+                            entity.prevTickY + (entity.y - entity.prevTickY) * f - camY,
+                            entity.prevTickZ + (entity.z - entity.prevTickZ) * f - camZ,
+                            f);
                 }
                 return true;
             }
         }
-        if ((entity instanceof ArmorStandEntity) && !inside && !capturing
-                && !(entity.isInvisible() && !equipped((ArmorStandEntity) entity)) && disp.textureManager != null
+        if ((entity instanceof ArmorStandEntity)
+                && !inside
+                && !capturing
+                && !(entity.isInvisible() && !equipped((ArmorStandEntity) entity))
+                && disp.textureManager != null
                 && !((dev.apex.mixin.DispatcherSolidAccessor) (Object) disp).apex$solid()
-                && disp.getRenderer(entity) instanceof net.minecraft.client.render.entity.LivingEntityRenderer) {
-            final net.minecraft.entity.living.LivingEntity s = (net.minecraft.entity.living.LivingEntity) entity;
-            final net.minecraft.client.render.entity.LivingEntityRenderer<net.minecraft.entity.living.LivingEntity> sr =
-                    (net.minecraft.client.render.entity.LivingEntityRenderer<net.minecraft.entity.living.LivingEntity>) (Object) disp.getRenderer(entity);
+                && disp.getRenderer(entity)
+                        instanceof net.minecraft.client.render.entity.LivingEntityRenderer) {
+            final net.minecraft.entity.living.LivingEntity s =
+                    (net.minecraft.entity.living.LivingEntity) entity;
+            final net.minecraft.client.render.entity.LivingEntityRenderer<
+                            net.minecraft.entity.living.LivingEntity>
+                    sr =
+                            (net.minecraft.client.render.entity.LivingEntityRenderer<
+                                            net.minecraft.entity.living.LivingEntity>)
+                                    (Object) disp.getRenderer(entity);
             prime(s);
             final double sx = s.prevTickX + (s.x - s.prevTickX) * f - camX;
             final double sy = s.prevTickY + (s.y - s.prevTickY) * f - camY;
@@ -395,30 +497,44 @@ public final class Tableau {
             return true;
         }
         if ((entity instanceof net.minecraft.entity.ItemEntity)
-                && !inside && !capturing && !entity.isInvisible() && disp.textureManager != null
+                && !inside
+                && !capturing
+                && !entity.isInvisible()
+                && disp.textureManager != null
                 && !((dev.apex.mixin.DispatcherSolidAccessor) (Object) disp).apex$solid()
                 && laneItem(disp, (net.minecraft.entity.ItemEntity) entity, f, camX, camY, camZ)) {
             return true;
         }
-        if ((!inside) && !capturing && disp.textureManager != null
+        if ((!inside)
+                && !capturing
+                && disp.textureManager != null
                 && !((dev.apex.mixin.DispatcherSolidAccessor) (Object) disp).apex$solid()
-                && (laneTnt(disp, entity, f, camX, camY, camZ) || laneRigid(disp, entity, f, camX, camY, camZ))) {
+                && (laneTnt(disp, entity, f, camX, camY, camZ)
+                        || laneRigid(disp, entity, f, camX, camY, camZ))) {
             return true;
         }
-        if (inside || capturing || !(entity instanceof net.minecraft.entity.living.LivingEntity)
+        if (inside
+                || capturing
+                || !(entity instanceof net.minecraft.entity.living.LivingEntity)
                 || entity instanceof ArmorStandEntity
                 || disp.textureManager == null
                 || ((dev.apex.mixin.DispatcherSolidAccessor) (Object) disp).apex$solid()) {
             return false;
         }
-        final net.minecraft.entity.living.LivingEntity e = (net.minecraft.entity.living.LivingEntity) entity;
+        final net.minecraft.entity.living.LivingEntity e =
+                (net.minecraft.entity.living.LivingEntity) entity;
         final boolean player = e instanceof net.minecraft.entity.living.player.PlayerEntity;
-        final net.minecraft.client.render.entity.EntityRenderer<net.minecraft.entity.Entity> rend = disp.getRenderer(e);
+        final net.minecraft.client.render.entity.EntityRenderer<net.minecraft.entity.Entity> rend =
+                disp.getRenderer(e);
         if (!(rend instanceof net.minecraft.client.render.entity.LivingEntityRenderer)) {
             return false;
         }
-        final net.minecraft.client.render.entity.LivingEntityRenderer<net.minecraft.entity.living.LivingEntity> lr =
-                (net.minecraft.client.render.entity.LivingEntityRenderer<net.minecraft.entity.living.LivingEntity>) (Object) rend;
+        final net.minecraft.client.render.entity.LivingEntityRenderer<
+                        net.minecraft.entity.living.LivingEntity>
+                lr =
+                        (net.minecraft.client.render.entity.LivingEntityRenderer<
+                                        net.minecraft.entity.living.LivingEntity>)
+                                (Object) rend;
         prime(e);
         final double x = e.prevTickX + (e.x - e.prevTickX) * f - camX;
         final double y = e.prevTickY + (e.y - e.prevTickY) * f - camY;
@@ -428,8 +544,11 @@ public final class Tableau {
             light = 15728880;
         }
         lit(light);
-        final int r = player ? beginPlayer((net.minecraft.entity.living.player.PlayerEntity) e, x, y, z, f)
-                : beginMob(e, lr.getModel(), x, y, z, f);
+        final int r =
+                player
+                        ? beginPlayer(
+                                (net.minecraft.entity.living.player.PlayerEntity) e, x, y, z, f)
+                        : beginMob(e, lr.getModel(), x, y, z, f);
         if (r == REPLAYED) {
             lr.renderNameTag(e, x, y, z);
             extras(disp, e, x, y, z, f);
@@ -450,7 +569,8 @@ public final class Tableau {
 
     private static void lit(int light) {
         if (LegionState.lu != light % 65536 || LegionState.lv != light / 65536) {
-            com.mojang.blaze3d.platform.GLX.multiTexCoord2f(com.mojang.blaze3d.platform.GLX.GL_TEXTURE1, light % 65536, light / 65536);
+            com.mojang.blaze3d.platform.GLX.multiTexCoord2f(
+                    com.mojang.blaze3d.platform.GLX.GL_TEXTURE1, light % 65536, light / 65536);
         }
         com.mojang.blaze3d.platform.GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
@@ -463,15 +583,31 @@ public final class Tableau {
         }
     }
 
-    private static void hitbox(net.minecraft.client.render.entity.EntityRenderDispatcher disp, net.minecraft.entity.Entity e, double x, double y, double z, float f) {
+    private static void hitbox(
+            net.minecraft.client.render.entity.EntityRenderDispatcher disp,
+            net.minecraft.entity.Entity e,
+            double x,
+            double y,
+            double z,
+            float f) {
         if (disp.shouldRenderHitboxes() && !e.isInvisible()) {
-            ((dev.apex.mixin.DispatcherHitboxInvoker) (Object) disp).apex$hitbox(e, x, y, z, e.prevYaw + (e.yaw - e.prevYaw) * f, f);
+            ((dev.apex.mixin.DispatcherHitboxInvoker) (Object) disp)
+                    .apex$hitbox(e, x, y, z, e.prevYaw + (e.yaw - e.prevYaw) * f, f);
         }
     }
 
-    private static void extras(net.minecraft.client.render.entity.EntityRenderDispatcher disp, net.minecraft.entity.Entity e, double x, double y, double z, float f) {
-        if (e.isOnFire() && !(e instanceof net.minecraft.entity.living.player.PlayerEntity && ((net.minecraft.entity.living.player.PlayerEntity) e).isSpectator())) {
-            final net.minecraft.client.render.entity.EntityRenderer<net.minecraft.entity.Entity> er = disp.getRenderer(e);
+    private static void extras(
+            net.minecraft.client.render.entity.EntityRenderDispatcher disp,
+            net.minecraft.entity.Entity e,
+            double x,
+            double y,
+            double z,
+            float f) {
+        if (e.isOnFire()
+                && !(e instanceof net.minecraft.entity.living.player.PlayerEntity
+                        && ((net.minecraft.entity.living.player.PlayerEntity) e).isSpectator())) {
+            final net.minecraft.client.render.entity.EntityRenderer<net.minecraft.entity.Entity>
+                    er = disp.getRenderer(e);
             if (er != null) {
                 ((dev.apex.mixin.RendererFireInvoker) (Object) er).apex$fire(e, x, y, z, f);
             }
@@ -479,7 +615,13 @@ public final class Tableau {
         hitbox(disp, e, x, y, z, f);
     }
 
-    private static void captureDraw(net.minecraft.client.render.entity.EntityRenderDispatcher disp, net.minecraft.entity.Entity e, float f, double x, double y, double z) {
+    private static void captureDraw(
+            net.minecraft.client.render.entity.EntityRenderDispatcher disp,
+            net.minecraft.entity.Entity e,
+            float f,
+            double x,
+            double y,
+            double z) {
         final boolean hb = disp.shouldRenderHitboxes();
         if (hb) {
             disp.setRenderHitboxes(false);
@@ -495,13 +637,19 @@ public final class Tableau {
         extras(disp, e, x, y, z, f);
     }
 
-    private static boolean laneTnt(net.minecraft.client.render.entity.EntityRenderDispatcher disp, net.minecraft.entity.Entity e, float f,
-                                   double camX, double camY, double camZ) {
+    private static boolean laneTnt(
+            net.minecraft.client.render.entity.EntityRenderDispatcher disp,
+            net.minecraft.entity.Entity e,
+            float f,
+            double camX,
+            double camY,
+            double camZ) {
         if (!(e instanceof net.minecraft.entity.PrimedTntEntity)) {
             return false;
         }
         final int fuse = ((net.minecraft.entity.PrimedTntEntity) e).fuseTimer;
-        final net.minecraft.client.render.entity.EntityRenderer<net.minecraft.entity.Entity> er = disp.getRenderer(e);
+        final net.minecraft.client.render.entity.EntityRenderer<net.minecraft.entity.Entity> er =
+                disp.getRenderer(e);
         final boolean flash = fuse / 5 % 2 == 0;
         if (er == null) {
             return false;
@@ -557,7 +705,8 @@ public final class Tableau {
     private static void tntFlash(double x, double y, double z, float sc, float f2) {
         Legion.flush();
         com.mojang.blaze3d.platform.GlStateManager.pushMatrix();
-        com.mojang.blaze3d.platform.GlStateManager.translatef((float) x, (float) y + 0.5F, (float) z);
+        com.mojang.blaze3d.platform.GlStateManager.translatef(
+                (float) x, (float) y + 0.5F, (float) z);
         if (f2 < 10.0F) {
             com.mojang.blaze3d.platform.GlStateManager.scalef(sc, sc, sc);
         }
@@ -566,13 +715,17 @@ public final class Tableau {
         com.mojang.blaze3d.platform.GlStateManager.disableLighting();
         com.mojang.blaze3d.platform.GlStateManager.enableBlend();
         com.mojang.blaze3d.platform.GlStateManager.blendFunc(770, 772);
-        com.mojang.blaze3d.platform.GlStateManager.color4f(1.0F, 1.0F, 1.0F, (1.0F - (f2 - 1.0F) / 100.0F) * 0.8F);
+        com.mojang.blaze3d.platform.GlStateManager.color4f(
+                1.0F, 1.0F, 1.0F, (1.0F - (f2 - 1.0F) / 100.0F) * 0.8F);
         com.mojang.blaze3d.platform.GlStateManager.polygonOffset(-3.0F, -3.0F);
         com.mojang.blaze3d.platform.GlStateManager.enablePolygonOffset();
-        final net.minecraft.block.state.BlockState st = net.minecraft.block.Blocks.TNT.defaultState();
+        final net.minecraft.block.state.BlockState st =
+                net.minecraft.block.Blocks.TNT.defaultState();
         final long key = Props.key(6, (long) net.minecraft.block.Block.serialize(st) << 6 | 32);
         if (!Props.replay(key)) {
-            net.minecraft.client.Minecraft.getInstance().getBlockRenderDispatcher().render(st, 1.0F);
+            net.minecraft.client.Minecraft.getInstance()
+                    .getBlockRenderDispatcher()
+                    .render(st, 1.0F);
             Props.done();
         }
         com.mojang.blaze3d.platform.GlStateManager.polygonOffset(0.0F, 0.0F);
@@ -584,15 +737,21 @@ public final class Tableau {
         com.mojang.blaze3d.platform.GlStateManager.popMatrix();
     }
 
-    private static boolean laneRigid(net.minecraft.client.render.entity.EntityRenderDispatcher disp, net.minecraft.entity.Entity e, float f,
-                                     double camX, double camY, double camZ) {
+    private static boolean laneRigid(
+            net.minecraft.client.render.entity.EntityRenderDispatcher disp,
+            net.minecraft.entity.Entity e,
+            float f,
+            double camX,
+            double camY,
+            double camZ) {
         final boolean boat = e instanceof net.minecraft.entity.vehicle.BoatEntity;
         final boolean frame = e instanceof net.minecraft.entity.decoration.ItemFrameEntity;
         final boolean fall = e instanceof net.minecraft.entity.FallingBlockEntity;
         if (!(boat || frame || fall)) {
             return false;
         }
-        final net.minecraft.client.render.entity.EntityRenderer<net.minecraft.entity.Entity> er = disp.getRenderer(e);
+        final net.minecraft.client.render.entity.EntityRenderer<net.minecraft.entity.Entity> er =
+                disp.getRenderer(e);
         final Rec r = otherRec(e);
         if (er == null || System.nanoTime() < r.rigidOff) {
             return false;
@@ -600,14 +759,16 @@ public final class Tableau {
         long h = mix(0xB0A7L, e.getClass().hashCode());
         float yaw = Float.NaN;
         if (boat) {
-            final net.minecraft.entity.vehicle.BoatEntity b = (net.minecraft.entity.vehicle.BoatEntity) e;
+            final net.minecraft.entity.vehicle.BoatEntity b =
+                    (net.minecraft.entity.vehicle.BoatEntity) e;
             if (b.getBreakingWindow() > 0 || b.getDamage() > 0.0F) {
                 forget(r);
                 return false;
             }
             yaw = e.prevYaw + (e.yaw - e.prevYaw) * f;
         } else if (frame) {
-            final net.minecraft.entity.decoration.ItemFrameEntity fr = (net.minecraft.entity.decoration.ItemFrameEntity) e;
+            final net.minecraft.entity.decoration.ItemFrameEntity fr =
+                    (net.minecraft.entity.decoration.ItemFrameEntity) e;
             final ItemStack st = fr.getItemStackInItemFrame();
             h = mix(h, fr.rotation() + 1L);
             if (st != null && st.getItem() != null) {
@@ -649,10 +810,16 @@ public final class Tableau {
         return d > 180.0F ? d - 360.0F : d < -180.0F ? d + 360.0F : d;
     }
 
-    private static boolean laneItem(net.minecraft.client.render.entity.EntityRenderDispatcher disp, net.minecraft.entity.ItemEntity e,
-                                    float f, double camX, double camY, double camZ) {
+    private static boolean laneItem(
+            net.minecraft.client.render.entity.EntityRenderDispatcher disp,
+            net.minecraft.entity.ItemEntity e,
+            float f,
+            double camX,
+            double camY,
+            double camZ) {
         final ItemStack st = e.getItemStack();
-        final net.minecraft.client.render.entity.EntityRenderer<net.minecraft.entity.Entity> ir = disp.getRenderer(e);
+        final net.minecraft.client.render.entity.EntityRenderer<net.minecraft.entity.Entity> ir =
+                disp.getRenderer(e);
         if (st == null || st.getItem() == null || ir == null || System.nanoTime() < itemOffUntil) {
             return false;
         }
@@ -664,13 +831,22 @@ public final class Tableau {
         final int light = fire ? 15728880 : e.getLightLevel(f);
         lit(light);
         final Rec r = otherRec(e);
-        long h = mix(0x17E3L, ((long) Item.getId(st.getItem()) << 20) ^ (st.getMetadata() & 0xFFFFFL));
-        h = mix(h, st.size > 48 ? 5L : st.size > 32 ? 4L : st.size > 16 ? 3L : st.size > 1 ? 2L : 1L);
+        long h =
+                mix(
+                        0x17E3L,
+                        ((long) Item.getId(st.getItem()) << 20) ^ (st.getMetadata() & 0xFFFFFL));
+        h =
+                mix(
+                        h,
+                        st.size > 48
+                                ? 5L
+                                : st.size > 32 ? 4L : st.size > 16 ? 3L : st.size > 1 ? 2L : 1L);
         final NbtCompound nbt = st.getNbt();
         h = mix(h, nbt == null ? 11L : nbt.hashCode());
         h = mix(h, (fire ? 17L : 19L) + (st.hasEnchantmentGlint() ? 23L : 29L));
         final float t = e.getAge() + f;
-        final float bob = net.minecraft.util.math.MathHelper.sin(t / 10.0F + e.hoverHeight) * 0.1F + 0.1F;
+        final float bob =
+                net.minecraft.util.math.MathHelper.sin(t / 10.0F + e.hoverHeight) * 0.1F + 0.1F;
         final float spin = -((t / 20.0F + e.hoverHeight) * 57.295776F);
         yShift = r.lg != null ? bob - r.itemBob : 0.0;
         final int res = instanced(e, r, h == 0L ? 1L : h, x, y, z, null, false, spin);
@@ -687,10 +863,14 @@ public final class Tableau {
             final Legion.Cached nc = r.lg;
             if (nc != null && nc != r.itemChecked) {
                 r.itemChecked = nc;
-                final float yawRec = (float) Math.toDegrees(Math.atan2(nc.data[6], nc.data[8])), yRec = nc.data[10];
+                final float yawRec = (float) Math.toDegrees(Math.atan2(nc.data[6], nc.data[8])),
+                        yRec = nc.data[10];
                 if (r.itemHave) {
-                    final float dS = wrap(-spin - r.itemSpin), dR = wrap(yawRec - r.itemYaw), dB = bob - r.itemBob0;
-                    if (Math.abs(dS) > 8.0F && Math.abs(wrap(dR - dS)) > 3.0F || Math.abs(dB) > 0.03F && Math.abs(yRec - r.itemY - dB) > 0.02F) {
+                    final float dS = wrap(-spin - r.itemSpin),
+                            dR = wrap(yawRec - r.itemYaw),
+                            dB = bob - r.itemBob0;
+                    if (Math.abs(dS) > 8.0F && Math.abs(wrap(dR - dS)) > 3.0F
+                            || Math.abs(dB) > 0.03F && Math.abs(yRec - r.itemY - dB) > 0.02F) {
                         itemOffUntil = System.nanoTime() + 120_000_000_000L;
                         r.lg = null;
                     }
@@ -707,9 +887,10 @@ public final class Tableau {
     }
 
     /**
-     * A record without a pose is a still picture of the capture frame. A humanoid's arms sway with the entity's age
-     * ({@code sin(age * 0.067) * 0.05}, {@code cos(age * 0.09) * 0.05 + 0.05}), so the output vanilla computes changes every frame even for an
-     * entity that stands still: a still record is exact for no frame but the one it was captured on (FIX P1.24).
+     * A record without a pose is a still picture of the capture frame. A humanoid's arms sway with
+     * the entity's age ({@code sin(age * 0.067) * 0.05}, {@code cos(age * 0.09) * 0.05 + 0.05}), so
+     * the output vanilla computes changes every frame even for an entity that stands still: a still
+     * record is exact for no frame but the one it was captured on (FIX P1.24).
      */
     static boolean stillRecordExact() {
         return false;
@@ -733,11 +914,14 @@ public final class Tableau {
 
     private static boolean capeShown(net.minecraft.entity.living.player.PlayerEntity e) {
         if (!(e instanceof net.minecraft.client.entity.living.player.ClientPlayerEntity)
-                || ((net.minecraft.client.entity.living.player.ClientPlayerEntity) e).getCapeTextureLocation() == null) {
+                || ((net.minecraft.client.entity.living.player.ClientPlayerEntity) e)
+                                .getCapeTextureLocation()
+                        == null) {
             return false;
         }
         if (capePart == null) {
-            for (net.minecraft.client.render.model.PlayerModelPart p : net.minecraft.client.render.model.PlayerModelPart.values()) {
+            for (net.minecraft.client.render.model.PlayerModelPart p :
+                    net.minecraft.client.render.model.PlayerModelPart.values()) {
                 if (p.name().equals("CAPE")) {
                     capePart = p;
                 }
@@ -768,12 +952,19 @@ public final class Tableau {
         return prev + pt * d;
     }
 
-    private static Legion.Pose livingPose(net.minecraft.entity.living.LivingEntity e, Rec r, float pt, int rightItem, float swing, float babyMul) {
+    private static Legion.Pose livingPose(
+            net.minecraft.entity.living.LivingEntity e,
+            Rec r,
+            float pt,
+            int rightItem,
+            float swing,
+            float babyMul) {
         final float b1 = lerpAngle(e.prevBodyYaw, e.bodyYaw, pt);
         final float hy = lerpAngle(e.prevHeadYaw, e.headYaw, pt);
         final float i1 = hy - b1;
         final float j1 = e.prevPitch + (e.pitch - e.prevPitch) * pt;
-        if (!(r.player ? limbKnownP : limbKnownM) && (e.handSwingAmount > 0.02F || e.prevHandSwingAmount > 0.02F)) {
+        if (!(r.player ? limbKnownP : limbKnownM)
+                && (e.handSwingAmount > 0.02F || e.prevHandSwingAmount > 0.02F)) {
             r.lg = null;
             r.posedReady = false;
         }
@@ -786,21 +977,30 @@ public final class Tableau {
         final boolean squid = e instanceof net.minecraft.entity.living.mob.water.SquidEntity;
         final boolean bat = e instanceof net.minecraft.entity.living.mob.ambient.BatEntity;
         if (squid) {
-            final net.minecraft.entity.living.mob.water.SquidEntity sq = (net.minecraft.entity.living.mob.water.SquidEntity) e;
+            final net.minecraft.entity.living.mob.water.SquidEntity sq =
+                    (net.minecraft.entity.living.mob.water.SquidEntity) e;
             h1 = sq.lastTentacleRotation + (sq.tentacleRotation - sq.lastTentacleRotation) * pt;
             sqX = sq.lastSquidPitch + (sq.squidPitch - sq.lastSquidPitch) * pt;
             sqY = sq.lastSquisYaw + (sq.squidYaw - sq.lastSquisYaw) * pt;
         } else if (bat) {
-            sqX = ((net.minecraft.entity.living.mob.ambient.BatEntity) e).isRoosting() ? -0.1F
-                    : net.minecraft.util.math.MathHelper.cos(h1 * 0.3F) * 0.1F;
+            sqX =
+                    ((net.minecraft.entity.living.mob.ambient.BatEntity) e).isRoosting()
+                            ? -0.1F
+                            : net.minecraft.util.math.MathHelper.cos(h1 * 0.3F) * 0.1F;
         }
         if (e instanceof net.minecraft.entity.living.mob.passive.animal.tamable.WolfEntity) {
             h1 = ((net.minecraft.entity.living.mob.passive.animal.tamable.WolfEntity) e).age();
         }
         if (e instanceof net.minecraft.entity.living.mob.passive.animal.ChickenEntity) {
-            final net.minecraft.entity.living.mob.passive.animal.ChickenEntity ck = (net.minecraft.entity.living.mob.passive.animal.ChickenEntity) e;
-            h1 = (net.minecraft.util.math.MathHelper.sin(ck.prevFlapProgress + (ck.flapProgress - ck.prevFlapProgress) * pt) + 1.0F)
-                    * (ck.prevMaxWingDeviation + (ck.maxWingDeviation - ck.prevMaxWingDeviation) * pt);
+            final net.minecraft.entity.living.mob.passive.animal.ChickenEntity ck =
+                    (net.minecraft.entity.living.mob.passive.animal.ChickenEntity) e;
+            h1 =
+                    (net.minecraft.util.math.MathHelper.sin(
+                                            ck.prevFlapProgress
+                                                    + (ck.flapProgress - ck.prevFlapProgress) * pt)
+                                    + 1.0F)
+                            * (ck.prevMaxWingDeviation
+                                    + (ck.maxWingDeviation - ck.prevMaxWingDeviation) * pt);
         }
         final float amt = e.handSwingAmount;
         if (r.lastTime != Integer.MIN_VALUE && e.time != r.lastTime) {
@@ -825,7 +1025,10 @@ public final class Tableau {
         final Legion.Pose p = r.pose;
         p.entity = e;
         p.pt = pt;
-        p.g = r.player ? limbCancelP ? 0.0F : r.spdZero ? r.expPrev * (1.0F - pt) : g1 : limbCancelM ? 0.0F : r.spdZero ? r.expPrev * (1.0F - pt) : g1;
+        p.g =
+                r.player
+                        ? limbCancelP ? 0.0F : r.spdZero ? r.expPrev * (1.0F - pt) : g1
+                        : limbCancelM ? 0.0F : r.spdZero ? r.expPrev * (1.0F - pt) : g1;
         p.h = h1;
         p.i = i1;
         p.j = j1;
@@ -853,7 +1056,10 @@ public final class Tableau {
                     if (r.capB != b1) {
                         final double rad = Math.toRadians(r.capB - b1);
                         final float cs = (float) Math.cos(rad), sn = (float) Math.sin(rad);
-                        p.pre[0] = cs; p.pre[2] = -sn; p.pre[6] = sn; p.pre[8] = cs;
+                        p.pre[0] = cs;
+                        p.pre[2] = -sn;
+                        p.pre[6] = sn;
+                        p.pre[8] = cs;
                     }
                 }
             }
@@ -885,8 +1091,10 @@ public final class Tableau {
                 return true;
             }
         }
-        final boolean s0 = Math.abs(a[1] - r.expG) <= 1.0e-3F, s1 = Math.abs(a[1] - r.expPrev * (1.0F - r.expPt)) <= 1.0e-3F;
-        final boolean p0 = Math.abs(a[0] / bm - (r.expSw - r.expAmt * (1.0F - r.expPt))) <= 1.0e-2F, p1 = Math.abs(a[0] / bm - r.expSw) <= 1.0e-2F;
+        final boolean s0 = Math.abs(a[1] - r.expG) <= 1.0e-3F,
+                s1 = Math.abs(a[1] - r.expPrev * (1.0F - r.expPt)) <= 1.0e-3F;
+        final boolean p0 = Math.abs(a[0] / bm - (r.expSw - r.expAmt * (1.0F - r.expPt))) <= 1.0e-2F,
+                p1 = Math.abs(a[0] / bm - r.expSw) <= 1.0e-2F;
         if (!(s0 || s1)) {
             return false;
         }
@@ -897,8 +1105,13 @@ public final class Tableau {
 
     private static void checkPose(Rec r, Legion.Cached c) {
         final float[] a = c.bodyArgs();
-        if (a == null || !r.player && !(c.allPosable() && c.sameModel()) || a[5] == 0.0F || Math.abs(a[2] - r.expH) > 1.0e-3F || Math.abs(a[3] - r.expI) > 0.05F
-                || Math.abs(a[4] - r.expJ) > 0.05F || !walkOk(r, a)) {
+        if (a == null
+                || !r.player && !(c.allPosable() && c.sameModel())
+                || a[5] == 0.0F
+                || Math.abs(a[2] - r.expH) > 1.0e-3F
+                || Math.abs(a[3] - r.expI) > 0.05F
+                || Math.abs(a[4] - r.expJ) > 0.05F
+                || !walkOk(r, a)) {
             r.posedReady = false;
             r.strictAt = System.nanoTime();
             r.strict = true;
@@ -916,8 +1129,15 @@ public final class Tableau {
     }
 
     private static void squidM(double yaw, double pitch, double spin, double[] o) {
-        final double a = Math.toRadians(180.0 - yaw), b = Math.toRadians(pitch), c = Math.toRadians(spin);
-        final double ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cc = Math.cos(c), sc = Math.sin(c);
+        final double a = Math.toRadians(180.0 - yaw),
+                b = Math.toRadians(pitch),
+                c = Math.toRadians(spin);
+        final double ca = Math.cos(a),
+                sa = Math.sin(a),
+                cb = Math.cos(b),
+                sb = Math.sin(b),
+                cc = Math.cos(c),
+                sc = Math.sin(c);
         final double[][] ry1 = {{ca, 0, sa}, {0, 1, 0}, {-sa, 0, ca}};
         final double[][] rx = {{1, 0, 0}, {0, cb, -sb}, {0, sb, cb}};
         final double[][] ry2 = {{cc, 0, sc}, {0, 1, 0}, {-sc, 0, cc}};
@@ -940,14 +1160,24 @@ public final class Tableau {
         }
     }
 
-    private static void squidTurn(float yaw, float pitch, float spin, float yaw0, float pitch0, float spin0, float[] out) {
+    private static void squidTurn(
+            float yaw,
+            float pitch,
+            float spin,
+            float yaw0,
+            float pitch0,
+            float spin0,
+            float[] out) {
         final double[] m = new double[12], m0 = new double[12];
         squidM(yaw, pitch, spin, m);
         squidM(yaw0, pitch0, spin0, m0);
         final double[] q = new double[9];
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
-                q[i * 3 + j] = m[i * 3] * m0[j * 3] + m[i * 3 + 1] * m0[j * 3 + 1] + m[i * 3 + 2] * m0[j * 3 + 2];
+                q[i * 3 + j] =
+                        m[i * 3] * m0[j * 3]
+                                + m[i * 3 + 1] * m0[j * 3 + 1]
+                                + m[i * 3 + 2] * m0[j * 3 + 2];
             }
         }
         for (int i = 0; i < 3; i++) {
@@ -956,7 +1186,12 @@ public final class Tableau {
             }
         }
         for (int i = 0; i < 3; i++) {
-            out[9 + i] = (float) (m[9 + i] - (q[i * 3] * m0[9] + q[i * 3 + 1] * m0[10] + q[i * 3 + 2] * m0[11]));
+            out[9 + i] =
+                    (float)
+                            (m[9 + i]
+                                    - (q[i * 3] * m0[9]
+                                            + q[i * 3 + 1] * m0[10]
+                                            + q[i * 3 + 2] * m0[11]));
         }
     }
 
@@ -982,10 +1217,21 @@ public final class Tableau {
         float width, height, feet;
     }
 
-    private static int shadowCapture(net.minecraft.entity.living.LivingEntity e, Rec r, double x, double y, double z, float pt,
-                                     float babyMul) {
-        if ((!Legion.on()) || StreamVbo.compileDepth > 0 || capturing || !Hitchless.ownsWindow()
-                || Hitchless.layerPass() || e.isInvisible() || e.deathTime != 0) {
+    private static int shadowCapture(
+            net.minecraft.entity.living.LivingEntity e,
+            Rec r,
+            double x,
+            double y,
+            double z,
+            float pt,
+            float babyMul) {
+        if ((!Legion.on())
+                || StreamVbo.compileDepth > 0
+                || capturing
+                || !Hitchless.ownsWindow()
+                || Hitchless.layerPass()
+                || e.isInvisible()
+                || e.deathTime != 0) {
             return NONE;
         }
         final long now = System.nanoTime();
@@ -1000,7 +1246,9 @@ public final class Tableau {
                 every = 50_000_000L;
             }
         }
-        if (r.shLg != null && now - r.shAt < every && !(r.shFirst != null && now - r.shAt > 400_000_000L)) {
+        if (r.shLg != null
+                && now - r.shAt < every
+                && !(r.shFirst != null && now - r.shAt > 400_000_000L)) {
             return NONE;
         }
         livingPose(e, r, pt, 0, swingOf(e, pt), babyMul);
@@ -1023,9 +1271,17 @@ public final class Tableau {
         return CAPTURE;
     }
 
-    private static int shadowOrSkip(net.minecraft.entity.living.LivingEntity e, Rec r, double x, double y, double z, float pt,
-                                    float babyMul, boolean pure) {
-        if (e instanceof net.minecraft.entity.living.mob.water.SquidEntity || e instanceof net.minecraft.entity.living.mob.ambient.BatEntity) {
+    private static int shadowOrSkip(
+            net.minecraft.entity.living.LivingEntity e,
+            Rec r,
+            double x,
+            double y,
+            double z,
+            float pt,
+            float babyMul,
+            boolean pure) {
+        if (e instanceof net.minecraft.entity.living.mob.water.SquidEntity
+                || e instanceof net.minecraft.entity.living.mob.ambient.BatEntity) {
             return NONE;
         }
         final int c = shadowCapture(e, r, x, y, z, pt, babyMul);
@@ -1033,8 +1289,14 @@ public final class Tableau {
             r.shLookNext = lookOf(e, r);
             return c;
         }
-        if (!pure || r.shLg == null || !r.shPosed || r.shExtras != null || e.isInvisible() || e.deathTime != 0
-                || System.nanoTime() - r.shAt > 1_500_000_000L || lookOf(e, r) != r.shLook) {
+        if (!pure
+                || r.shLg == null
+                || !r.shPosed
+                || r.shExtras != null
+                || e.isInvisible()
+                || e.deathTime != 0
+                || System.nanoTime() - r.shAt > 1_500_000_000L
+                || lookOf(e, r) != r.shLook) {
             return c;
         }
         if (ReplayGame.skip(e, x, y, z)) {
@@ -1056,12 +1318,18 @@ public final class Tableau {
     private static boolean shadowCheck(Rec r, Legion.Cached c) {
         float[] a = null;
         for (int i = 0; i < c.count; i++) {
-            if (c.att[i] == 0 && c.pass[i] == 0 && c.par[i * 6 + 5] != 0.0F && EntityEngine.shadowPosable(Legion.meshModelOf(c.mesh[i]))) {
+            if (c.att[i] == 0
+                    && c.pass[i] == 0
+                    && c.par[i * 6 + 5] != 0.0F
+                    && EntityEngine.shadowPosable(Legion.meshModelOf(c.mesh[i]))) {
                 a = java.util.Arrays.copyOfRange(c.par, i * 6, i * 6 + 6);
                 break;
             }
         }
-        if (a == null || Math.abs(a[2] - r.expH) > 1.0e-3F || Math.abs(a[3] - r.expI) > 0.05F || Math.abs(a[4] - r.expJ) > 0.05F
+        if (a == null
+                || Math.abs(a[2] - r.expH) > 1.0e-3F
+                || Math.abs(a[3] - r.expI) > 0.05F
+                || Math.abs(a[4] - r.expJ) > 0.05F
                 || Math.abs(a[1] - r.expG) > 1.0e-3F) {
             return false;
         }
@@ -1074,8 +1342,10 @@ public final class Tableau {
         if (!(e instanceof net.minecraft.entity.living.LivingEntity)) {
             return null;
         }
-        final net.minecraft.entity.living.LivingEntity l = (net.minecraft.entity.living.LivingEntity) e;
-        if (e instanceof net.minecraft.entity.living.mob.water.SquidEntity || e instanceof net.minecraft.entity.living.mob.ambient.BatEntity) {
+        final net.minecraft.entity.living.LivingEntity l =
+                (net.minecraft.entity.living.LivingEntity) e;
+        if (e instanceof net.minecraft.entity.living.mob.water.SquidEntity
+                || e instanceof net.minecraft.entity.living.mob.ambient.BatEntity) {
             return null;
         }
         Rec r = null;
@@ -1132,7 +1402,8 @@ public final class Tableau {
         s.feet = (float) (l.y - l.getShape().minY);
         s.ride = l.hasVehicle();
         if (l instanceof net.minecraft.entity.living.player.PlayerEntity) {
-            final net.minecraft.entity.living.player.PlayerEntity pl = (net.minecraft.entity.living.player.PlayerEntity) l;
+            final net.minecraft.entity.living.player.PlayerEntity pl =
+                    (net.minecraft.entity.living.player.PlayerEntity) l;
             if (pl.isUsingItem() && pl.getStackInHand() != null) {
                 final net.minecraft.item.UseAction ua = pl.getStackInHand().getUseAction();
                 if (ua == net.minecraft.item.UseAction.BLOCK) {
@@ -1153,8 +1424,14 @@ public final class Tableau {
         return s;
     }
 
-    static Legion.Pose shadowPose(Shadow s, double ticks, float body, float head, double speed, Legion.Pose p,
-                                  net.minecraft.entity.Entity e) {
+    static Legion.Pose shadowPose(
+            Shadow s,
+            double ticks,
+            float body,
+            float head,
+            double speed,
+            Legion.Pose p,
+            net.minecraft.entity.Entity e) {
         final double P = s.td + Math.max(0.0, ticks);
         final int n = (int) Math.floor(P);
         final float pt = (float) (P - n);
@@ -1206,7 +1483,8 @@ public final class Tableau {
         return p;
     }
 
-    private static long playerLook(net.minecraft.entity.living.player.PlayerEntity e, Rec r, boolean posed) {
+    private static long playerLook(
+            net.minecraft.entity.living.player.PlayerEntity e, Rec r, boolean posed) {
         r.ench = false;
         long h = 0x9A7E12L;
         if (!posed) {
@@ -1216,14 +1494,16 @@ public final class Tableau {
             h = mix(h, e.time >> 1);
         }
         if (e instanceof net.minecraft.client.entity.living.player.ClientPlayerEntity) {
-            final net.minecraft.client.entity.living.player.ClientPlayerEntity cp = (net.minecraft.client.entity.living.player.ClientPlayerEntity) e;
+            final net.minecraft.client.entity.living.player.ClientPlayerEntity cp =
+                    (net.minecraft.client.entity.living.player.ClientPlayerEntity) e;
             h = mix(h, System.identityHashCode(cp.getSkinTextureLocation()));
             h = mix(h, System.identityHashCode(cp.getCapeTextureLocation()));
             final String mt = cp.getModelType();
             h = mix(h, mt == null ? 0 : mt.hashCode());
         }
         long parts = 0L;
-        final net.minecraft.client.render.model.PlayerModelPart[] all = net.minecraft.client.render.model.PlayerModelPart.values();
+        final net.minecraft.client.render.model.PlayerModelPart[] all =
+                net.minecraft.client.render.model.PlayerModelPart.values();
         for (int i = 0; i < all.length; i++) {
             if (e.isModelPartVisible(all[i])) {
                 parts |= 1L << i;
@@ -1267,7 +1547,8 @@ public final class Tableau {
         return h;
     }
 
-    private static final it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<Rec> OTHERS = new it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<>();
+    private static final it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<Rec> OTHERS =
+            new it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<>();
     private static Object othersWorld;
 
     private static Rec otherRec(net.minecraft.entity.Entity e) {
@@ -1287,7 +1568,10 @@ public final class Tableau {
         return r;
     }
 
-    /** Everything vanilla's mob render reads from the entity that the record does not already encode. */
+    /**
+     * Everything vanilla's mob render reads from the entity that the record does not already
+     * encode.
+     */
     static long mobLook(net.minecraft.entity.living.LivingEntity e, Rec r) {
         r.ench = false;
         long h = 0x30B5L;
@@ -1296,55 +1580,97 @@ public final class Tableau {
         h = equipment(e, r, h);
         h = extras(e, h);
         if (e instanceof net.minecraft.entity.living.mob.passive.animal.RabbitEntity) {
-            final net.minecraft.entity.living.mob.passive.animal.RabbitEntity rb = (net.minecraft.entity.living.mob.passive.animal.RabbitEntity) e;
+            final net.minecraft.entity.living.mob.passive.animal.RabbitEntity rb =
+                    (net.minecraft.entity.living.mob.passive.animal.RabbitEntity) e;
             h = mix(h, rb.getSkin());
             h = mix(h, String.valueOf(rb.getName()).hashCode());
         }
         if (e instanceof net.minecraft.entity.living.mob.hostile.SkeletonEntity) {
-            h = mix(h, ((net.minecraft.entity.living.mob.hostile.SkeletonEntity) e).getType() == 1 ? 0x71L : 0x72L);
+            h =
+                    mix(
+                            h,
+                            ((net.minecraft.entity.living.mob.hostile.SkeletonEntity) e).getType()
+                                            == 1
+                                    ? 0x71L
+                                    : 0x72L);
         }
         if (e instanceof net.minecraft.entity.living.mob.passive.animal.tamable.WolfEntity) {
-            final net.minecraft.entity.living.mob.passive.animal.tamable.WolfEntity wf = (net.minecraft.entity.living.mob.passive.animal.tamable.WolfEntity) e;
+            final net.minecraft.entity.living.mob.passive.animal.tamable.WolfEntity wf =
+                    (net.minecraft.entity.living.mob.passive.animal.tamable.WolfEntity) e;
             h = mix(h, (wf.isTamed() ? 0x81L : 0x82L) ^ (wf.isAngry() ? 0x100L : 0L));
             h = mix(h, wf.getCollarColor().getId());
         }
         if (e instanceof net.minecraft.entity.living.mob.passive.animal.tamable.OcelotEntity) {
-            final net.minecraft.entity.living.mob.passive.animal.tamable.OcelotEntity oc = (net.minecraft.entity.living.mob.passive.animal.tamable.OcelotEntity) e;
+            final net.minecraft.entity.living.mob.passive.animal.tamable.OcelotEntity oc =
+                    (net.minecraft.entity.living.mob.passive.animal.tamable.OcelotEntity) e;
             h = mix(h, (long) oc.getVariant() << 4 | (oc.isTamed() ? 1L : 2L));
         }
         if (e instanceof net.minecraft.entity.living.mob.GhastEntity) {
-            h = mix(h, ((net.minecraft.entity.living.mob.GhastEntity) e).isCharging() ? 0x61L : 0x62L);
+            h =
+                    mix(
+                            h,
+                            ((net.minecraft.entity.living.mob.GhastEntity) e).isCharging()
+                                    ? 0x61L
+                                    : 0x62L);
         }
         if (e instanceof net.minecraft.entity.living.mob.passive.animal.SheepEntity) {
-            final net.minecraft.entity.living.mob.passive.animal.SheepEntity sh = (net.minecraft.entity.living.mob.passive.animal.SheepEntity) e;
+            final net.minecraft.entity.living.mob.passive.animal.SheepEntity sh =
+                    (net.minecraft.entity.living.mob.passive.animal.SheepEntity) e;
             h = mix(h, sh.isSheared() ? 0x51L : 0x52L);
             h = mix(h, sh.getColor().getId());
         }
         if (e instanceof net.minecraft.entity.living.mob.passive.animal.PigEntity) {
-            h = mix(h, ((net.minecraft.entity.living.mob.passive.animal.PigEntity) e).isSaddled() ? 0x41L : 0x42L);
+            h =
+                    mix(
+                            h,
+                            ((net.minecraft.entity.living.mob.passive.animal.PigEntity) e)
+                                            .isSaddled()
+                                    ? 0x41L
+                                    : 0x42L);
         }
         if (e instanceof net.minecraft.entity.living.mob.passive.VillagerEntity) {
-            h = mix(h, 0x2000L + ((net.minecraft.entity.living.mob.passive.VillagerEntity) e).getProfession());
+            h =
+                    mix(
+                            h,
+                            0x2000L
+                                    + ((net.minecraft.entity.living.mob.passive.VillagerEntity) e)
+                                            .getProfession());
         }
         if (e instanceof net.minecraft.entity.living.mob.hostile.ZombieEntity) {
-            final net.minecraft.entity.living.mob.hostile.ZombieEntity zb = (net.minecraft.entity.living.mob.hostile.ZombieEntity) e;
+            final net.minecraft.entity.living.mob.hostile.ZombieEntity zb =
+                    (net.minecraft.entity.living.mob.hostile.ZombieEntity) e;
             h = mix(h, (zb.isVillager() ? 0x21L : 0x22L) ^ (zb.isConverting() ? 0x100L : 0L));
         }
         if (e instanceof net.minecraft.entity.living.mob.hostile.GuardianEntity) {
-            h = mix(h, ((net.minecraft.entity.living.mob.hostile.GuardianEntity) e).isElder() ? 0x91L : 0x92L);
+            h =
+                    mix(
+                            h,
+                            ((net.minecraft.entity.living.mob.hostile.GuardianEntity) e).isElder()
+                                    ? 0x91L
+                                    : 0x92L);
         }
         if (e instanceof net.minecraft.entity.living.mob.SlimeEntity) {
             h = mix(h, ((net.minecraft.entity.living.mob.SlimeEntity) e).getSize());
         }
         if (e instanceof net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity) {
-            final net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity hs = (net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity) e;
-            h = mix(h, (long) hs.getType() << 24 | (long) hs.getVariant() << 8 | (hs.isSaddled() ? 1L : 0L) | (hs.hasChest() ? 2L : 0L));
+            final net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity hs =
+                    (net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity) e;
+            h =
+                    mix(
+                            h,
+                            (long) hs.getType() << 24
+                                    | (long) hs.getVariant() << 8
+                                    | (hs.isSaddled() ? 1L : 0L)
+                                    | (hs.hasChest() ? 2L : 0L));
             h = mix(h, hs.getArmor());
         }
         return h == 0L ? 1L : h;
     }
 
-    /** Inputs read by vanilla's render of any living entity: arrows stuck in it and the upside-down flip of a "Dinnerbone"/"Grumm" name. */
+    /**
+     * Inputs read by vanilla's render of any living entity: arrows stuck in it and the upside-down
+     * flip of a "Dinnerbone"/"Grumm" name.
+     */
     static long extras(net.minecraft.entity.living.LivingEntity e, long h) {
         h = mix(h, e.getStuckArrows());
         final String n = e.getName();
@@ -1355,13 +1681,31 @@ public final class Tableau {
         return h;
     }
 
-    public static int beginMob(net.minecraft.entity.living.LivingEntity e, Object model, double x, double y, double z, float pt) {
+    public static int beginMob(
+            net.minecraft.entity.living.LivingEntity e,
+            Object model,
+            double x,
+            double y,
+            double z,
+            float pt) {
         if (inside || capturing) {
             return NONE;
         }
         if (EntityEngine.posable(model) != 2) {
-            return EntityEngine.shadowPosable(model) && e.deathTime == 0 && !e.isOnFire() && !e.isInvisible()
-                    ? shadowOrSkip(e, otherRec(e), x, y, z, pt, e.isBaby() ? 3.0F : 1.0F, EntityEngine.pureKind(model)) : NONE;
+            return EntityEngine.shadowPosable(model)
+                            && e.deathTime == 0
+                            && !e.isOnFire()
+                            && !e.isInvisible()
+                    ? shadowOrSkip(
+                            e,
+                            otherRec(e),
+                            x,
+                            y,
+                            z,
+                            pt,
+                            e.isBaby() ? 3.0F : 1.0F,
+                            EntityEngine.pureKind(model))
+                    : NONE;
         }
         final Rec r = otherRec(e);
         if (strict(r) || e.deathTime != 0 || e.isInvisible() || e.hasVehicle()) {
@@ -1369,49 +1713,73 @@ public final class Tableau {
             return NONE;
         }
         if (e instanceof net.minecraft.entity.living.mob.passive.animal.tamable.WolfEntity) {
-            final net.minecraft.entity.living.mob.passive.animal.tamable.WolfEntity wf = (net.minecraft.entity.living.mob.passive.animal.tamable.WolfEntity) e;
+            final net.minecraft.entity.living.mob.passive.animal.tamable.WolfEntity wf =
+                    (net.minecraft.entity.living.mob.passive.animal.tamable.WolfEntity) e;
             if (wf.isFurWet()) {
                 forget(r);
                 return NONE;
             }
         }
         if (e instanceof net.minecraft.entity.living.mob.IronGolemEntity) {
-            final net.minecraft.entity.living.mob.IronGolemEntity ig = (net.minecraft.entity.living.mob.IronGolemEntity) e;
-            if (ig.handSwingAmount >= 0.01F || ig.prevHandSwingAmount >= 0.01F || ig.getLookingAtVillagerTicks() > 0) {
+            final net.minecraft.entity.living.mob.IronGolemEntity ig =
+                    (net.minecraft.entity.living.mob.IronGolemEntity) e;
+            if (ig.handSwingAmount >= 0.01F
+                    || ig.prevHandSwingAmount >= 0.01F
+                    || ig.getLookingAtVillagerTicks() > 0) {
                 forget(r);
                 return NONE;
             }
         }
-        if (e instanceof net.minecraft.entity.living.mob.hostile.WitchEntity && e.getStackInHand() != null) {
+        if (e instanceof net.minecraft.entity.living.mob.hostile.WitchEntity
+                && e.getStackInHand() != null) {
             forget(r);
             return NONE;
         }
         if (e instanceof net.minecraft.entity.living.mob.hostile.EndermanEntity) {
-            final net.minecraft.entity.living.mob.hostile.EndermanEntity en = (net.minecraft.entity.living.mob.hostile.EndermanEntity) e;
-            if (en.isAngry() || en.getCarriedBlock().getBlock().getMaterial() != net.minecraft.block.material.Material.AIR) {
+            final net.minecraft.entity.living.mob.hostile.EndermanEntity en =
+                    (net.minecraft.entity.living.mob.hostile.EndermanEntity) e;
+            if (en.isAngry()
+                    || en.getCarriedBlock().getBlock().getMaterial()
+                            != net.minecraft.block.material.Material.AIR) {
                 forget(r);
                 return NONE;
             }
         }
         if (e instanceof net.minecraft.entity.living.mob.hostile.CreeperEntity) {
-            final net.minecraft.entity.living.mob.hostile.CreeperEntity cr = (net.minecraft.entity.living.mob.hostile.CreeperEntity) e;
+            final net.minecraft.entity.living.mob.hostile.CreeperEntity cr =
+                    (net.minecraft.entity.living.mob.hostile.CreeperEntity) e;
             if (cr.isCharged() || cr.getFuseTime(pt) != 0.0F) {
                 forget(r);
                 return NONE;
             }
         }
-        if (e instanceof net.minecraft.entity.living.mob.hostile.GuardianEntity && ((net.minecraft.entity.living.mob.hostile.GuardianEntity) e).hasBeamTarget()
-                || e instanceof net.minecraft.entity.living.mob.hostile.boss.WitherEntity && (((net.minecraft.entity.living.mob.hostile.boss.WitherEntity) e).getInvulnerabilityTimer() > 0
-                        || e.getHealth() <= e.getMaxHealth() / 2.0F)
-                || e instanceof net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity && e.rider != null
-                || e instanceof net.minecraft.entity.living.mob.SlimeEntity && (Math.abs(((net.minecraft.entity.living.mob.SlimeEntity) e).stretch) > 1.0E-4F
-                        || Math.abs(((net.minecraft.entity.living.mob.SlimeEntity) e).lastStretch) > 1.0E-4F)) {
+        if (e instanceof net.minecraft.entity.living.mob.hostile.GuardianEntity
+                        && ((net.minecraft.entity.living.mob.hostile.GuardianEntity) e)
+                                .hasBeamTarget()
+                || e instanceof net.minecraft.entity.living.mob.hostile.boss.WitherEntity
+                        && (((net.minecraft.entity.living.mob.hostile.boss.WitherEntity) e)
+                                                .getInvulnerabilityTimer()
+                                        > 0
+                                || e.getHealth() <= e.getMaxHealth() / 2.0F)
+                || e instanceof net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity
+                        && e.rider != null
+                || e instanceof net.minecraft.entity.living.mob.SlimeEntity
+                        && (Math.abs(((net.minecraft.entity.living.mob.SlimeEntity) e).stretch)
+                                        > 1.0E-4F
+                                || Math.abs(
+                                                ((net.minecraft.entity.living.mob.SlimeEntity) e)
+                                                        .lastStretch)
+                                        > 1.0E-4F)) {
             forget(r);
             return NONE;
         }
         final boolean hurt = e.hurtTime != 0;
-        if (e instanceof net.minecraft.entity.living.mob.passive.animal.SheepEntity && ((net.minecraft.entity.living.mob.passive.animal.SheepEntity) e).hasCustomName()
-                && "jeb_".equals(((net.minecraft.entity.living.mob.passive.animal.SheepEntity) e).getCustomName())) {
+        if (e instanceof net.minecraft.entity.living.mob.passive.animal.SheepEntity
+                && ((net.minecraft.entity.living.mob.passive.animal.SheepEntity) e).hasCustomName()
+                && "jeb_"
+                        .equals(
+                                ((net.minecraft.entity.living.mob.passive.animal.SheepEntity) e)
+                                        .getCustomName())) {
             forget(r);
             return NONE;
         }
@@ -1421,7 +1789,11 @@ public final class Tableau {
             pose.aim = ((net.minecraft.entity.living.mob.hostile.SkeletonEntity) e).getType() == 1;
         }
         pose.overlay = hurt ? 0.3F : 0.0F;
-        if (r.lg != null && r.posedReady && r.lgLook == look && EntityEngine.pureKind(model) && ReplayGame.skip(e, x, y, z)) {
+        if (r.lg != null
+                && r.posedReady
+                && r.lgLook == look
+                && EntityEngine.pureKind(model)
+                && ReplayGame.skip(e, x, y, z)) {
             r.liveLu = LegionState.lu;
             r.liveLv = LegionState.lv;
             return REPLAYED;
@@ -1432,19 +1804,26 @@ public final class Tableau {
             r.liveLv = LegionState.lv;
         }
         if (inst < 0 || inst == NONE) {
-            return shadowOrSkip(e, r, x, y, z, pt, e.isBaby() ? 3.0F : 1.0F, EntityEngine.pureKind(model));
+            return shadowOrSkip(
+                    e, r, x, y, z, pt, e.isBaby() ? 3.0F : 1.0F, EntityEngine.pureKind(model));
         }
         return inst;
     }
 
     public static int beginCart(net.minecraft.entity.Entity e, double x, double y, double z) {
-        if (inside || capturing
-                || !(e instanceof net.minecraft.entity.vehicle.MinecartEntity)) {
+        if (inside || capturing || !(e instanceof net.minecraft.entity.vehicle.MinecartEntity)) {
             return NONE;
         }
         final Rec r = otherRec(e);
-        if (e.x != e.prevTickX || e.y != e.prevTickY || e.z != e.prevTickZ || e.yaw != e.prevYaw || e.pitch != e.prevPitch
-                || e.isOnFire() || e.isInvisible() || e.hasVehicle() || e.rider != null) {
+        if (e.x != e.prevTickX
+                || e.y != e.prevTickY
+                || e.z != e.prevTickZ
+                || e.yaw != e.prevYaw
+                || e.pitch != e.prevPitch
+                || e.isOnFire()
+                || e.isInvisible()
+                || e.hasVehicle()
+                || e.rider != null) {
             forget(r);
             return NONE;
         }
@@ -1467,12 +1846,22 @@ public final class Tableau {
     }
 
     private static String hologramWhy(ArmorStandEntity a) {
-        return (a.getStackInHand() != null ? " hand" : "") + (a.getArmor(0) != null || a.getArmor(1) != null || a.getArmor(2) != null || a.getArmor(3) != null ? " armor" : "")
+        return (a.getStackInHand() != null ? " hand" : "")
+                + (a.getArmor(0) != null
+                                || a.getArmor(1) != null
+                                || a.getArmor(2) != null
+                                || a.getArmor(3) != null
+                        ? " armor"
+                        : "")
                 + (a.isCustomNameVisible() ? " named" : "");
     }
 
     private static boolean equipped(ArmorStandEntity a) {
-        return a.getStackInHand() != null || a.getArmor(0) != null || a.getArmor(1) != null || a.getArmor(2) != null || a.getArmor(3) != null;
+        return a.getStackInHand() != null
+                || a.getArmor(0) != null
+                || a.getArmor(1) != null
+                || a.getArmor(2) != null
+                || a.getArmor(3) != null;
     }
 
     public static boolean hologram(net.minecraft.entity.Entity e) {
@@ -1513,7 +1902,8 @@ public final class Tableau {
         if (e.hurtTime != 0 || e.deathTime != 0) {
             return 0L;
         }
-        final boolean settled = e.bodyYaw == e.prevBodyYaw && e.headYaw == e.prevHeadYaw && e.pitch == e.prevPitch;
+        final boolean settled =
+                e.bodyYaw == e.prevBodyYaw && e.headYaw == e.prevHeadYaw && e.pitch == e.prevPitch;
         final boolean invisible = e.isInvisible();
         if (invisible) {
             final Minecraft mc = Minecraft.getInstance();
@@ -1523,9 +1913,17 @@ public final class Tableau {
         }
         r.ench = false;
         long h = 0x7AB1EA5L;
-        h = mix(h, (invisible ? 1 : 0) | (e.isSmall() ? 2 : 0) | (e.isShowArms() ? 4 : 0)
-                | (e.isBasePlateVisible() ? 8 : 0) | (e.isMarker() ? 16 : 0) | (e.hasVehicle() ? 32 : 0)
-                | (e.isBaby() ? 64 : 0) | (e.isOnFire() ? 128 : 0));
+        h =
+                mix(
+                        h,
+                        (invisible ? 1 : 0)
+                                | (e.isSmall() ? 2 : 0)
+                                | (e.isShowArms() ? 4 : 0)
+                                | (e.isBasePlateVisible() ? 8 : 0)
+                                | (e.isMarker() ? 16 : 0)
+                                | (e.hasVehicle() ? 32 : 0)
+                                | (e.isBaby() ? 64 : 0)
+                                | (e.isOnFire() ? 128 : 0));
         h = rot(h, e.getHeadRotation());
         h = rot(h, e.getBodyRotation());
         h = rot(h, e.getLeftArmRotation());
@@ -1567,7 +1965,17 @@ public final class Tableau {
             if (key == 0L || look == 0L && r.ench) {
                 return NONE;
             }
-            final int inst = instanced(e, r, key, x, y, z, null, false, lerpAngle(e.prevBodyYaw, e.bodyYaw, pt));
+            final int inst =
+                    instanced(
+                            e,
+                            r,
+                            key,
+                            x,
+                            y,
+                            z,
+                            null,
+                            false,
+                            lerpAngle(e.prevBodyYaw, e.bodyYaw, pt));
             if (inst >= 0) {
                 return inst;
             }

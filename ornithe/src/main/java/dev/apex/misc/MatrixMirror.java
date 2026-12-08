@@ -2,9 +2,8 @@ package dev.apex.misc;
 
 import dev.apex.Apex;
 import dev.apex.model.ModelBatch;
-import org.lwjgl.opengl.GL11;
-
 import java.nio.FloatBuffer;
+import org.lwjgl.opengl.GL11;
 
 public final class MatrixMirror {
     private MatrixMirror() {}
@@ -29,7 +28,9 @@ public final class MatrixMirror {
         }
     }
 
-    private static final Stk MV = new Stk("modelview", 40, 32768), PJ = new Stk("projection", 8, 16384), TX = new Stk("texture", 10, 32768);
+    private static final Stk MV = new Stk("modelview", 40, 32768),
+            PJ = new Stk("projection", 8, 16384),
+            TX = new Stk("texture", 10, 32768);
     private static int mode = MODELVIEW;
     private static final float[] tmp = new float[16];
     private static boolean perspectiveSeen;
@@ -306,8 +307,10 @@ public final class MatrixMirror {
                     k.known = false;
                     if (++k.strikes >= 3) {
                         k.broken = true;
-                        Apex.LOG.warn("Matrix mirror switched off for the {} matrix: the driver's matrix differs from the "
-                                + "tracked one (raw GL matrix calls outside GlStateManager)", k.name);
+                        Apex.LOG.warn(
+                                "Matrix mirror switched off for the {} matrix: the driver's matrix differs from the "
+                                        + "tracked one (raw GL matrix calls outside GlStateManager)",
+                                k.name);
                     }
                     break;
                 }

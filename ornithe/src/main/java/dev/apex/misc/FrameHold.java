@@ -37,7 +37,10 @@ public final class FrameHold {
     private static int wasted, cooldown;
 
     public static void camera(float[] projection, float[] modelview) {
-        if (projection == null || modelview == null || projection.length < 16 || modelview.length < 16) {
+        if (projection == null
+                || modelview == null
+                || projection.length < 16
+                || modelview.length < 16) {
             return;
         }
         System.arraycopy(projection, 0, proj, 0, 16);
@@ -88,8 +91,13 @@ public final class FrameHold {
         final Minecraft mc = Minecraft.getInstance();
         final RenderTarget rt = mc.getRenderTarget();
         final Entity cam = mc.getCamera();
-        if (matFrame != frameNo || rt == null || rt.frameBufferId <= 0 || cam == null || mc.world == null
-                || !GLX.useFbo() || mc.options.anaglyph) {
+        if (matFrame != frameNo
+                || rt == null
+                || rt.frameBufferId <= 0
+                || cam == null
+                || mc.world == null
+                || !GLX.useFbo()
+                || mc.options.anaglyph) {
             invalidate();
             return;
         }
@@ -116,9 +124,16 @@ public final class FrameHold {
         curPos[2] = cam.prevTickZ + (cam.z - cam.prevTickZ) * tickDelta;
 
         final int epoch = dev.apex.terrain.Terrain.epoch;
-        if (valid && cTick == Apex.tick && cEpoch == epoch && cWorld == mc.world && same(cur, cSig, curPos, cPos)) {
+        if (valid
+                && cTick == Apex.tick
+                && cEpoch == epoch
+                && cWorld == mc.world
+                && same(cur, cSig, curPos, cPos)) {
             reuse = true;
-        } else if (havePrev && cooldown == 0 && prevEpoch == epoch && same(cur, prev, curPos, prevPos)) {
+        } else if (havePrev
+                && cooldown == 0
+                && prevEpoch == epoch
+                && same(cur, prev, curPos, prevPos)) {
             capture = true;
         }
         if (!GATE.frame(reuse || capture)) {
@@ -247,7 +262,10 @@ public final class FrameHold {
             if (check) {
                 FrameLean.clearStale();
                 if (GL11.glGetInteger(36006) != tFbo) {
-                    fail("the world is not drawn into the target it was expected in (" + tFbo + ")");
+                    fail(
+                            "the world is not drawn into the target it was expected in ("
+                                    + tFbo
+                                    + ")");
                     return;
                 }
             }
@@ -296,7 +314,10 @@ public final class FrameHold {
                 checks--;
                 final int err = GL11.glGetError();
                 if (err != 0) {
-                    fail("putting the copy back failed (GL error " + err + "); this one frame has no terrain");
+                    fail(
+                            "putting the copy back failed (GL error "
+                                    + err
+                                    + "); this one frame has no terrain");
                     return;
                 }
             }

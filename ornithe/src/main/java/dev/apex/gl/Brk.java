@@ -16,11 +16,27 @@ public final class Brk {
         GL42.glMemoryBarrier(bits);
     }
 
-    public static void blit(int a, int b, int c, int d, int e, int f, int g, int h, int mask, int filter) {
+    public static void blit(
+            int a, int b, int c, int d, int e, int f, int g, int h, int mask, int filter) {
         GL30.glBlitFramebuffer(a, b, c, d, e, f, g, h, mask, filter);
     }
 
-    public static void copyImage(int a, int b, int c, int d, int e, int f, int g, int h, int i, int j, int k, int l, int m, int n, int o) {
+    public static void copyImage(
+            int a,
+            int b,
+            int c,
+            int d,
+            int e,
+            int f,
+            int g,
+            int h,
+            int i,
+            int j,
+            int k,
+            int l,
+            int m,
+            int n,
+            int o) {
         GL43.glCopyImageSubData(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o);
     }
 

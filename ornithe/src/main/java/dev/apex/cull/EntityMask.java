@@ -1,6 +1,9 @@
 package dev.apex.cull;
 
-/** Occlusion verdict for an entity: the model is culled when nothing sees it, its name tag is still drawn as vanilla draws it (see-through). Not GL. */
+/**
+ * Occlusion verdict for an entity: the model is culled when nothing sees it, its name tag is still
+ * drawn as vanilla draws it (see-through). Not GL.
+ */
 public final class EntityMask {
     private EntityMask() {}
 

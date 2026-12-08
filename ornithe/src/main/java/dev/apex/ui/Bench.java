@@ -3,19 +3,19 @@ package dev.apex.ui;
 import dev.apex.Apex;
 import dev.apex.mc.Renderer;
 import dev.apex.terrain.Terrain;
-import net.minecraft.client.Minecraft;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EnderCrystalEntity;
-
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Arrays;
+import net.minecraft.client.Minecraft;
+import net.minecraft.entity.EnderCrystalEntity;
+import net.minecraft.entity.Entity;
 
 /**
- * {@code /nyxelbench}: flies a stand-in camera along a fixed path for 30 s (10 s turning on the spot, then 20 s straight at 8
- * blocks/s, 6 above the start) and logs fps, frame time p50/p99/worst and terrain GPU time, also appended to
- * {@code config/nyxel-bench.txt}, so two builds can be compared on the same scene. Idle cost: one boolean test per frame.
+ * {@code /nyxelbench}: flies a stand-in camera along a fixed path for 30 s (10 s turning on the
+ * spot, then 20 s straight at 8 blocks/s, 6 above the start) and logs fps, frame time p50/p99/worst
+ * and terrain GPU time, also appended to {@code config/nyxel-bench.txt}, so two builds can be
+ * compared on the same scene. Idle cost: one boolean test per frame.
  */
 public final class Bench {
     private Bench() {}
@@ -30,7 +30,9 @@ public final class Bench {
     private static double sx, sy, sz, yaw0, pitch0;
     private static int n, gpuN;
 
-    /** True when the chat line is one of the measuring commands (it is then not sent to the server). */
+    /**
+     * True when the chat line is one of the measuring commands (it is then not sent to the server).
+     */
     public static boolean command(String line) {
         if (line == null) {
             return false;
@@ -44,7 +46,12 @@ public final class Bench {
             }
             return true;
         }
-        return Shot.command(s) || Diff.command(s) || Parity.command(s) || dev.apex.misc.Scene.command(s) || dev.apex.terrain.TerrainStats.command(s) || dev.apex.misc.HitchLog.command(s)
+        return Shot.command(s)
+                || Diff.command(s)
+                || Parity.command(s)
+                || dev.apex.misc.Scene.command(s)
+                || dev.apex.terrain.TerrainStats.command(s)
+                || dev.apex.misc.HitchLog.command(s)
                 || dev.apex.misc.JoinProbe.command(s);
     }
 
@@ -56,7 +63,8 @@ public final class Bench {
         final Minecraft mc = Minecraft.getInstance();
         final Terrain t = Renderer.terrain();
         if (mc.world == null || mc.player == null || t == null || Shot.busy()) {
-            Apex.LOG.info("bench: needs a loaded world with the terrain engine and no screenshot run");
+            Apex.LOG.info(
+                    "bench: needs a loaded world with the terrain engine and no screenshot run");
             return;
         }
         final Entity p = mc.player;
@@ -75,7 +83,10 @@ public final class Bench {
         t0 = System.nanoTime();
         last = 0L;
         active = true;
-        Apex.LOG.info("bench: started, {} s; terrain GPU timing: {}", (int) TOTAL, t.gpuTimingAvailable() ? "on" : "not available here");
+        Apex.LOG.info(
+                "bench: started, {} s; terrain GPU timing: {}",
+                (int) TOTAL,
+                t.gpuTimingAvailable() ? "on" : "not available here");
     }
 
     private static void pose(double t) {
@@ -150,8 +161,17 @@ public final class Bench {
         for (final float v : f) {
             sum += v;
         }
-        final StringBuilder b = new StringBuilder(String.format("bench build %s: %d frames in %.1f s, %.0f fps, frame ms p50 %.2f p99 %.2f worst %.2f",
-                Apex.BUILD, n, sum / 1000.0, 1000.0 * n / sum, f[n / 2], f[Math.min(n - 1, (int) (n * 0.99))], f[n - 1]));
+        final StringBuilder b =
+                new StringBuilder(
+                        String.format(
+                                "bench build %s: %d frames in %.1f s, %.0f fps, frame ms p50 %.2f p99 %.2f worst %.2f",
+                                Apex.BUILD,
+                                n,
+                                sum / 1000.0,
+                                1000.0 * n / sum,
+                                f[n / 2],
+                                f[Math.min(n - 1, (int) (n * 0.99))],
+                                f[n - 1]));
         if (gpuN > 8) {
             final float[] g = Arrays.copyOf(GPU, gpuN);
             Arrays.sort(g);
@@ -159,8 +179,13 @@ public final class Bench {
             for (final float v : g) {
                 gs += v;
             }
-            b.append(String.format("\nbench terrain GPU ms: avg %.2f p50 %.2f p99 %.2f (%d frames)", gs / gpuN, g[gpuN / 2],
-                    g[Math.min(gpuN - 1, (int) (gpuN * 0.99))], gpuN));
+            b.append(
+                    String.format(
+                            "\nbench terrain GPU ms: avg %.2f p50 %.2f p99 %.2f (%d frames)",
+                            gs / gpuN,
+                            g[gpuN / 2],
+                            g[Math.min(gpuN - 1, (int) (gpuN * 0.99))],
+                            gpuN));
         } else {
             b.append("\nbench terrain GPU ms: not available (needs ARB_query_buffer_object)");
         }

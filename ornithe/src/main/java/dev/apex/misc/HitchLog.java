@@ -1,13 +1,13 @@
 package dev.apex.misc;
 
 import dev.apex.Apex;
-
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
 
 /**
- * {@code /nyxelhitch}: when a frame takes over 2.5x the running average (and 20 ms), logs its time, the client tick part and the GC
- * time since the last frame; what is left was rendering, the swap or the driver. Off: one boolean test per frame and per tick.
+ * {@code /nyxelhitch}: when a frame takes over 2.5x the running average (and 20 ms), logs its time,
+ * the client tick part and the GC time since the last frame; what is left was rendering, the swap
+ * or the driver. Off: one boolean test per frame and per tick.
  */
 public final class HitchLog {
     private HitchLog() {}
@@ -71,8 +71,14 @@ public final class HitchLog {
         ema += (ms - ema) * 0.05;
         if (ms >= 20.0 && ms > typical * 2.5 && lines < MAX_LINES) {
             lines++;
-            Apex.LOG.info(String.format("HITCH %.0f ms (typical %.1f): tick %.1f, gc %d, other %.1f", ms, typical, tick / 1.0e6, gcDelta,
-                    Math.max(0.0, ms - tick / 1.0e6 - gcDelta)));
+            Apex.LOG.info(
+                    String.format(
+                            "HITCH %.0f ms (typical %.1f): tick %.1f, gc %d, other %.1f",
+                            ms,
+                            typical,
+                            tick / 1.0e6,
+                            gcDelta,
+                            Math.max(0.0, ms - tick / 1.0e6 - gcDelta)));
         }
     }
 }

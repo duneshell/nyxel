@@ -14,7 +14,10 @@ public abstract class HitchlessHudMixin {
         Hitchless.tickSnap(t);
     }
 
-    @Inject(method = "render(FJ)V", require = 0, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GameGui;render(F)V"))
+    @Inject(
+            method = "render(FJ)V",
+            require = 0,
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GameGui;render(F)V"))
     private void nyxel$worldDone(float t, long l, CallbackInfo ci) {
         Hitchless.worldDone();
     }

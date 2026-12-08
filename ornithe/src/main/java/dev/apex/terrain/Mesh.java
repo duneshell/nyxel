@@ -35,11 +35,22 @@ public final class Mesh {
     public void push(IntBuffer raw, int vertexCount, int layer) {
         int p = 0;
         for (int q = vertexCount >> 2; q > 0; q--, p += 28) {
-            final float x0 = Float.intBitsToFloat(raw.get(p)), y0 = Float.intBitsToFloat(raw.get(p + 1)), z0 = Float.intBitsToFloat(raw.get(p + 2));
-            final float x1 = Float.intBitsToFloat(raw.get(p + 7)), y1 = Float.intBitsToFloat(raw.get(p + 8)), z1 = Float.intBitsToFloat(raw.get(p + 9));
-            final float x2 = Float.intBitsToFloat(raw.get(p + 14)), y2 = Float.intBitsToFloat(raw.get(p + 15)), z2 = Float.intBitsToFloat(raw.get(p + 16));
-            final float x3 = Float.intBitsToFloat(raw.get(p + 21)), y3 = Float.intBitsToFloat(raw.get(p + 22)), z3 = Float.intBitsToFloat(raw.get(p + 23));
-            final int facing = layer == TRANSLUCENT ? 6 : facing(x2 - x0, y2 - y0, z2 - z0, x3 - x1, y3 - y1, z3 - z1);
+            final float x0 = Float.intBitsToFloat(raw.get(p)),
+                    y0 = Float.intBitsToFloat(raw.get(p + 1)),
+                    z0 = Float.intBitsToFloat(raw.get(p + 2));
+            final float x1 = Float.intBitsToFloat(raw.get(p + 7)),
+                    y1 = Float.intBitsToFloat(raw.get(p + 8)),
+                    z1 = Float.intBitsToFloat(raw.get(p + 9));
+            final float x2 = Float.intBitsToFloat(raw.get(p + 14)),
+                    y2 = Float.intBitsToFloat(raw.get(p + 15)),
+                    z2 = Float.intBitsToFloat(raw.get(p + 16));
+            final float x3 = Float.intBitsToFloat(raw.get(p + 21)),
+                    y3 = Float.intBitsToFloat(raw.get(p + 22)),
+                    z3 = Float.intBitsToFloat(raw.get(p + 23));
+            final int facing =
+                    layer == TRANSLUCENT
+                            ? 6
+                            : facing(x2 - x0, y2 - y0, z2 - z0, x3 - x1, y3 - y1, z3 - z1);
             final int b = layer * FACINGS + facing;
             int[] d = data[b];
             final int at = used[b];
@@ -49,14 +60,24 @@ public final class Mesh {
                 d = data[b] = Arrays.copyOf(d, d.length * 2);
             }
             used[b] = at + WORDS;
-            animMask |= AnimVis.mask(uv(Float.intBitsToFloat(raw.get(p + 4))), uv(Float.intBitsToFloat(raw.get(p + 5))));
+            animMask |=
+                    AnimVis.mask(
+                            uv(Float.intBitsToFloat(raw.get(p + 4))),
+                            uv(Float.intBitsToFloat(raw.get(p + 5))));
             for (int v = 0; v < 4; v++) {
                 final int s = p + v * 7, o = at + v * 4;
                 final int light = raw.get(s + 6);
-                d[o] = enc(Float.intBitsToFloat(raw.get(s))) | enc(Float.intBitsToFloat(raw.get(s + 1))) << 16;
-                d[o + 1] = enc(Float.intBitsToFloat(raw.get(s + 2))) | Math.min(255, light & 0xFFFF) << 16 | Math.min(255, light >>> 16) << 24;
+                d[o] =
+                        enc(Float.intBitsToFloat(raw.get(s)))
+                                | enc(Float.intBitsToFloat(raw.get(s + 1))) << 16;
+                d[o + 1] =
+                        enc(Float.intBitsToFloat(raw.get(s + 2)))
+                                | Math.min(255, light & 0xFFFF) << 16
+                                | Math.min(255, light >>> 16) << 24;
                 d[o + 2] = raw.get(s + 3);
-                d[o + 3] = uv(Float.intBitsToFloat(raw.get(s + 4))) | uv(Float.intBitsToFloat(raw.get(s + 5))) << 16;
+                d[o + 3] =
+                        uv(Float.intBitsToFloat(raw.get(s + 4)))
+                                | uv(Float.intBitsToFloat(raw.get(s + 5))) << 16;
             }
             quads++;
         }
@@ -115,7 +136,12 @@ public final class Mesh {
             final int layer = b / FACINGS, facing = b % FACINGS;
             if (used[b] > 0) {
                 final int[] merged = new int[used[b]];
-                len[b] = layer == TRANSLUCENT ? translucent(data[b], used[b], merged) : facing < 6 ? Merge.merge(data[b], used[b], facing, merged) : opaque(data[b], used[b], merged);
+                len[b] =
+                        layer == TRANSLUCENT
+                                ? translucent(data[b], used[b], merged)
+                                : facing < 6
+                                        ? Merge.merge(data[b], used[b], facing, merged)
+                                        : opaque(data[b], used[b], merged);
                 part[b] = merged;
             } else {
                 part[b] = data[b];
@@ -152,7 +178,8 @@ public final class Mesh {
         if (out.transCount > 1) {
             sort(out.words, out.transFirst * WORDS, out.transCount, camX, camY, camZ);
         }
-        out.transSheet = out.transCount > 0 && sheet(out.words, out.transFirst * WORDS, out.transCount);
+        out.transSheet =
+                out.transCount > 0 && sheet(out.words, out.transFirst * WORDS, out.transCount);
         return out;
     }
 
@@ -180,9 +207,15 @@ public final class Mesh {
         float lo = Float.MAX_VALUE, hi = -Float.MAX_VALUE;
         for (int i = 0; i < n; i++) {
             final int o = at + i * WORDS;
-            final float x0 = (w[o] & 0xFFFF) / SCALE, y0 = (w[o] >>> 16) / SCALE, z0 = (w[o + 1] & 0xFFFF) / SCALE;
-            final float x1 = (w[o + 4] & 0xFFFF) / SCALE - x0, y1 = (w[o + 4] >>> 16) / SCALE - y0, z1 = (w[o + 5] & 0xFFFF) / SCALE - z0;
-            final float x2 = (w[o + 8] & 0xFFFF) / SCALE - x0, y2 = (w[o + 8] >>> 16) / SCALE - y0, z2 = (w[o + 9] & 0xFFFF) / SCALE - z0;
+            final float x0 = (w[o] & 0xFFFF) / SCALE,
+                    y0 = (w[o] >>> 16) / SCALE,
+                    z0 = (w[o + 1] & 0xFFFF) / SCALE;
+            final float x1 = (w[o + 4] & 0xFFFF) / SCALE - x0,
+                    y1 = (w[o + 4] >>> 16) / SCALE - y0,
+                    z1 = (w[o + 5] & 0xFFFF) / SCALE - z0;
+            final float x2 = (w[o + 8] & 0xFFFF) / SCALE - x0,
+                    y2 = (w[o + 8] >>> 16) / SCALE - y0,
+                    z2 = (w[o + 9] & 0xFFFF) / SCALE - z0;
             final float nx = y1 * z2 - z1 * y2, ny = z1 * x2 - x1 * z2, nz = x1 * y2 - y1 * x2;
             final float ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz);
             final int a = ax >= ay && ax >= az ? 0 : ay >= az ? 1 : 2;

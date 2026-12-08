@@ -1,9 +1,9 @@
 package dev.apex.mixin;
 
 import com.mojang.blaze3d.platform.GlStateManager;
-import dev.apex.Apex;
-import dev.apex.ApexConfig;
 import dev.apex.misc.StreamVbo;
+import java.util.IdentityHashMap;
+import java.util.List;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.BakedQuad;
@@ -16,23 +16,24 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.IdentityHashMap;
-import java.util.List;
-
 @Mixin(ItemRenderer.class)
 public abstract class ItemModelListMixin {
 
-    private static final IdentityHashMap<BakedModel, dev.apex.misc.ItemListEntry> MAP = new IdentityHashMap<>();
+    private static final IdentityHashMap<BakedModel, dev.apex.misc.ItemListEntry> MAP =
+            new IdentityHashMap<>();
     private static int misses, hits, seenGen;
     private static boolean compiling, dead;
     private static final int LIMIT = 9216;
 
     @Shadow
-    private void render(BakedModel model, int color, ItemStack stack) {
-    }
+    private void render(BakedModel model, int color, ItemStack stack) {}
 
-    @Inject(method = "render(Lnet/minecraft/client/resource/model/BakedModel;ILnet/minecraft/item/ItemStack;)V",
-            at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(
+            method =
+                    "render(Lnet/minecraft/client/resource/model/BakedModel;ILnet/minecraft/item/ItemStack;)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
     private void apex$list(BakedModel model, int color, ItemStack stack, CallbackInfo ci) {
         if (dev.apex.misc.Tableau.capturing && model != null && !compiling) {
             if (dev.apex.misc.Legion.itemQueue(model, color, stack)) {
@@ -42,7 +43,10 @@ public abstract class ItemModelListMixin {
             }
             return;
         }
-        if (!compiling && model != null && !dev.apex.misc.StillCache.isOpen() && dev.apex.misc.Legion.on()
+        if (!compiling
+                && model != null
+                && !dev.apex.misc.StillCache.isOpen()
+                && dev.apex.misc.Legion.on()
                 && dev.apex.misc.Legion.itemQueue(model, color, stack)) {
             ci.cancel();
             return;
@@ -84,7 +88,10 @@ public abstract class ItemModelListMixin {
         for (int i = 0; i < e.n; i++) {
             if (e.colors[i] == color) {
                 hits++;
-                if ((e.vFirst[i] >= 0) && !dev.apex.misc.StillCache.isOpen() && StreamVbo.compileDepth == 0 && !StreamVbo.suspended) {
+                if ((e.vFirst[i] >= 0)
+                        && !dev.apex.misc.StillCache.isOpen()
+                        && StreamVbo.compileDepth == 0
+                        && !StreamVbo.suspended) {
                     dev.apex.misc.ItemVbo.draw(e.vFirst[i], e.vCount[i]);
                 } else {
                     GlStateManager.callList(e.lists[i]);

@@ -1,6 +1,5 @@
 package dev.apex.mixin;
 
-import dev.apex.ApexConfig;
 import dev.apex.misc.NameCache;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.scoreboard.team.AbstractTeam;
@@ -12,12 +11,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(PlayerEntity.class)
 public abstract class PlayerTeamCacheMixin {
-    @Unique
-    private AbstractTeam apex$team;
-    @Unique
-    private int apex$teamStamp;
+    @Unique private AbstractTeam apex$team;
+    @Unique private int apex$teamStamp;
 
-    @Inject(method = "getScoreboardTeam()Lnet/minecraft/scoreboard/team/AbstractTeam;", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(
+            method = "getScoreboardTeam()Lnet/minecraft/scoreboard/team/AbstractTeam;",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
     private void apex$teamGet(CallbackInfoReturnable<AbstractTeam> cir) {
         if (NameCache.inLabel) {
             final int now = ((net.minecraft.entity.Entity) (Object) this).time;
@@ -27,7 +28,10 @@ public abstract class PlayerTeamCacheMixin {
         }
     }
 
-    @Inject(method = "getScoreboardTeam()Lnet/minecraft/scoreboard/team/AbstractTeam;", at = @At("RETURN"), require = 0)
+    @Inject(
+            method = "getScoreboardTeam()Lnet/minecraft/scoreboard/team/AbstractTeam;",
+            at = @At("RETURN"),
+            require = 0)
     private void apex$teamPut(CallbackInfoReturnable<AbstractTeam> cir) {
         if (NameCache.inLabel) {
             apex$team = cir.getReturnValue();

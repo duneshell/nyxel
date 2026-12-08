@@ -9,21 +9,30 @@ import net.minecraft.client.gui.screen.VideoOptionsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 
 public final class NyxelScreen extends Screen {
-    private static final int ACCENT = 0xFF8E7CFF, INK = 0xFFE9EAF0, DIM = 0xFF8A8FA0, FAINT = 0xFF565B6B, CARD = 0xF014151B, LINE = 0xFF262833;
+    private static final int ACCENT = 0xFF8E7CFF,
+            INK = 0xFFE9EAF0,
+            DIM = 0xFF8A8FA0,
+            FAINT = 0xFF565B6B,
+            CARD = 0xF014151B,
+            LINE = 0xFF262833;
     private static final String[] HEADS = {"Frame", "Engine", "Camera", "World"};
     private static final int[][] GROUPS = {{0, 1, 2}, {3, 4, 12, 13}, {5, 6}, {8, 7, 9, 10, 11}};
     private static final String[] TIPS = {
-            "Its own thread shows a picture at every refresh, so a hitch never freezes the screen. Needs a restart.",
-            "Fills in a frame whenever the game has none ready for the next refresh. Needs Hitchless.",
-            "Times the game in nanoseconds instead of vanilla's whole milliseconds, so everything that moves 20 times a second advances in even steps.",
-            "Chunks are meshed on the GPU. Applies when you leave this screen.",
-            "Draws entity models in one GPU call.",
-            "Field of view changes while sprinting, under speed effects and when drawing a bow.",
-            "The camera tilts when you take damage.",
-            "Draws clouds.", "Draws the sky, sun, moon and stars.", "Draws rain and snow.",
-            "Animates water, lava, fire, portals and other textures.", "Draws particles.",
-            "Other players, mobs and vehicles follow their newest packet with no added delay instead of vanilla's three-tick slide, smoothed between packets.",
-            "Shows ping, packet timing, how well the guesses land and how much is being corrected, top right. Network smoothing tunes itself from the same numbers."};
+        "Its own thread shows a picture at every refresh, so a hitch never freezes the screen. Needs a restart.",
+        "Fills in a frame whenever the game has none ready for the next refresh. Needs Hitchless.",
+        "Times the game in nanoseconds instead of vanilla's whole milliseconds, so everything that moves 20 times a second advances in even steps.",
+        "Chunks are meshed on the GPU. Applies when you leave this screen.",
+        "Draws entity models in one GPU call.",
+        "Field of view changes while sprinting, under speed effects and when drawing a bow.",
+        "The camera tilts when you take damage.",
+        "Draws clouds.",
+        "Draws the sky, sun, moon and stars.",
+        "Draws rain and snow.",
+        "Animates water, lava, fire, portals and other textures.",
+        "Draws particles.",
+        "Other players, mobs and vehicles follow their newest packet with no added delay instead of vanilla's three-tick slide, smoothed between packets.",
+        "Shows ping, packet timing, how well the guesses land and how much is being corrected, top right. Network smoothing tunes itself from the same numbers."
+    };
     private static final float[] ANIM = new float[ApexConfig.KEYS.length];
 
     private final Screen parent;
@@ -104,7 +113,10 @@ public final class NyxelScreen extends Screen {
     }
 
     private boolean hit(String s, int rx, int y, int mx, int my) {
-        return mx >= rx - this.textRenderer.getWidth(s) - 8 && mx < rx && my >= y - 5 && my < y + 13;
+        return mx >= rx - this.textRenderer.getWidth(s) - 8
+                && mx < rx
+                && my >= y - 5
+                && my < y + 13;
     }
 
     private boolean link(String s, int rx, int y, int mx, int my) {
@@ -156,7 +168,10 @@ public final class NyxelScreen extends Screen {
         rowAt(-1, -1, true);
         GuiElement.fill(x + 20, b - 54, r - 20, b - 53, LINE);
         int ty = b - 47;
-        for (final String line : this.textRenderer.split(hover >= 0 ? TIPS[hover] : "Hover a setting to read what it does.", this.w - 40)) {
+        for (final String line :
+                this.textRenderer.split(
+                        hover >= 0 ? TIPS[hover] : "Hover a setting to read what it does.",
+                        this.w - 40)) {
             text(line, x + 20, ty, hover >= 0 ? DIM : FAINT);
             ty += 10;
         }
@@ -171,7 +186,8 @@ public final class NyxelScreen extends Screen {
         my = (int) (my / this.sc);
         final int i = rowAt(mx, my, false), r = this.x0 + this.w, b = this.y0 + 256;
         final boolean done = hit("Done", r - 16, b - 19, mx, my);
-        final boolean video = hit("Video settings", r - 28 - this.textRenderer.getWidth("Done"), b - 19, mx, my);
+        final boolean video =
+                hit("Video settings", r - 28 - this.textRenderer.getWidth("Done"), b - 19, mx, my);
         if (i < 0 && !done && !video) {
             return;
         }
@@ -180,7 +196,8 @@ public final class NyxelScreen extends Screen {
             ApexConfig.toggle(i);
             this.changed = true;
         } else {
-            this.minecraft.openScreen(done ? this.parent : new VideoOptionsScreen(this, this.minecraft.options));
+            this.minecraft.openScreen(
+                    done ? this.parent : new VideoOptionsScreen(this, this.minecraft.options));
         }
     }
 

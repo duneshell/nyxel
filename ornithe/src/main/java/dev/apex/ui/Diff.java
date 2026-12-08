@@ -2,14 +2,14 @@ package dev.apex.ui;
 
 import dev.apex.Apex;
 import dev.apex.ApexConfig;
-
 import java.util.Arrays;
 
 /**
- * {@code /nyxeldiff <key>}: draws the held view with the {@link ApexConfig} toggle {@code key} as it is, then flipped, then as it is
- * again, and compares the pictures. First against third is the noise floor (what moves in the world); a pixel counts when first and
- * second differ there and first and third do not. The setting is put back (and not saved). Saves the two pictures and the difference
- * to {@code config/nyxel-shots}. Nothing runs while idle.
+ * {@code /nyxeldiff <key>}: draws the held view with the {@link ApexConfig} toggle {@code key} as
+ * it is, then flipped, then as it is again, and compares the pictures. First against third is the
+ * noise floor (what moves in the world); a pixel counts when first and second differ there and
+ * first and third do not. The setting is put back (and not saved). Saves the two pictures and the
+ * difference to {@code config/nyxel-shots}. Nothing runs while idle.
  */
 final class Diff {
     private Diff() {}
@@ -72,8 +72,15 @@ final class Diff {
         Shot.save(pic[0], null, stamp + "_a");
         Shot.save(pic[1], null, stamp + "_b");
         Shot.save(pic[0], mark, stamp + "_difference");
-        Apex.LOG.info("diff {}: {}x{}, moving things differ at {} pixels, flipping it at {} more ({} %); saved config/nyxel-shots/{}_*",
-                ApexConfig.KEYS[key], Shot.w, Shot.h, noise, real, String.format("%.3f", 100.0 * real / n), stamp);
+        Apex.LOG.info(
+                "diff {}: {}x{}, moving things differ at {} pixels, flipping it at {} more ({} %); saved config/nyxel-shots/{}_*",
+                ApexConfig.KEYS[key],
+                Shot.w,
+                Shot.h,
+                noise,
+                real,
+                String.format("%.3f", 100.0 * real / n),
+                stamp);
         Shot.release();
         key = -1;
         Arrays.fill(pic, null);

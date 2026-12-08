@@ -1,6 +1,5 @@
 package dev.apex.terrain;
 
-import java.util.Arrays;
 import java.util.HashMap;
 
 final class Merge {
@@ -81,14 +80,28 @@ final class Merge {
                 continue;
             }
             int na = 1;
-            while (na < MAX && take(cell, done, cand, plane[i], ca[i] + na, cb[i], i, kA, kB, orient, false) >= 0) {
+            while (na < MAX
+                    && take(cell, done, cand, plane[i], ca[i] + na, cb[i], i, kA, kB, orient, false)
+                            >= 0) {
                 na++;
             }
             int nb = 1;
             grow:
             while (nb < MAX) {
                 for (int k = 0; k < na; k++) {
-                    if (take(cell, done, cand, plane[i], ca[i] + k, cb[i] + nb, i, kA, kB, orient, false) < 0) {
+                    if (take(
+                                    cell,
+                                    done,
+                                    cand,
+                                    plane[i],
+                                    ca[i] + k,
+                                    cb[i] + nb,
+                                    i,
+                                    kA,
+                                    kB,
+                                    orient,
+                                    false)
+                            < 0) {
                         break grow;
                     }
                 }
@@ -97,7 +110,11 @@ final class Merge {
             for (int y = 0; y < nb; y++) {
                 for (int x = 0; x < na; x++) {
                     if (x != 0 || y != 0) {
-                        done[take(cell, done, cand, plane[i], ca[i] + x, cb[i] + y, i, kA, kB, orient, true)] = true;
+                        done[
+                                        take(
+                                                cell, done, cand, plane[i], ca[i] + x, cb[i] + y, i,
+                                                kA, kB, orient, true)] =
+                                true;
                     }
                 }
             }
@@ -128,14 +145,29 @@ final class Merge {
         return (long) plane << 24 | (long) (a & 0xFFF) << 12 | (b & 0xFFF);
     }
 
-    private static int take(HashMap<Long, Integer> cell, boolean[] done, boolean[] cand, int plane, int a, int b, int seed,
-            long[] kA, long[] kB, int[] orient, boolean get) {
+    private static int take(
+            HashMap<Long, Integer> cell,
+            boolean[] done,
+            boolean[] cand,
+            int plane,
+            int a,
+            int b,
+            int seed,
+            long[] kA,
+            long[] kB,
+            int[] orient,
+            boolean get) {
         final Integer j = cell.get(key(plane, a, b));
         if (j == null) {
             return -1;
         }
         final int k = j;
-        if (!cand[k] || k == seed || (!get && done[k]) || kA[k] != kA[seed] || kB[k] != kB[seed] || orient[k] != orient[seed]) {
+        if (!cand[k]
+                || k == seed
+                || (!get && done[k])
+                || kA[k] != kA[seed]
+                || kB[k] != kB[seed]
+                || orient[k] != orient[seed]) {
             return -1;
         }
         return k;
@@ -192,8 +224,14 @@ final class Merge {
                 }
             }
         }
-        int aLo = Math.min(Math.min(pos[aAxis], pos[3 + aAxis]), Math.min(pos[6 + aAxis], pos[9 + aAxis]));
-        int bLo = Math.min(Math.min(pos[bAxis], pos[3 + bAxis]), Math.min(pos[6 + bAxis], pos[9 + bAxis]));
+        int aLo =
+                Math.min(
+                        Math.min(pos[aAxis], pos[3 + aAxis]),
+                        Math.min(pos[6 + aAxis], pos[9 + aAxis]));
+        int bLo =
+                Math.min(
+                        Math.min(pos[bAxis], pos[3 + bAxis]),
+                        Math.min(pos[6 + bAxis], pos[9 + bAxis]));
         int seen = 0;
         for (int v = 0; v < 4; v++) {
             seen |= 1 << ((pos[v * 3 + aAxis] > aLo ? 1 : 0) | (pos[v * 3 + bAxis] > bLo ? 2 : 0));
@@ -201,15 +239,18 @@ final class Merge {
         if (seen != 15) {
             return false;
         }
-        final int c0 = (pos[aAxis] > aLo ? 1 : 0) | (pos[bAxis] > bLo ? 2 : 0), c2 = (pos[6 + aAxis] > aLo ? 1 : 0) | (pos[6 + bAxis] > bLo ? 2 : 0);
+        final int c0 = (pos[aAxis] > aLo ? 1 : 0) | (pos[bAxis] > bLo ? 2 : 0),
+                c2 = (pos[6 + aAxis] > aLo ? 1 : 0) | (pos[6 + bAxis] > bLo ? 2 : 0);
         return (c0 ^ c2) == 3;
     }
 
-    private static int orientation(int[] w, int o, int[] pos, int aAxis, int bAxis, int aLo, int bLo, int umin, int vmin) {
+    private static int orientation(
+            int[] w, int o, int[] pos, int aAxis, int bAxis, int aLo, int bLo, int umin, int vmin) {
         boolean uA = true, uB = true, vA = true, vB = true;
         for (int v = 0; v < 4; v++) {
             final int ia = pos[v * 3 + aAxis] > aLo ? 1 : 0, ib = pos[v * 3 + bAxis] > bLo ? 1 : 0;
-            final int uh = (w[o + v * 4 + 3] & 0xFFFF) > umin ? 1 : 0, vh = (w[o + v * 4 + 3] >>> 16) > vmin ? 1 : 0;
+            final int uh = (w[o + v * 4 + 3] & 0xFFFF) > umin ? 1 : 0,
+                    vh = (w[o + v * 4 + 3] >>> 16) > vmin ? 1 : 0;
             if (uh != ia) uA = false;
             if (uh != ib) uB = false;
             if (vh != ia) vA = false;
@@ -218,7 +259,8 @@ final class Merge {
         boolean uAr = true, uBr = true, vAr = true, vBr = true;
         for (int v = 0; v < 4; v++) {
             final int ia = pos[v * 3 + aAxis] > aLo ? 1 : 0, ib = pos[v * 3 + bAxis] > bLo ? 1 : 0;
-            final int uh = (w[o + v * 4 + 3] & 0xFFFF) > umin ? 1 : 0, vh = (w[o + v * 4 + 3] >>> 16) > vmin ? 1 : 0;
+            final int uh = (w[o + v * 4 + 3] & 0xFFFF) > umin ? 1 : 0,
+                    vh = (w[o + v * 4 + 3] >>> 16) > vmin ? 1 : 0;
             if (uh != 1 - ia) uAr = false;
             if (uh != 1 - ib) uBr = false;
             if (vh != 1 - ia) vAr = false;

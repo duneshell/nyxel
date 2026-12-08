@@ -1,16 +1,15 @@
 package dev.apex.misc;
 
 import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.Tessellator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.blaze3d.platform.Lighting;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.resource.Identifier;
 
 public final class ExplosionBatch {
-    private ExplosionBatch() {
-    }
+    private ExplosionBatch() {}
 
     private static float[] q = new float[23 * 256];
     private static int n;
@@ -18,10 +17,29 @@ public final class ExplosionBatch {
     private static Identifier location;
     private static TextureManager textures;
 
-    public static void add(VertexFormat fmt, Identifier loc, TextureManager tm,
-                           float x0, float y0, float z0, float x1, float y1, float z1,
-                           float x2, float y2, float z2, float x3, float y3, float z3,
-                           float u0, float u1, float v0, float v1, float r, float g, float b) {
+    public static void add(
+            VertexFormat fmt,
+            Identifier loc,
+            TextureManager tm,
+            float x0,
+            float y0,
+            float z0,
+            float x1,
+            float y1,
+            float z1,
+            float x2,
+            float y2,
+            float z2,
+            float x3,
+            float y3,
+            float z3,
+            float u0,
+            float u1,
+            float v0,
+            float v1,
+            float r,
+            float g,
+            float b) {
         format = fmt;
         location = loc;
         textures = tm;
@@ -30,12 +48,25 @@ public final class ExplosionBatch {
         }
         final float[] a = q;
         int i = n;
-        a[i++] = x0; a[i++] = y0; a[i++] = z0;
-        a[i++] = x1; a[i++] = y1; a[i++] = z1;
-        a[i++] = x2; a[i++] = y2; a[i++] = z2;
-        a[i++] = x3; a[i++] = y3; a[i++] = z3;
-        a[i++] = u0; a[i++] = u1; a[i++] = v0; a[i++] = v1;
-        a[i++] = r; a[i++] = g; a[i++] = b;
+        a[i++] = x0;
+        a[i++] = y0;
+        a[i++] = z0;
+        a[i++] = x1;
+        a[i++] = y1;
+        a[i++] = z1;
+        a[i++] = x2;
+        a[i++] = y2;
+        a[i++] = z2;
+        a[i++] = x3;
+        a[i++] = y3;
+        a[i++] = z3;
+        a[i++] = u0;
+        a[i++] = u1;
+        a[i++] = v0;
+        a[i++] = v1;
+        a[i++] = r;
+        a[i++] = g;
+        a[i++] = b;
         n = i;
     }
 
@@ -65,7 +96,21 @@ public final class ExplosionBatch {
         GlStateManager.enableLighting();
     }
 
-    private static void vert(BufferBuilder bb, float x, float y, float z, float u, float v, float r, float g, float b) {
-        bb.vertex(x, y, z).texture(u, v).color(r, g, b, 1.0F).texture2(0, 240).normal(0.0F, 1.0F, 0.0F).nextVertex();
+    private static void vert(
+            BufferBuilder bb,
+            float x,
+            float y,
+            float z,
+            float u,
+            float v,
+            float r,
+            float g,
+            float b) {
+        bb.vertex(x, y, z)
+                .texture(u, v)
+                .color(r, g, b, 1.0F)
+                .texture2(0, 240)
+                .normal(0.0F, 1.0F, 0.0F)
+                .nextVertex();
     }
 }

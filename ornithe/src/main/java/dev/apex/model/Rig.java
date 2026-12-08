@@ -1,12 +1,11 @@
 package dev.apex.model;
 
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.model.entity.HumanoidModel;
 import net.minecraft.client.render.model.entity.PlayerModel;
 import net.minecraft.entity.Entity;
-
-import java.util.Map;
-import java.util.WeakHashMap;
 
 public final class Rig {
     private Rig() {
@@ -29,11 +28,27 @@ public final class Rig {
             r = new Rig();
             if (m instanceof PlayerModel) {
                 final PlayerModel p = (PlayerModel) m;
-                r.parts = new ModelPart[] {m.head, m.body, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg, m.hat,
-                        p.leftPants, p.rightPants, p.leftSleeve, p.rightSleeve, p.jacket};
+                r.parts =
+                        new ModelPart[] {
+                            m.head,
+                            m.body,
+                            m.rightArm,
+                            m.leftArm,
+                            m.rightLeg,
+                            m.leftLeg,
+                            m.hat,
+                            p.leftPants,
+                            p.rightPants,
+                            p.leftSleeve,
+                            p.rightSleeve,
+                            p.jacket
+                        };
                 r.twin = new int[] {-1, -1, -1, -1, -1, -1, -1, 5, 4, 3, 2, 1};
             } else {
-                r.parts = new ModelPart[] {m.head, m.body, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg, m.hat};
+                r.parts =
+                        new ModelPart[] {
+                            m.head, m.body, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg, m.hat
+                        };
                 r.twin = new int[] {-1, -1, -1, -1, -1, -1, -1};
             }
             boolean ok = true;
@@ -49,7 +64,8 @@ public final class Rig {
         return r.parts == null ? null : r;
     }
 
-    public static boolean render(HumanoidModel m, Entity e, float f, float g, float h, float i, float j, float k) {
+    public static boolean render(
+            HumanoidModel m, Entity e, float f, float g, float h, float i, float j, float k) {
         if ((!ModelBatch.active()) || m.isBaby) {
             return false;
         }
@@ -82,9 +98,12 @@ public final class Rig {
         if (t >= 0 && ang[t * 3] == rx && ang[t * 3 + 1] == ry && ang[t * 3 + 2] == rz) {
             System.arraycopy(R, t * 9, R, o, 9);
         } else {
-            final float cx = rx == 0.0F ? 1.0F : (float) Math.cos(rx), sx = rx == 0.0F ? 0.0F : (float) Math.sin(rx);
-            final float cy = ry == 0.0F ? 1.0F : (float) Math.cos(ry), sy = ry == 0.0F ? 0.0F : (float) Math.sin(ry);
-            final float cz = rz == 0.0F ? 1.0F : (float) Math.cos(rz), sz = rz == 0.0F ? 0.0F : (float) Math.sin(rz);
+            final float cx = rx == 0.0F ? 1.0F : (float) Math.cos(rx),
+                    sx = rx == 0.0F ? 0.0F : (float) Math.sin(rx);
+            final float cy = ry == 0.0F ? 1.0F : (float) Math.cos(ry),
+                    sy = ry == 0.0F ? 0.0F : (float) Math.sin(ry);
+            final float cz = rz == 0.0F ? 1.0F : (float) Math.cos(rz),
+                    sz = rz == 0.0F ? 0.0F : (float) Math.sin(rz);
             R[o] = cz * cy;
             R[o + 1] = cz * sy * sx - sz * cx;
             R[o + 2] = cz * sy * cx + sz * sx;
@@ -98,7 +117,9 @@ public final class Rig {
         ang[n * 3] = rx;
         ang[n * 3 + 1] = ry;
         ang[n * 3 + 2] = rz;
-        final float tx = p.translateX + p.pivotX * k, ty = p.translateY + p.pivotY * k + dy, tz = p.translateZ + p.pivotZ * k;
+        final float tx = p.translateX + p.pivotX * k,
+                ty = p.translateY + p.pivotY * k + dy,
+                tz = p.translateZ + p.pivotZ * k;
         final float px = m[0] * tx + m[4] * ty + m[8] * tz + m[12];
         final float py = m[1] * tx + m[5] * ty + m[9] * tz + m[13];
         final float pz = m[2] * tx + m[6] * ty + m[10] * tz + m[14];

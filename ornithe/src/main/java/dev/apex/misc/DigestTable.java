@@ -44,7 +44,8 @@ public final class DigestTable<R> {
         }
     }
 
-    private final Map<byte[], Task<R>> tasks = Collections.synchronizedMap(new WeakHashMap<byte[], Task<R>>());
+    private final Map<byte[], Task<R>> tasks =
+            Collections.synchronizedMap(new WeakHashMap<byte[], Task<R>>());
     private final Executor executor;
     private final int maxOutstanding;
     private final AtomicInteger inFlight = new AtomicInteger();
@@ -63,16 +64,17 @@ public final class DigestTable<R> {
         this.tasks.put(key, t);
         this.inFlight.incrementAndGet();
         try {
-            this.executor.execute(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        t.run();
-                    } finally {
-                        DigestTable.this.inFlight.decrementAndGet();
-                    }
-                }
-            });
+            this.executor.execute(
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                t.run();
+                            } finally {
+                                DigestTable.this.inFlight.decrementAndGet();
+                            }
+                        }
+                    });
         } catch (RejectedExecutionException e) {
             this.inFlight.decrementAndGet();
             this.tasks.remove(key);
@@ -92,13 +94,14 @@ public final class DigestTable<R> {
             return null;
         }
         switch (t.state.get()) {
-            case DONE: {
-                R r = t.result;
-                if (r != null) {
-                    return r;
+            case DONE:
+                {
+                    R r = t.result;
+                    if (r != null) {
+                        return r;
+                    }
+                    return null;
                 }
-                return null;
-            }
             case FAILED:
                 this.failed.incrementAndGet();
                 return null;
@@ -110,6 +113,11 @@ public final class DigestTable<R> {
         }
     }
 
-    public long failed() { return this.failed.get(); }
-    public int size() { return this.tasks.size(); }
+    public long failed() {
+        return this.failed.get();
+    }
+
+    public int size() {
+        return this.tasks.size();
+    }
 }

@@ -2,8 +2,6 @@ package dev.apex.misc;
 
 import com.sun.management.HotSpotDiagnosticMXBean;
 import com.sun.management.VMOption;
-import dev.apex.Apex;
-
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
 import java.lang.management.MemoryPoolMXBean;
@@ -26,7 +24,8 @@ public final class GcTune {
             }
             bean = ManagementFactory.getPlatformMXBean(HotSpotDiagnosticMXBean.class);
             final VMOption opt = bean.getVMOption("SoftMaxHeapSize");
-            if (opt.getOrigin() != VMOption.Origin.DEFAULT && opt.getOrigin() != VMOption.Origin.ERGONOMIC) {
+            if (opt.getOrigin() != VMOption.Origin.DEFAULT
+                    && opt.getOrigin() != VMOption.Origin.ERGONOMIC) {
                 return;
             }
             max = Runtime.getRuntime().maxMemory();
