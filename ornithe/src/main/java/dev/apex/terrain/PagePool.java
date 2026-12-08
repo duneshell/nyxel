@@ -22,6 +22,15 @@ final class PagePool {
         free.release(page, pages);
     }
 
+    /** Give a page back: held if a copy into it was queued ({@code written}), else free at once. */
+    void abandon(int page, int pages, boolean written, int frame, long fence) {
+        if (written) {
+            hold(page, pages, frame, fence);
+        } else {
+            drop(page, pages);
+        }
+    }
+
     void reap(int frame, int limboFrames, LongPredicate fencePassed) {
         for (int i = limbo.size() - 1; i >= 0; i--) {
             final long[] l = limbo.get(i);

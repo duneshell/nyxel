@@ -990,13 +990,13 @@ public final class Terrain {
             final int code = addTwin(s, b);
             if (code == TWIN_FULL) {
                 if (page >= 0) {
-                    arena.discard(page, b.quads);
+                    arena.abandonWritten(page, b.quads);
                 }
                 return false;
             }
             if (code != TWIN_OK) {
                 if (page >= 0) {
-                    arena.discard(page, b.quads);
+                    arena.abandonWritten(page, b.quads);
                 }
                 s.noGpu = true;
                 requeue(s);

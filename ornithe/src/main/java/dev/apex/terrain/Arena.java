@@ -114,6 +114,11 @@ final class Arena {
         pool.drop(page, (count + PAGE_QUADS - 1) / PAGE_QUADS);
     }
 
+    /** Gives back a page whose {@link #write} succeeded: its copy may still be queued, so it is held, not freed. */
+    void abandonWritten(int page, int count) {
+        pool.abandon(page, (count + PAGE_QUADS - 1) / PAGE_QUADS, true, frameNo, FrameFence.on() ? FrameFence.mark() : 0L);
+    }
+
     int[] fragmentation(int[] out) {
         out[0] = free.free();
         out[1] = free.runs();
