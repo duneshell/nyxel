@@ -1,5 +1,9 @@
 name: ci
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
 permissions: { contents: read }
 jobs:
   gate:
@@ -19,7 +23,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - run: git fetch origin main:refs/remotes/origin/main || true
-      - run: tools/gate.sh protected
+      - run: git fetch origin main:refs/remotes/origin/main
+      # Run main's gate, not the PR's own; fall back to the PR copy only while main has none.
+      - run: |
+          if git cat-file -e origin/main:tools/gate.sh 2>/dev/null; then git show origin/main:tools/gate.sh > "$RUNNER_TEMP/gate.sh"; else cp tools/gate.sh "$RUNNER_TEMP/gate.sh"; fi
+          chmod +x "$RUNNER_TEMP/gate.sh"
+          "$RUNNER_TEMP/gate.sh" protected
         env:
           OWNER_APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'owner-approved') && '1' || '' }}
