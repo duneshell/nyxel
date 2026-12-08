@@ -44,7 +44,7 @@ public final class Bench {
             }
             return true;
         }
-        return Shot.command(s) || dev.apex.terrain.TerrainStats.command(s) || dev.apex.misc.HitchLog.command(s)
+        return Shot.command(s) || Diff.command(s) || dev.apex.terrain.TerrainStats.command(s) || dev.apex.misc.HitchLog.command(s)
                 || dev.apex.misc.JoinProbe.command(s);
     }
 
@@ -99,6 +99,7 @@ public final class Bench {
     /** Before the buffer swap, where the picture of the frame is still readable. */
     public static void beforeSwap() {
         Shot.frame();
+        Diff.frame();
     }
 
     /** Once per presented frame. */
