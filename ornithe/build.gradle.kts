@@ -77,6 +77,8 @@ tasks.processResources {
 // After the game's LWJGL 2 jars: both define org.lwjgl.opengl.GL11 and the code uses the LWJGL 2 one.
 tasks.compileJava { classpath = classpath + lwjgl3 }
 
+tasks.named("check") { dependsOn(":spotlessCheck") }
+
 tasks.test {
     useJUnitPlatform()
 }
