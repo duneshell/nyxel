@@ -221,8 +221,16 @@ public final class McHost implements Terrain.Host {
             f.mesh(region, (net.minecraft.block.LiquidBlock) block, x, y, z, -((x >> 4) << 4), -((y >> 4) << 4), -((z >> 4) << 4));
             if (id <= 3000 || (id & 63) == 0) {
                 tess.begin(org.lwjgl.opengl.GL11.GL_QUADS, DefaultVertexFormat.BLOCK);
-                dispatcher.tessellate(state, pos, region, tess);
-                tess.end();
+                boolean ended = false;
+                try {
+                    dispatcher.tessellate(state, pos, region, tess);
+                    tess.end();
+                    ended = true;
+                } finally {
+                    if (!ended) {
+                        SafeDraw.abort(tess::end, tess::clear);
+                    }
+                }
                 final int vc = tess.getVertexCount();
                 final java.nio.IntBuffer ib = tess.getBuffer().asIntBuffer();
                 boolean same = vc == f.vertices;
@@ -268,8 +276,16 @@ public final class McHost implements Terrain.Host {
             return;
         }
         tess.begin(org.lwjgl.opengl.GL11.GL_QUADS, DefaultVertexFormat.BLOCK);
-        dispatcher.tessellate(state, pos, region, tess);
-        tess.end();
+        boolean ended = false;
+        try {
+            dispatcher.tessellate(state, pos, region, tess);
+            tess.end();
+            ended = true;
+        } finally {
+            if (!ended) {
+                SafeDraw.abort(tess::end, tess::clear);
+            }
+        }
         out.push(tess.getBuffer().asIntBuffer(), tess.getVertexCount(), layer);
         tess.clear();
     }
