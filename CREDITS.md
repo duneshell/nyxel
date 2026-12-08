@@ -23,3 +23,5 @@ not consulted for writing it.
 
 - **Pylon** (https://modrinth.com/mod/pylon): provides LWJGL 3 for legacy Minecraft. Nyxel needs it installed but does not
   include or modify it.
+
+- **Pylon** (notdevcody, LGPL-3.0, https://github.com/notdevcody/pylon): the window, input and GL platform layer, imported into `platform/` at v0.3.2.

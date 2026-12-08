@@ -1,3 +1,5 @@
+> **Provenance.** This directory is Pylon (https://github.com/notdevcody/pylon, v0.3.2, commit f0e0b00bc88701ffc97673bfc41ff6d898875e1f), by notdevcody, imported unmodified in the previous commit. It is licensed LGPL-3.0 (`LICENSE.md` here); Nyxel maintains this copy from now on. The rest of this repository is GPL-3.0-or-later. Pylon bundles LWJGL 3.4.3 (`gradle/libs.versions.toml`).
+
 <img alt="Pylon logo" src="src/main/resources/assets/pylon/icon.png" width="128px" />
 
 # Pylon
