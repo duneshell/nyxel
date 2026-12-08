@@ -2,7 +2,6 @@ package dev.apex.mc;
 
 import dev.apex.misc.Legion;
 import dev.apex.misc.MatrixMirror;
-import dev.apex.misc.SectionLod;
 import dev.apex.terrain.Fog;
 import dev.apex.terrain.Terrain;
 import net.minecraft.client.Minecraft;
@@ -109,9 +108,6 @@ public final class Renderer {
         final Terrain t = terrain;
         if (t == null) {
             return;
-        }
-        if (layer == BlockLayer.SOLID) {
-            SectionLod.frame(t, x, y, z, Minecraft.getInstance().options.viewDistance, Legion.frameNo());
         }
         if (!(matricesKept && (layer == BlockLayer.CUTOUT_MIPPED || layer == BlockLayer.CUTOUT))) {
             MatrixMirror.projection(PROJ);

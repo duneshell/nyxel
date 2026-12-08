@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import dev.apex.misc.AoMath;
 import dev.apex.misc.BlockMesh;
-import dev.apex.misc.SectionLod;
 import dev.apex.terrain.GpuClasses;
 import dev.apex.terrain.Mesh;
 import dev.apex.terrain.Terrain;
@@ -300,8 +299,6 @@ public final class McHost implements Terrain.Host {
         FluidMesh.sprites();
         final BlockMesh mesh = BlockMesh.begin(region, minX, minY, minZ);
         final BufferBuilder tess = TESSELLATOR.get();
-        final boolean lod = SectionLod.far(camX, camY, camZ, minX, minY, minZ);
-        int skipped = 0;
         final boolean gpu = out.gpuAllowed && !GameRenderer.anaglyphEnabled;
         int[] cells = null, gpuAt = null;
         int gpuN = 0;
@@ -320,10 +317,6 @@ public final class McHost implements Terrain.Host {
                         }
                         pos.set(x, y, z);
                         final Block block = state.getBlock();
-                        if (lod && SectionLod.small(block)) {
-                            skipped++;
-                            continue;
-                        }
                         if (mesh.enclosed(x - minX, y - minY, z - minZ)) {
                             continue;
                         }
@@ -371,7 +364,6 @@ public final class McHost implements Terrain.Host {
             }
         }
         out.conn = connectivity(region);
-        SectionLod.built(minX, minY, minZ, skipped > 0);
     }
 
     private static final ThreadLocal<boolean[]> OPEN = ThreadLocal.withInitial(() -> new boolean[4096]);
