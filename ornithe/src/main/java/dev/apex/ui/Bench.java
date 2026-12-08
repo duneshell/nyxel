@@ -50,6 +50,7 @@ public final class Bench {
             for (dev.apex.Feature f : dev.apex.Feature.values()) {
                 Apex.LOG.info(f.status());
             }
+            Apex.LOG.info("driver workarounds: {}", dev.apex.Overdrive.status);
             return true;
         }
         return Shot.command(s)
