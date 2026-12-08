@@ -18,6 +18,7 @@ final class Arena {
 
     int quads;
     int vertBuf, vertTex, pageBuf, pageTex;
+    private PagePool pool;
     private Extents free;
     private int pages;
     private final long maxBytes;
@@ -25,7 +26,6 @@ final class Arena {
     private IntBuffer pageStage = Gpu.ints(4096);
     private boolean exhausted;
     private final Staging staging = Staging.supported() ? new Staging() : null;
-    private final ArrayList<long[]> limbo = new ArrayList<>();
     private final ArrayList<long[]> retired = new ArrayList<>();
     private final java.util.concurrent.atomic.AtomicInteger pins = new java.util.concurrent.atomic.AtomicInteger();
 
@@ -41,7 +41,8 @@ final class Arena {
     Arena(long initialBytes, long maxBytes) {
         this.maxBytes = maxBytes;
         this.pages = (int) (initialBytes / PAGE_BYTES);
-        free = new Extents(pages);
+        pool = new PagePool(pages);
+        free = pool.free;
         vertBuf = GL15.glGenBuffers();
         pageBuf = GL15.glGenBuffers();
         vertTex = GL11.glGenTextures();
@@ -79,13 +80,7 @@ final class Arena {
         if (pins.get() > 0) {
             return;
         }
-        for (int i = limbo.size() - 1; i >= 0; i--) {
-            final long[] l = limbo.get(i);
-            if (frame - l[2] >= LIMBO_FRAMES && (l[3] == 0L || FrameFence.passed(l[3]))) {
-                free.release((int) l[0], (int) l[1]);
-                limbo.remove(i);
-            }
-        }
+        pool.reap(frame, LIMBO_FRAMES, FrameFence::passed);
         for (int i = retired.size() - 1; i >= 0; i--) {
             final long[] r = retired.get(i);
             if (frame - r[4] >= LIMBO_FRAMES && (r[5] == 0L || FrameFence.passed(r[5]))) {
@@ -112,11 +107,11 @@ final class Arena {
     }
 
     void release(int page, int count) {
-        limbo.add(new long[] {page, (count + PAGE_QUADS - 1) / PAGE_QUADS, frameNo, FrameFence.on() ? FrameFence.mark() : 0L});
+        pool.hold(page, (count + PAGE_QUADS - 1) / PAGE_QUADS, frameNo, FrameFence.on() ? FrameFence.mark() : 0L);
     }
 
     void discard(int page, int count) {
-        free.release(page, (count + PAGE_QUADS - 1) / PAGE_QUADS);
+        pool.drop(page, (count + PAGE_QUADS - 1) / PAGE_QUADS);
     }
 
     int[] fragmentation(int[] out) {
@@ -161,11 +156,7 @@ final class Arena {
     }
 
     int limboPages() {
-        int n = 0;
-        for (final long[] l : limbo) {
-            n += (int) l[1];
-        }
-        return n;
+        return pool.heldPages();
     }
 
     private boolean grow(int need) {
