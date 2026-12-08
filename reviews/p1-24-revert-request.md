@@ -1,6 +1,6 @@
 # Revert P1.24, plan and fix-list update: review request
 
-Branch `claude/p1-24-revert`, from `main` at a8e5efd. `tools/gate.sh full` result is below. **Not verified:** nothing was launched in game.
+Branch `claude/p1-24-revert`, from `main` at a8e5efd. `tools/gate.sh full`: ok at the branch head. **Not verified:** nothing was launched in game.
 
 | Commit | What |
 |---|---|
