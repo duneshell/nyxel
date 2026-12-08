@@ -87,6 +87,7 @@ public abstract class MinecraftMixin {
     @Inject(method = "updateDisplay", at = @At("RETURN"), require = 0)
     private void apex$afterPresent(CallbackInfo ci) {
         dev.apex.misc.Hitchless.frameSkipped = false;
+        dev.apex.ui.Bench.frame();
         dev.apex.misc.QueryMirror.tick();
         if (dev.apex.gl.FrameFence.on()) {
             dev.apex.gl.FrameFence.limitQueue(100_000_000L, 128, 50_000_000L);
