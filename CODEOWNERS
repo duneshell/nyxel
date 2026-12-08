@@ -1,0 +1,8 @@
+docs/RULES.md @duneshell
+docs/RULES-ENFORCED.md @duneshell
+/tools/ @duneshell
+/.github/ @duneshell
+/.githooks/ @duneshell
+/.claude/ @duneshell
+/analysis/ @duneshell
+/CODEOWNERS @duneshell

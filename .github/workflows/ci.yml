@@ -1,0 +1,33 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+permissions: { contents: read }
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - run: git fetch origin main:refs/remotes/origin/main || true
+      - run: tools/gate.sh full
+        env:
+          OWNER_APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'owner-approved') && '1' || '' }}
+  protected-paths:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: git fetch origin main:refs/remotes/origin/main
+      # Run main's gate, not the PR's own; fall back to the PR copy only while main has none.
+      - run: |
+          if git cat-file -e origin/main:tools/gate.sh 2>/dev/null; then git show origin/main:tools/gate.sh > "$RUNNER_TEMP/gate.sh"; else cp tools/gate.sh "$RUNNER_TEMP/gate.sh"; fi
+          chmod +x "$RUNNER_TEMP/gate.sh"
+          "$RUNNER_TEMP/gate.sh" protected
+        env:
+          OWNER_APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'owner-approved') && '1' || '' }}
