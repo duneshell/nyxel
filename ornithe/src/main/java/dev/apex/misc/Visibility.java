@@ -63,7 +63,7 @@ public final class Visibility {
         if (!dev.apex.mc.Renderer.entityVisible(e)) {
             return false;
         }
-        return e instanceof net.minecraft.client.entity.living.player.LocalClientPlayerEntity || FirstSight.admit(e);
+        return true;
     }
 
     static boolean defaultTest(Entity e, Culler culler, double x, double y, double z) {

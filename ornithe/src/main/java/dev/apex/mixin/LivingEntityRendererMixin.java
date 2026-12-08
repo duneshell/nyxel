@@ -22,23 +22,12 @@ public abstract class LivingEntityRendererMixin {
     public abstract void renderNameTag(LivingEntity e, double x, double y, double z);
 
     @Inject(method = "render(Lnet/minecraft/entity/living/LivingEntity;DDDFF)V", at = @At("HEAD"), cancellable = true)
-    private void apex$firstPlayers(LivingEntity e, double x, double y, double z, float yaw, float pt, CallbackInfo ci) {
-        if (e instanceof net.minecraft.client.entity.living.player.RemoteClientPlayerEntity && !dev.apex.misc.Tableau.admitPlayer(e)) {
-            ci.cancel();
-        }
-    }
-
-    @Inject(method = "render(Lnet/minecraft/entity/living/LivingEntity;DDDFF)V", at = @At("HEAD"), cancellable = true)
     private void apex$hologram(LivingEntity e, double x, double y, double z, float yaw, float pt, CallbackInfo ci) {
         if ((!(e instanceof ArmorStandEntity)) || this.solidRender || !e.isInvisible()) {
             return;
         }
         if (e.getStackInHand() != null || e.getArmor(0) != null || e.getArmor(1) != null || e.getArmor(2) != null
                 || e.getArmor(3) != null || !e.isInvisibleTo(Minecraft.getInstance().player)) {
-            return;
-        }
-        if (!dev.apex.misc.Tableau.admit((ArmorStandEntity) e)) {
-            ci.cancel();
             return;
         }
         this.renderNameTag(e, x, y, z);
@@ -61,10 +50,6 @@ public abstract class LivingEntityRendererMixin {
         }
         final int r = dev.apex.misc.Tableau.begin(stand, x, y, z, pt);
         if (r == dev.apex.misc.Tableau.NONE) {
-            return;
-        }
-        if (r == dev.apex.misc.Tableau.SKIP) {
-            ci.cancel();
             return;
         }
         if (r == dev.apex.misc.Tableau.CAPTURE) {

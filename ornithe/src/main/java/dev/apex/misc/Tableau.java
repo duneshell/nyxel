@@ -30,7 +30,6 @@ public final class Tableau {
         long lgLook, lgUntil;
         int lgBlocked;
         String capKind = "";
-        boolean seen;
         long strictAt;
         boolean strict, posedReady, wantPose, player;
         float expH, expI, expJ, expG, expB, expAmt, expPt, babyMul = 1.0F;
@@ -58,8 +57,6 @@ public final class Tableau {
         boolean capSneak;
     }
 
-    private static final int FIRST_PER_FRAME = 16;
-    private static int firstFrame = -1, firstLeft;
 
     public static final int CAPTURE = 3;
     public static boolean capturing;
@@ -355,9 +352,6 @@ public final class Tableau {
                 && !((dev.apex.mixin.DispatcherSolidAccessor) (Object) disp).apex$solid()) {
             final net.minecraft.client.render.entity.EntityRenderer<net.minecraft.entity.Entity> hr = disp.getRenderer(entity);
             if (hr instanceof net.minecraft.client.render.entity.LivingEntityRenderer) {
-                if (!admit((ArmorStandEntity) entity)) {
-                    return true;
-                }
                 prime(entity);
                 ((net.minecraft.client.render.entity.LivingEntityRenderer<net.minecraft.entity.living.LivingEntity>) (Object) hr).renderNameTag(
                         (net.minecraft.entity.living.LivingEntity) entity, entity.prevTickX + (entity.x - entity.prevTickX) * f - camX,
@@ -400,10 +394,8 @@ public final class Tableau {
                     finish();
                 }
             }
-            if (r != SKIP) {
-                sr.renderNameTag(s, sx, sy, sz);
-                extras(disp, entity, sx, sy, sz, f);
-            }
+            sr.renderNameTag(s, sx, sy, sz);
+            extras(disp, entity, sx, sy, sz, f);
             return true;
         }
         if ((entity instanceof net.minecraft.entity.ItemEntity)
@@ -1440,23 +1432,6 @@ public final class Tableau {
         return r;
     }
 
-    private static boolean admit(Rec r) {
-        if (r.seen) {
-            return true;
-        }
-        final int fr = PlayerLod.frame();
-        if (firstFrame != fr) {
-            firstFrame = fr;
-            firstLeft = Cadence.budget(FIRST_PER_FRAME);
-        }
-        if (firstLeft <= 0) {
-            return false;
-        }
-        firstLeft--;
-        r.seen = true;
-        return true;
-    }
-
     private static String hologramWhy(ArmorStandEntity a) {
         return (a.getStackInHand() != null ? " hand" : "") + (a.getArmor(0) != null || a.getArmor(1) != null || a.getArmor(2) != null || a.getArmor(3) != null ? " armor" : "")
                 + (a.isCustomNameVisible() ? " named" : "");
@@ -1478,44 +1453,7 @@ public final class Tableau {
         return mc.player != null && e.isInvisibleTo(mc.player);
     }
 
-    public static boolean admit(ArmorStandEntity e) {
-        try {
-            final Rec r = held(e);
-            return admit(r);
-        } catch (ClassCastException notHeld) {
-            return true;
-        }
-    }
-
-    private static final int PLAYERS_PER_FRAME = 3;
-    private static final it.unimi.dsi.fastutil.ints.IntOpenHashSet SEEN_PLAYERS = new it.unimi.dsi.fastutil.ints.IntOpenHashSet();
-    private static Object playerWorld;
-    private static int playerFrame = -1, playerLeft;
-
-    public static boolean admitPlayer(net.minecraft.entity.Entity e) {
-        if (e.world != playerWorld) {
-            playerWorld = e.world;
-            SEEN_PLAYERS.clear();
-        }
-        final int id = e.getNetworkId();
-        if (SEEN_PLAYERS.contains(id)) {
-            return true;
-        }
-        final int fr = PlayerLod.frame();
-        if (playerFrame != fr) {
-            playerFrame = fr;
-            playerLeft = Cadence.budget(PLAYERS_PER_FRAME);
-        }
-        if (playerLeft <= 0) {
-            return false;
-        }
-        playerLeft--;
-        SEEN_PLAYERS.add(id);
-        return true;
-    }
-
     public static final int NONE = 0, REPLAYED = 1, RECORDING = 2;
-    public static final int SKIP = 3;
     private static final long M = 0x9E3779B97F4A7C15L;
 
     public static boolean inside;
@@ -1582,9 +1520,6 @@ public final class Tableau {
         stats();
         try {
             final Rec r = held(e);
-            if (!admit(r)) {
-                return SKIP;
-            }
             final int tk = dev.apex.Apex.tick;
             if (r.lookTick != tk || r.lookTick == Integer.MIN_VALUE) {
                 r.lookTick = tk;

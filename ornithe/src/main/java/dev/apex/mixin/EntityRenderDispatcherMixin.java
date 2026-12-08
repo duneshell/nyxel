@@ -20,10 +20,6 @@ public abstract class EntityRenderDispatcherMixin {
             cir.setReturnValue(false);
             return;
         }
-        if (cir.getReturnValueZ() && !(entity instanceof net.minecraft.client.entity.living.player.LocalClientPlayerEntity)
-                && !dev.apex.misc.FirstSight.admit(entity)) {
-            cir.setReturnValue(false);
-        }
     }
 
     @Inject(method = "render(Lnet/minecraft/entity/Entity;DDDFFZ)Z", at = @At("HEAD"), cancellable = true, require = 0)
@@ -56,12 +52,6 @@ public abstract class EntityRenderDispatcherMixin {
     private void apex$firstBegin(Entity entity, double x, double y, double z, float yaw, float tickDelta, boolean b,
                                  CallbackInfoReturnable<Boolean> cir) {
         dev.apex.misc.FirstSight.drawBegin(entity);
-    }
-
-    @Inject(method = "render(Lnet/minecraft/entity/Entity;DDDFFZ)Z", at = @At("RETURN"), require = 0)
-    private void apex$firstEnd(Entity entity, double x, double y, double z, float yaw, float tickDelta, boolean b,
-                               CallbackInfoReturnable<Boolean> cir) {
-        dev.apex.misc.FirstSight.drawEnd(entity);
     }
 
     @org.spongepowered.asm.mixin.Unique
