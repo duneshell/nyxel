@@ -31,7 +31,7 @@ mk; echo 'class T { @Test void a() { assertTrue(x); } }' > ornithe/src/test/T.ja
 mk; echo 'class M { @SuppressWarnings("x") void f() {} }' > ornithe/src/main/M.java; git add -A; git commit -qm x; expect_fail "raised suppression" "$G" ratchet
 mk; printf "tests 1\nsuppress 3\nunstatused 0\n" > analysis/ratchet.txt; git commit -qam x; expect_fail "raised ratchet baseline" "$G" ratchet
 mk; echo 'R6-overwrite 1' > analysis/banned-baseline.txt; git add -A; git commit -qm x; echo 'R6-overwrite 2' > analysis/banned-baseline.txt; expect_fail "raised banned baseline" "$G" ratchet
-mk; echo 'edit' >> docs/RULES.md; git commit -qam x; expect_fail "RULES.md edit without label" env CI=1 "$G" protected
+mk; echo 'edit' >> docs/RULES.md; git commit -qam x; expect_fail "RULES.md edit without label" env -u OWNER_APPROVED CI=1 "$G" protected
 mk; echo 'edit' >> docs/RULES.md; git commit -qam x; expect_pass "RULES.md edit with label" env CI=1 OWNER_APPROVED=1 "$G" protected
 mk; echo 'x' > ornithe/src/main/M.java; git add -A; git commit -qm x; expect_pass "unprotected edit" env CI=1 "$G" protected
 mk; printf '\n## Rule 2: y\n' >> docs/RULES.md; expect_fail "rule without row" "$G" coverage
