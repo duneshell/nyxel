@@ -73,6 +73,20 @@ tasks.test {
     useJUnitPlatform()
 }
 
+// Vanilla oracle: vanilla 1.8.9 and Nyxel run on the same generated inputs, outputs compared exactly. Run: gradlew :ornithe:1.8.9:oracle
+val oracleSet = sourceSets.create("oracle") {
+    compileClasspath += sourceSets.main.get().output + configurations.testCompileClasspath.get()
+    runtimeClasspath += output + compileClasspath + configurations.testRuntimeClasspath.get()
+}
+
+tasks.register<Test>("oracle") {
+    description = "Runs the vanilla oracle tests."
+    group = "verification"
+    testClassesDirs = oracleSet.output.classesDirs
+    classpath = oracleSet.runtimeClasspath
+    useJUnitPlatform()
+}
+
 tasks.named("validateAccessWidener") {
     enabled = false
 }
