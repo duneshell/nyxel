@@ -44,7 +44,7 @@ public final class Bench {
             }
             return true;
         }
-        return Shot.command(s) || Diff.command(s) || dev.apex.terrain.TerrainStats.command(s) || dev.apex.misc.HitchLog.command(s)
+        return Shot.command(s) || Diff.command(s) || Parity.command(s) || dev.apex.terrain.TerrainStats.command(s) || dev.apex.misc.HitchLog.command(s)
                 || dev.apex.misc.JoinProbe.command(s);
     }
 
