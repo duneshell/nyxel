@@ -13,6 +13,7 @@ final class Snapshot {
     int tileCount;
 
     long stamp;
+    int tick;
 
     void clear() {
         for (int i = 0; i < this.entCount; i++) {

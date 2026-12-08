@@ -30,7 +30,6 @@ public final class Tableau {
         long lgLook, lgUntil;
         int lgBlocked;
         String capKind = "";
-        boolean seen;
         long strictAt;
         boolean strict, posedReady, wantPose, player;
         float expH, expI, expJ, expG, expB, expAmt, expPt, babyMul = 1.0F;
@@ -58,8 +57,6 @@ public final class Tableau {
         boolean capSneak;
     }
 
-    private static final int FIRST_PER_FRAME = 16;
-    private static int firstFrame = -1, firstLeft;
 
     public static final int CAPTURE = 3;
     public static boolean capturing;
@@ -276,188 +273,6 @@ public final class Tableau {
             }
             r.lgBlocked = PlayerLod.frame() + 3000;
         }
-    }
-
-    public static int beginPlayer(net.minecraft.entity.living.player.PlayerEntity e, double x, double y, double z, float pt) {
-        if (inside || capturing) {
-            return NONE;
-        }
-        try {
-            final Rec r = held(e);
-            r.player = true;
-            final boolean posed = !strict(r);
-            final boolean sneak = e.isSneaking();
-            int useItem = 0;
-            if (e.isUsingItem()) {
-                final net.minecraft.item.ItemStack held = e.getStackInHand();
-                useItem = held != null && held.getUseAction() == net.minecraft.item.UseAction.BLOCK ? 3 : -1;
-            }
-            if (e.deathTime != 0 || e.isInvisible() || e.isSpectator() || e.hasVehicle()
-                    || useItem < 0 || e.isSleeping() || !posed && (sneak || useItem != 0)
-                    || sneak && capeShown(e)
-                    || e instanceof net.minecraft.client.entity.living.player.LocalClientPlayerEntity
-                            && (sneak || useItem != 0 || e.handSwinging || e.handSwingProgress != 0.0F || e.lastHandSwingProgress != 0.0F)) {
-                forget(r);
-                return shadowOrSkip(e, r, x, y, z, pt, 1.0F, true);
-            }
-            final boolean hurt = e.hurtTime != 0;
-            final boolean moving = e.handSwingAmount != 0.0F || e.prevHandSwingAmount != 0.0F;
-            final boolean swinging = e.handSwinging || e.handSwingProgress != 0.0F || e.lastHandSwingProgress != 0.0F;
-            final boolean turning = e.bodyYaw != e.prevBodyYaw || e.headYaw != e.prevHeadYaw || e.pitch != e.prevPitch;
-            if (!posed) {
-                if (hurt || moving || swinging || turning) {
-                    forget(r);
-                    return shadowOrSkip(e, r, x, y, z, pt, 1.0F, true);
-                }
-            } else if (moving && capeShown(e)) {
-                forget(r);
-                return shadowOrSkip(e, r, x, y, z, pt, 1.0F, true);
-            }
-            final long look = playerLook(e, r, posed);
-            Legion.Pose pose = null;
-            if (posed) {
-                pose = livingPose(e, r, pt, useItem == 3 ? 3 : e.getStackInHand() != null ? 1 : 0, swingOf(e, pt), 1.0F);
-                if (pose == null) {
-                    return NONE;
-                }
-                pose.overlay = hurt ? 0.3F : 0.0F;
-                pose.sneak = sneak;
-                pose.aim = false;
-            }
-            if (posed && r.lg != null && r.posedReady && r.lgLook == look && ReplayGame.skip(e, x, y, z)) {
-                r.liveLu = LegionState.lu;
-                r.liveLv = LegionState.lv;
-                return REPLAYED;
-            }
-            yShift = posed ? (sneak ? -0.125 : 0.0) - (r.capSneak ? -0.125 : 0.0) : 0.0;
-            final int inst = instanced(e, r, look, x, y, z, pose, hurt, Float.NaN);
-            yShift = 0.0;
-            if (inst == CAPTURE) {
-                r.capSneak = sneak;
-            }
-            if (inst == REPLAYED) {
-                r.liveLu = LegionState.lu;
-                r.liveLv = LegionState.lv;
-            }
-            if (inst < 0 || inst == NONE) {
-                return shadowOrSkip(e, r, x, y, z, pt, 1.0F, true);
-            }
-            return inst;
-        } catch (ClassCastException notHeld) {
-            return NONE;
-        }
-    }
-
-    public static boolean lane(net.minecraft.client.render.entity.EntityRenderDispatcher disp, net.minecraft.entity.Entity entity,
-                               float f, double camX, double camY, double camZ) {
-        if ((entity instanceof ArmorStandEntity) && !inside && !capturing && hologram(entity)
-                && disp.textureManager != null && !disp.shouldRenderHitboxes()
-                && !((dev.apex.mixin.DispatcherSolidAccessor) (Object) disp).apex$solid()) {
-            final net.minecraft.client.render.entity.EntityRenderer<net.minecraft.entity.Entity> hr = disp.getRenderer(entity);
-            if (hr instanceof net.minecraft.client.render.entity.LivingEntityRenderer) {
-                if (!admit((ArmorStandEntity) entity)) {
-                    return true;
-                }
-                prime(entity);
-                ((net.minecraft.client.render.entity.LivingEntityRenderer<net.minecraft.entity.living.LivingEntity>) (Object) hr).renderNameTag(
-                        (net.minecraft.entity.living.LivingEntity) entity, entity.prevTickX + (entity.x - entity.prevTickX) * f - camX,
-                        entity.prevTickY + (entity.y - entity.prevTickY) * f - camY, entity.prevTickZ + (entity.z - entity.prevTickZ) * f - camZ);
-                if (entity.isOnFire()) {
-                    extras(disp, entity, entity.prevTickX + (entity.x - entity.prevTickX) * f - camX, entity.prevTickY + (entity.y - entity.prevTickY) * f - camY,
-                            entity.prevTickZ + (entity.z - entity.prevTickZ) * f - camZ, f);
-                }
-                return true;
-            }
-        }
-        if ((entity instanceof ArmorStandEntity) && !inside && !capturing
-                && !(entity.isInvisible() && !equipped((ArmorStandEntity) entity)) && disp.textureManager != null
-                && !((dev.apex.mixin.DispatcherSolidAccessor) (Object) disp).apex$solid()
-                && disp.getRenderer(entity) instanceof net.minecraft.client.render.entity.LivingEntityRenderer) {
-            final net.minecraft.entity.living.LivingEntity s = (net.minecraft.entity.living.LivingEntity) entity;
-            final net.minecraft.client.render.entity.LivingEntityRenderer<net.minecraft.entity.living.LivingEntity> sr =
-                    (net.minecraft.client.render.entity.LivingEntityRenderer<net.minecraft.entity.living.LivingEntity>) (Object) disp.getRenderer(entity);
-            prime(s);
-            final double sx = s.prevTickX + (s.x - s.prevTickX) * f - camX;
-            final double sy = s.prevTickY + (s.y - s.prevTickY) * f - camY;
-            final double sz = s.prevTickZ + (s.z - s.prevTickZ) * f - camZ;
-            final float yaw = s.prevYaw + (s.yaw - s.prevYaw) * f;
-            final int light = s.isOnFire() ? 15728880 : s.getLightLevel(f);
-            lit(light);
-            final int r = begin((ArmorStandEntity) entity, sx, sy, sz, f);
-            if (r == NONE) {
-                return false;
-            }
-            if (r == CAPTURE) {
-                try {
-                    sr.render(s, sx, sy, sz, yaw, f);
-                } finally {
-                    finishCapture();
-                }
-            } else if (r == RECORDING) {
-                try {
-                    sr.render(s, 0.0, 0.0, 0.0, yaw, f);
-                } finally {
-                    finish();
-                }
-            }
-            if (r != SKIP) {
-                sr.renderNameTag(s, sx, sy, sz);
-                extras(disp, entity, sx, sy, sz, f);
-            }
-            return true;
-        }
-        if ((entity instanceof net.minecraft.entity.ItemEntity)
-                && !inside && !capturing && !entity.isInvisible() && disp.textureManager != null
-                && !((dev.apex.mixin.DispatcherSolidAccessor) (Object) disp).apex$solid()
-                && laneItem(disp, (net.minecraft.entity.ItemEntity) entity, f, camX, camY, camZ)) {
-            return true;
-        }
-        if ((!inside) && !capturing && disp.textureManager != null
-                && !((dev.apex.mixin.DispatcherSolidAccessor) (Object) disp).apex$solid()
-                && (laneTnt(disp, entity, f, camX, camY, camZ) || laneRigid(disp, entity, f, camX, camY, camZ))) {
-            return true;
-        }
-        if (inside || capturing || !(entity instanceof net.minecraft.entity.living.LivingEntity)
-                || entity instanceof ArmorStandEntity
-                || disp.textureManager == null
-                || ((dev.apex.mixin.DispatcherSolidAccessor) (Object) disp).apex$solid()) {
-            return false;
-        }
-        final net.minecraft.entity.living.LivingEntity e = (net.minecraft.entity.living.LivingEntity) entity;
-        final boolean player = e instanceof net.minecraft.entity.living.player.PlayerEntity;
-        final net.minecraft.client.render.entity.EntityRenderer<net.minecraft.entity.Entity> rend = disp.getRenderer(e);
-        if (!(rend instanceof net.minecraft.client.render.entity.LivingEntityRenderer)) {
-            return false;
-        }
-        final net.minecraft.client.render.entity.LivingEntityRenderer<net.minecraft.entity.living.LivingEntity> lr =
-                (net.minecraft.client.render.entity.LivingEntityRenderer<net.minecraft.entity.living.LivingEntity>) (Object) rend;
-        prime(e);
-        final double x = e.prevTickX + (e.x - e.prevTickX) * f - camX;
-        final double y = e.prevTickY + (e.y - e.prevTickY) * f - camY;
-        final double z = e.prevTickZ + (e.z - e.prevTickZ) * f - camZ;
-        int light = e.getLightLevel(f);
-        if (e.isOnFire()) {
-            light = 15728880;
-        }
-        lit(light);
-        final int r = player ? beginPlayer((net.minecraft.entity.living.player.PlayerEntity) e, x, y, z, f)
-                : beginMob(e, lr.getModel(), x, y, z, f);
-        if (r == REPLAYED) {
-            lr.renderNameTag(e, x, y, z);
-            extras(disp, e, x, y, z, f);
-            return true;
-        }
-        if (r == CAPTURE) {
-            captureDraw(disp, e, f, x, y, z);
-            return true;
-        }
-        laneNone = e;
-        try {
-            disp.renderSecondPass(e, f);
-        } finally {
-            laneNone = null;
-        }
-        return true;
     }
 
     private static void lit(int light) {
@@ -1218,7 +1033,6 @@ public final class Tableau {
             h = mix(h, Float.floatToRawIntBits(e.pitch));
             h = mix(h, e.time >> 1);
         }
-        h = mix(h, PlayerLod.tier(e));
         if (e instanceof net.minecraft.client.entity.living.player.ClientPlayerEntity) {
             final net.minecraft.client.entity.living.player.ClientPlayerEntity cp = (net.minecraft.client.entity.living.player.ClientPlayerEntity) e;
             h = mix(h, System.identityHashCode(cp.getSkinTextureLocation()));
@@ -1290,147 +1104,6 @@ public final class Tableau {
         return r;
     }
 
-    public static int beginMob(net.minecraft.entity.living.LivingEntity e, Object model, double x, double y, double z, float pt) {
-        if (inside || capturing) {
-            return NONE;
-        }
-        if (EntityEngine.posable(model) != 2) {
-            return EntityEngine.shadowPosable(model) && e.deathTime == 0 && !e.isOnFire() && !e.isInvisible()
-                    ? shadowOrSkip(e, otherRec(e), x, y, z, pt, e.isBaby() ? 3.0F : 1.0F, EntityEngine.pureKind(model)) : NONE;
-        }
-        final Rec r = otherRec(e);
-        if (strict(r) || e.deathTime != 0 || e.isInvisible() || e.hasVehicle()) {
-            forget(r);
-            return NONE;
-        }
-        if (e instanceof net.minecraft.entity.living.mob.passive.animal.tamable.WolfEntity) {
-            final net.minecraft.entity.living.mob.passive.animal.tamable.WolfEntity wf = (net.minecraft.entity.living.mob.passive.animal.tamable.WolfEntity) e;
-            if (wf.isFurWet()) {
-                forget(r);
-                return NONE;
-            }
-        }
-        if (e instanceof net.minecraft.entity.living.mob.IronGolemEntity) {
-            final net.minecraft.entity.living.mob.IronGolemEntity ig = (net.minecraft.entity.living.mob.IronGolemEntity) e;
-            if (ig.handSwingAmount >= 0.01F || ig.prevHandSwingAmount >= 0.01F || ig.getLookingAtVillagerTicks() > 0) {
-                forget(r);
-                return NONE;
-            }
-        }
-        if (e instanceof net.minecraft.entity.living.mob.hostile.WitchEntity && e.getStackInHand() != null) {
-            forget(r);
-            return NONE;
-        }
-        if (e instanceof net.minecraft.entity.living.mob.hostile.EndermanEntity) {
-            final net.minecraft.entity.living.mob.hostile.EndermanEntity en = (net.minecraft.entity.living.mob.hostile.EndermanEntity) e;
-            if (en.isAngry() || en.getCarriedBlock().getBlock().getMaterial() != net.minecraft.block.material.Material.AIR) {
-                forget(r);
-                return NONE;
-            }
-        }
-        if (e instanceof net.minecraft.entity.living.mob.hostile.CreeperEntity) {
-            final net.minecraft.entity.living.mob.hostile.CreeperEntity cr = (net.minecraft.entity.living.mob.hostile.CreeperEntity) e;
-            if (cr.isCharged() || cr.getFuseTime(pt) != 0.0F) {
-                forget(r);
-                return NONE;
-            }
-        }
-        if (e instanceof net.minecraft.entity.living.mob.hostile.GuardianEntity && ((net.minecraft.entity.living.mob.hostile.GuardianEntity) e).hasBeamTarget()
-                || e instanceof net.minecraft.entity.living.mob.hostile.boss.WitherEntity && (((net.minecraft.entity.living.mob.hostile.boss.WitherEntity) e).getInvulnerabilityTimer() > 0
-                        || e.getHealth() <= e.getMaxHealth() / 2.0F)
-                || e instanceof net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity && e.rider != null
-                || e instanceof net.minecraft.entity.living.mob.SlimeEntity && (Math.abs(((net.minecraft.entity.living.mob.SlimeEntity) e).stretch) > 1.0E-4F
-                        || Math.abs(((net.minecraft.entity.living.mob.SlimeEntity) e).lastStretch) > 1.0E-4F)) {
-            forget(r);
-            return NONE;
-        }
-        final boolean hurt = e.hurtTime != 0;
-        r.ench = false;
-        long h = 0x30B5L;
-        h = mix(h, e.getClass().hashCode());
-        h = mix(h, e.isBaby() ? 1L : 2L);
-        h = equipment(e, r, h);
-        if (e instanceof net.minecraft.entity.living.mob.passive.animal.RabbitEntity) {
-            final net.minecraft.entity.living.mob.passive.animal.RabbitEntity rb = (net.minecraft.entity.living.mob.passive.animal.RabbitEntity) e;
-            h = mix(h, rb.getSkin());
-            h = mix(h, String.valueOf(rb.getName()).hashCode());
-        }
-        if (e instanceof net.minecraft.entity.living.mob.hostile.SkeletonEntity) {
-            h = mix(h, ((net.minecraft.entity.living.mob.hostile.SkeletonEntity) e).getType() == 1 ? 0x71L : 0x72L);
-        }
-        if (e instanceof net.minecraft.entity.living.mob.passive.animal.tamable.WolfEntity) {
-            final net.minecraft.entity.living.mob.passive.animal.tamable.WolfEntity wf = (net.minecraft.entity.living.mob.passive.animal.tamable.WolfEntity) e;
-            h = mix(h, (wf.isTamed() ? 0x81L : 0x82L) ^ (wf.isAngry() ? 0x100L : 0L));
-            h = mix(h, wf.getCollarColor().getId());
-        }
-        if (e instanceof net.minecraft.entity.living.mob.passive.animal.tamable.OcelotEntity) {
-            final net.minecraft.entity.living.mob.passive.animal.tamable.OcelotEntity oc = (net.minecraft.entity.living.mob.passive.animal.tamable.OcelotEntity) e;
-            h = mix(h, (long) oc.getVariant() << 4 | (oc.isTamed() ? 1L : 2L));
-        }
-        if (e instanceof net.minecraft.entity.living.mob.GhastEntity) {
-            h = mix(h, ((net.minecraft.entity.living.mob.GhastEntity) e).isCharging() ? 0x61L : 0x62L);
-        }
-        if (e instanceof net.minecraft.entity.living.mob.passive.animal.SheepEntity) {
-            final net.minecraft.entity.living.mob.passive.animal.SheepEntity sh = (net.minecraft.entity.living.mob.passive.animal.SheepEntity) e;
-            if (sh.hasCustomName() && "jeb_".equals(sh.getCustomName())) {
-                forget(r);
-                return NONE;
-            }
-            h = mix(h, sh.isSheared() ? 0x51L : 0x52L);
-            h = mix(h, sh.getColor().getId());
-        }
-        if (e instanceof net.minecraft.entity.living.mob.hostile.GuardianEntity) {
-            h = mix(h, ((net.minecraft.entity.living.mob.hostile.GuardianEntity) e).isElder() ? 0x91L : 0x92L);
-        }
-        if (e instanceof net.minecraft.entity.living.mob.SlimeEntity) {
-            h = mix(h, ((net.minecraft.entity.living.mob.SlimeEntity) e).getSize());
-        }
-        if (e instanceof net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity) {
-            final net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity hs = (net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity) e;
-            h = mix(h, (long) hs.getType() << 24 | (long) hs.getVariant() << 8 | (hs.isSaddled() ? 1L : 0L) | (hs.hasChest() ? 2L : 0L));
-            h = mix(h, hs.getArmor());
-        }
-        final long look = h == 0L ? 1L : h;
-        final Legion.Pose pose = livingPose(e, r, pt, 0, swingOf(e, pt), e.isBaby() ? 3.0F : 1.0F);
-        if (e instanceof net.minecraft.entity.living.mob.hostile.SkeletonEntity) {
-            pose.aim = ((net.minecraft.entity.living.mob.hostile.SkeletonEntity) e).getType() == 1;
-        }
-        pose.overlay = hurt ? 0.3F : 0.0F;
-        if (r.lg != null && r.posedReady && r.lgLook == look && EntityEngine.pureKind(model) && ReplayGame.skip(e, x, y, z)) {
-            r.liveLu = LegionState.lu;
-            r.liveLv = LegionState.lv;
-            return REPLAYED;
-        }
-        final int inst = instanced(e, r, look, x, y, z, pose, hurt, Float.NaN);
-        if (inst == REPLAYED) {
-            r.liveLu = LegionState.lu;
-            r.liveLv = LegionState.lv;
-        }
-        if (inst < 0 || inst == NONE) {
-            return shadowOrSkip(e, r, x, y, z, pt, e.isBaby() ? 3.0F : 1.0F, EntityEngine.pureKind(model));
-        }
-        return inst;
-    }
-
-    public static int beginCart(net.minecraft.entity.Entity e, double x, double y, double z) {
-        if (inside || capturing
-                || !(e instanceof net.minecraft.entity.vehicle.MinecartEntity)) {
-            return NONE;
-        }
-        final Rec r = otherRec(e);
-        if (e.x != e.prevTickX || e.y != e.prevTickY || e.z != e.prevTickZ || e.yaw != e.prevYaw || e.pitch != e.prevPitch
-                || e.isOnFire() || e.isInvisible() || e.hasVehicle() || e.rider != null) {
-            forget(r);
-            return NONE;
-        }
-        long h = 0xCA27L;
-        h = mix(h, Float.floatToRawIntBits(e.yaw));
-        h = mix(h, Float.floatToRawIntBits(e.pitch));
-        h = mix(h, e.time >> 3);
-        final int inst = instanced(e, r, h == 0L ? 1L : h, x, y, z, null, false, Float.NaN);
-        return inst >= 0 ? inst : NONE;
-    }
-
     private static Rec held(Object e) {
         final Holder holder = (Holder) e;
         Rec r = (Rec) holder.apex$tableau();
@@ -1439,23 +1112,6 @@ public final class Tableau {
             holder.apex$setTableau(r);
         }
         return r;
-    }
-
-    private static boolean admit(Rec r) {
-        if (r.seen) {
-            return true;
-        }
-        final int fr = PlayerLod.frame();
-        if (firstFrame != fr) {
-            firstFrame = fr;
-            firstLeft = Cadence.budget(FIRST_PER_FRAME);
-        }
-        if (firstLeft <= 0) {
-            return false;
-        }
-        firstLeft--;
-        r.seen = true;
-        return true;
     }
 
     private static String hologramWhy(ArmorStandEntity a) {
@@ -1479,44 +1135,7 @@ public final class Tableau {
         return mc.player != null && e.isInvisibleTo(mc.player);
     }
 
-    public static boolean admit(ArmorStandEntity e) {
-        try {
-            final Rec r = held(e);
-            return admit(r);
-        } catch (ClassCastException notHeld) {
-            return true;
-        }
-    }
-
-    private static final int PLAYERS_PER_FRAME = 3;
-    private static final it.unimi.dsi.fastutil.ints.IntOpenHashSet SEEN_PLAYERS = new it.unimi.dsi.fastutil.ints.IntOpenHashSet();
-    private static Object playerWorld;
-    private static int playerFrame = -1, playerLeft;
-
-    public static boolean admitPlayer(net.minecraft.entity.Entity e) {
-        if (e.world != playerWorld) {
-            playerWorld = e.world;
-            SEEN_PLAYERS.clear();
-        }
-        final int id = e.getNetworkId();
-        if (SEEN_PLAYERS.contains(id)) {
-            return true;
-        }
-        final int fr = PlayerLod.frame();
-        if (playerFrame != fr) {
-            playerFrame = fr;
-            playerLeft = Cadence.budget(PLAYERS_PER_FRAME);
-        }
-        if (playerLeft <= 0) {
-            return false;
-        }
-        playerLeft--;
-        SEEN_PLAYERS.add(id);
-        return true;
-    }
-
     public static final int NONE = 0, REPLAYED = 1, RECORDING = 2;
-    public static final int SKIP = 3;
     private static final long M = 0x9E3779B97F4A7C15L;
 
     public static boolean inside;
@@ -1570,74 +1189,6 @@ public final class Tableau {
         h = mix(h, Float.floatToRawIntBits(e.headYaw));
         h = mix(h, Float.floatToRawIntBits(e.pitch));
         return h == 0L ? 1L : h;
-    }
-
-    public static int begin(ArmorStandEntity e, double x, double y, double z) {
-        return begin(e, x, y, z, 1.0F);
-    }
-
-    public static int begin(ArmorStandEntity e, double x, double y, double z, float pt) {
-        if (inside || capturing) {
-            return NONE;
-        }
-        stats();
-        try {
-            final Rec r = held(e);
-            if (!admit(r)) {
-                return SKIP;
-            }
-            final int tk = dev.apex.Apex.tick;
-            if (r.lookTick != tk || r.lookTick == Integer.MIN_VALUE) {
-                r.lookTick = tk;
-                r.lookVal = look(e, r);
-                r.lookBaseVal = r.lookBase;
-                r.lookEnch = r.ench;
-            }
-            r.ench = r.lookEnch;
-            final long look = r.lookVal;
-            final long key = r.lookBaseVal;
-            if (key == 0L || look == 0L && r.ench) {
-                return NONE;
-            }
-            final int inst = instanced(e, r, key, x, y, z, null, false, lerpAngle(e.prevBodyYaw, e.bodyYaw, pt));
-            if (inst >= 0) {
-                return inst;
-            }
-            if (r.ench) {
-                return NONE;
-            }
-            GlStateManager.bindTexture(0);
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-            final int plan = StillCache.wholePlan(r.entry, key, PlayerLod.frame());
-            if (plan == StillCache.NONE) {
-                return NONE;
-            }
-            final float yawNow = lerpAngle(e.prevBodyYaw, e.bodyYaw, pt);
-            if ((plan == StillCache.REPLAY) && Float.isNaN(r.listYaw)) {
-                return NONE;
-            }
-            GlStateManager.pushMatrix();
-            GlStateManager.translatef((float) x, (float) y, (float) z);
-            if (plan == StillCache.REPLAY) {
-                if (yawNow != r.listYaw) {
-                    GlStateManager.rotatef(r.listYaw - yawNow, 0.0F, 1.0F, 0.0F);
-                }
-                StillCache.wholeReplay(r.entry);
-                GlStateManager.popMatrix();
-                return REPLAYED;
-            }
-            if (!StillCache.wholeRecord(r.entry)) {
-                GlStateManager.popMatrix();
-                return NONE;
-            }
-            r.listYaw = yawNow;
-            current = r;
-            inside = true;
-            return RECORDING;
-        } catch (ClassCastException notHeld) {
-            return NONE;
-        }
     }
 
     public static void finish() {

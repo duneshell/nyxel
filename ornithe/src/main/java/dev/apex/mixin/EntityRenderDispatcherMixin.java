@@ -20,48 +20,12 @@ public abstract class EntityRenderDispatcherMixin {
             cir.setReturnValue(false);
             return;
         }
-        if (cir.getReturnValueZ() && !(entity instanceof net.minecraft.client.entity.living.player.LocalClientPlayerEntity)
-                && !dev.apex.misc.FirstSight.admit(entity)) {
-            cir.setReturnValue(false);
-        }
-    }
-
-    @Inject(method = "render(Lnet/minecraft/entity/Entity;DDDFFZ)Z", at = @At("HEAD"), cancellable = true, require = 0)
-    private void apex$cart(Entity entity, double x, double y, double z, float yaw, float tickDelta, boolean b,
-                           CallbackInfoReturnable<Boolean> cir) {
-        if (!(entity instanceof net.minecraft.entity.vehicle.MinecartEntity)) {
-            return;
-        }
-        final int r = dev.apex.misc.Tableau.beginCart(entity, x, y, z);
-        if (r == dev.apex.misc.Tableau.REPLAYED) {
-            cir.setReturnValue(true);
-        } else if (r == dev.apex.misc.Tableau.CAPTURE) {
-            apex$cartCapture = true;
-        }
-    }
-
-    @org.spongepowered.asm.mixin.Unique
-    private static boolean apex$cartCapture;
-
-    @Inject(method = "render(Lnet/minecraft/entity/Entity;DDDFFZ)Z", at = @At("RETURN"), require = 0)
-    private void apex$cartEnd(Entity entity, double x, double y, double z, float yaw, float tickDelta, boolean b,
-                              CallbackInfoReturnable<Boolean> cir) {
-        if (apex$cartCapture) {
-            apex$cartCapture = false;
-            dev.apex.misc.Tableau.finishCapture();
-        }
     }
 
     @Inject(method = "render(Lnet/minecraft/entity/Entity;DDDFFZ)Z", at = @At("HEAD"), require = 0)
     private void apex$firstBegin(Entity entity, double x, double y, double z, float yaw, float tickDelta, boolean b,
                                  CallbackInfoReturnable<Boolean> cir) {
         dev.apex.misc.FirstSight.drawBegin(entity);
-    }
-
-    @Inject(method = "render(Lnet/minecraft/entity/Entity;DDDFFZ)Z", at = @At("RETURN"), require = 0)
-    private void apex$firstEnd(Entity entity, double x, double y, double z, float yaw, float tickDelta, boolean b,
-                               CallbackInfoReturnable<Boolean> cir) {
-        dev.apex.misc.FirstSight.drawEnd(entity);
     }
 
     @org.spongepowered.asm.mixin.Unique

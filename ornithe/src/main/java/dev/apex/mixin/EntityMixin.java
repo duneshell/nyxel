@@ -62,9 +62,24 @@ public abstract class EntityMixin implements Cullable {
         this.apex$bz = this.apex$nbz;
     }
 
+    @Unique
+    private double apex$tx, apex$ty, apex$tz;
+    @Unique
+    private int apex$tt = -1;
+
+    @Override
+    public void apex$tested(double camX, double camY, double camZ, int tick) {
+        this.apex$tx = camX;
+        this.apex$ty = camY;
+        this.apex$tz = camZ;
+        this.apex$tt = tick;
+    }
+
     @Override
     public boolean apex$isCulled() {
-        return this.apex$culled;
+        final dev.apex.cull.CullEngine c = dev.apex.cull.CullEngine.I;
+        return this.apex$culled && dev.apex.cull.CullTrust.same(this.apex$tx, this.apex$ty, this.apex$tz, this.apex$tt,
+                c.camX(), c.camY(), c.camZ(), dev.apex.Apex.tick);
     }
 
     @Override

@@ -70,7 +70,7 @@ public final class StillCache {
         return false;
     }
 
-    public static boolean layers(Entity e, int tier, float f1, float f2, float f4, float f5) {
+    public static boolean layers(Entity e, float f1, float f2, float f4, float f5) {
         if (failed || !(e instanceof RemoteClientPlayerEntity) || !NpcCheck.isStill(e) || Tableau.capturing) {
             return false;
         }
@@ -89,7 +89,6 @@ public final class StillCache {
         }
         s.lastUse = frame;
         long key = NpcCheck.signature(e);
-        key = key * 31 + tier;
         key = key * 31 + Float.floatToIntBits(f1);
         key = key * 31 + Float.floatToIntBits(f2);
         key = key * 31 + Float.floatToIntBits(f4);

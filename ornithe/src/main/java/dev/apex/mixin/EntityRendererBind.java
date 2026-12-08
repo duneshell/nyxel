@@ -9,4 +9,7 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 public interface EntityRendererBind {
     @Invoker("bindTexture")
     boolean apex$bindTexture(Entity entity);
+
+    @Invoker("renderNameTag")
+    void apex$renderNameTag(Entity entity, double x, double y, double z);
 }

@@ -6,7 +6,8 @@ Source audited: nyxel-source-322.252-min22. Paths are relative to `ornithe/src/m
 ## Status on main (2026-12-08)
 
 - Merged: Stage 0b gates (#2), Stage 0c tests (#3), P0.1-P0.5 + PR.2 + P0.2 step 1 (#4), ratchet tests baseline (#5), P1.3-P1.6 + shader-failure ordering (#6), GPL-3.0-or-later (#7). P1.1 and P1.2 were not reproduced (already fixed in min29).
-- Open next: P1.22-P1.26, then the parity harness, then PR.1-PR.10 (see the plan's "Order of work").
+- On branch `claude/p1-entities` (PR open): P1.22-P1.26, all reproduced. Not verified in game; see `reviews/p1-entities-request.md`.
+- Open next: the parity harness, then PR.1-PR.10 (see the plan's "Order of work").
 
 ## Status after min29 (checked against the min29 source)
 

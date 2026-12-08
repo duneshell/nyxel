@@ -31,7 +31,11 @@ public final class Visibility {
         return r instanceof MobRenderer ? (byte) 2 : (byte) 1;
     }
 
+    /** The entity whose model the last test() hid by occlusion: its name tag is still drawn. */
+    public static Entity tagOnly;
+
     public static boolean test(EntityRenderDispatcher disp, Entity e, Culler culler, double x, double y, double z) {
+        tagOnly = null;
         byte kind;
         if (e instanceof ClientPlayerEntity) {
             kind = 1;
@@ -57,13 +61,13 @@ public final class Visibility {
         if (!defaultTest(e, culler, x, y, z)) {
             return kind == 2 && e instanceof MobEntity && ((MobEntity) e).isLeashed() && disp.shouldRender(e, culler, x, y, z);
         }
-        if (CullEngine.I.isActive() && ((Cullable) (Object) e).apex$isCulled()) {
+        final boolean occluded = CullEngine.I.isActive() && ((Cullable) (Object) e).apex$isCulled()
+                || !dev.apex.mc.Renderer.entityVisible(e);
+        if (dev.apex.cull.EntityMask.verdict(true, occluded) == dev.apex.cull.EntityMask.TAG_ONLY) {
+            tagOnly = e;
             return false;
         }
-        if (!dev.apex.mc.Renderer.entityVisible(e)) {
-            return false;
-        }
-        return e instanceof net.minecraft.client.entity.living.player.LocalClientPlayerEntity || FirstSight.admit(e);
+        return true;
     }
 
     static boolean defaultTest(Entity e, Culler culler, double x, double y, double z) {

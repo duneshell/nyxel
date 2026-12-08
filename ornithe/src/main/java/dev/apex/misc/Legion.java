@@ -655,19 +655,9 @@ public final class Legion {
                         armOk = under(c.data, at, 2, pTmp, cArm, pA, pB, pC);
                     }
                     final long hid = c.hid[q];
-                    final int lod = meshLod[mesh];
-                    boolean far = false;
-                    if (lod >= 0 && ApexConfig.legionLodBlocks > 0) {
-                        final float lx = c.data[at + 9], ly = c.data[at + 10], lz = c.data[at + 11];
-                        final float wx = m[0] * lx + m[3] * ly + m[6] * lz + m[9];
-                        final float wy = m[1] * lx + m[4] * ly + m[7] * lz + m[10];
-                        final float wz = m[2] * lx + m[5] * ly + m[8] * lz + m[11];
-                        final float lim = ApexConfig.legionLodBlocks;
-                        far = wx * wx + wy * wy + wz * wz > lim * lim;
-                    }
                     for (int k = 0; k < parts; k++) {
                         final int o = at + HEAD + k * 12;
-                        if (k < 64 && (hid & (1L << k)) != 0 || far && k >= lod) {
+                        if (k < 64 && (hid & (1L << k)) != 0) {
                             java.util.Arrays.fill(d, o, o + 12, 0.0F);
                         } else {
                             System.arraycopy(pTmp, k * 12, d, o, 12);
@@ -1172,14 +1162,6 @@ public final class Legion {
             r[base + 9] = mvBuf.get(12);
             r[base + 10] = mvBuf.get(13);
             r[base + 11] = mvBuf.get(14);
-            final int lod = meshLod[mesh];
-            if (lod >= 0 && ApexConfig.legionLodBlocks > 0) {
-                final float dx = r[base + 9], dy = r[base + 10], dz = r[base + 11];
-                final float lim = ApexConfig.legionLodBlocks;
-                if (dx * dx + dy * dy + dz * dz > lim * lim) {
-                    java.util.Arrays.fill(r, base + HEAD + lod * 12, base + HEAD + parts * 12, 0.0F);
-                }
-            }
             r[base + 12] = LegionState.lu;
             r[base + 13] = LegionState.lv;
             r[base + 14] = (int) (cl & 0xFFFFFFL);

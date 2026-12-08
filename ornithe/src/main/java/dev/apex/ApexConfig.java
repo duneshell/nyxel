@@ -7,11 +7,6 @@ public final class ApexConfig {
     public static final int cullBudgetMicros = 5000;
     public static final int cullHysteresis = 2;
     public static final double cullMaxSize = 8.0;
-    public static final int npcFull = 20;
-    public static final int npcMid = 48;
-    public static final int crowdFull = 8;
-    public static final int crowdNear = 8;
-    public static final int playerLayerLodDistance = 48;
     public static final int particleMaxDistance = 48;
     public static final int hudHoldFps = 60;
     public static final double loadLevel1Ms = 6.0;
@@ -21,9 +16,7 @@ public final class ApexConfig {
     public static final int gateDepth = 3;
     public static boolean shadowBatch = true;
     public static final double packetBudgetMs = 3.0;
-    public static final int legionLodBlocks = 40;
     public static final int fireworkBudgetMicros = 6000;
-    public static final int playerOverlayLodDistance = 14;
     public static final int animBudgetMicros = 1200;
     public static final int spinMicros = 300;
     public static final int minimizedFps = 4;

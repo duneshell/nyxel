@@ -70,8 +70,6 @@
     "EntityRendererMixin",
     "TextureUtilMixin",
     "DataTrackerMixin",
-    "PlayerRendererMixin",
-    "PlayerModelMixin",
     "EntityNameMixin",
     "PlayerNameMixin",
     "WorldTickMixin",
