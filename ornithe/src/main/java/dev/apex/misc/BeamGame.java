@@ -1,5 +1,11 @@
 package dev.apex.misc;
 
+import org.lwjgl.opengl.GL11C;
+import org.lwjgl.opengl.GL15C;
+import org.lwjgl.opengl.GL20C;
+import org.lwjgl.opengl.GL30C;
+import org.lwjgl.opengl.GL33C;
+import org.lwjgl.opengl.GL45C;
 import dev.apex.Apex;
 
 import java.lang.invoke.MethodHandle;
@@ -14,7 +20,6 @@ public final class BeamGame {
     private static boolean broken, linked;
     private static int prog, vao;
     private static int uIvp, uVp, uCam, uSize, uMode, uFogC, uFogP, uTint, uMaxT, uPix, uAo;
-    private static MethodHandle useProgram, getInteger, isEnabled, enable, disable, depthFunc, depthMask, getBoolean, bindVao, genVao, drawArrays, bindTexUnit, uniformMat4, uniform3f, uniform2f, uniform1i, uniform1f, uniform4f, uniformLoc, createShader, shaderSource, compileShader, getShaderi, shaderLog, createProgram, attachShader, linkProgram, getProgrami, programLog;
     private static final int[] VIEWPORT = new int[4];
     private static final SiteMemo MEMO = new SiteMemo("beam terrain pass", 11);
 
@@ -24,61 +29,32 @@ public final class BeamGame {
 
     private static void link() throws Exception {
         final Class<?> V = void.class, I = int.class, Z = boolean.class, F = float.class, J = long.class;
-        useProgram = h("GL20C", "glUseProgram", V, I);
-        getInteger = h("GL11C", "glGetIntegerv", V, I, int[].class);
-        isEnabled = h("GL11C", "glIsEnabled", Z, I);
-        enable = h("GL11C", "glEnable", V, I);
-        disable = h("GL11C", "glDisable", V, I);
-        depthFunc = h("GL11C", "glDepthFunc", V, I);
-        depthMask = h("GL11C", "glDepthMask", V, Z);
-        getBoolean = h("GL11C", "glGetBoolean", Z, I);
-        bindVao = h("GL30C", "glBindVertexArray", V, I);
-        genVao = h("GL30C", "glGenVertexArrays", I);
-        drawArrays = h("GL11C", "glDrawArrays", V, I, I, I);
-        bindTexUnit = h("GL45C", "glBindTextureUnit", V, I, I);
-        uniformMat4 = h("GL20C", "glUniformMatrix4fv", V, I, Z, float[].class);
-        uniform3f = h("GL20C", "glUniform3f", V, I, F, F, F);
-        uniform2f = h("GL20C", "glUniform2f", V, I, F, F);
-        uniform4f = h("GL20C", "glUniform4f", V, I, F, F, F, F);
-        uniform1i = h("GL20C", "glUniform1i", V, I, I);
-        uniform1f = h("GL20C", "glUniform1f", V, I, F);
-        uniformLoc = h("GL20C", "glGetUniformLocation", I, I, CharSequence.class);
-        createShader = h("GL20C", "glCreateShader", I, I);
-        shaderSource = h("GL20C", "glShaderSource", V, I, CharSequence.class);
-        compileShader = h("GL20C", "glCompileShader", V, I);
-        getShaderi = h("GL20C", "glGetShaderi", I, I, I);
-        shaderLog = h("GL20C", "glGetShaderInfoLog", String.class, I);
-        createProgram = h("GL20C", "glCreateProgram", I);
-        attachShader = h("GL20C", "glAttachShader", V, I, I);
-        linkProgram = h("GL20C", "glLinkProgram", V, I);
-        getProgrami = h("GL20C", "glGetProgrami", I, I, I);
-        programLog = h("GL20C", "glGetProgramInfoLog", String.class, I);
         h("GL32C", "glWaitSync", V, J, I, J);
     }
 
     private static int shader(int type, String src) throws Throwable {
-        final int sh = (int) createShader.invoke(type);
-        shaderSource.invoke(sh, (CharSequence) src);
-        compileShader.invoke(sh);
-        if ((int) getShaderi.invoke(sh, 35713) == 0) {
-            throw new IllegalStateException("beam shader: " + (String) shaderLog.invoke(sh));
+        final int sh = (int) GL20C.glCreateShader(type);
+        GL20C.glShaderSource(sh, (CharSequence) src);
+        GL20C.glCompileShader(sh);
+        if ((int) GL20C.glGetShaderi(sh, 35713) == 0) {
+            throw new IllegalStateException("beam shader: " + (String) GL20C.glGetShaderInfoLog(sh));
         }
         return sh;
     }
 
     private static void build() throws Throwable {
         link();
-        prog = (int) createProgram.invoke();
-        attachShader.invoke(prog, shader(0x8B31, Hitchless.beamVs()));
-        attachShader.invoke(prog, shader(0x8B30, Hitchless.beamFs()));
-        linkProgram.invoke(prog);
-        if ((int) getProgrami.invoke(prog, 35714) == 0) {
-            throw new IllegalStateException("beam program: " + (String) programLog.invoke(prog));
+        prog = (int) GL20C.glCreateProgram();
+        GL20C.glAttachShader(prog, shader(0x8B31, Hitchless.beamVs()));
+        GL20C.glAttachShader(prog, shader(0x8B30, Hitchless.beamFs()));
+        GL20C.glLinkProgram(prog);
+        if ((int) GL20C.glGetProgrami(prog, 35714) == 0) {
+            throw new IllegalStateException("beam program: " + (String) GL20C.glGetProgramInfoLog(prog));
         }
-        useProgram.invoke(prog);
+        GL20C.glUseProgram(prog);
         final String[] samplers = {"ind", "bricks", "mats", "atlas", "lmap", "tG", "tF", "tW"};
         for (int i = 0; i < samplers.length; i++) {
-            uniform1i.invoke(loc(samplers[i]), 8 + i);
+            GL20C.glUniform1i(loc(samplers[i]), 8 + i);
         }
         uIvp = loc("IVP");
         uVp = loc("VP");
@@ -91,13 +67,13 @@ public final class BeamGame {
         uMaxT = loc("maxT");
         uPix = loc("pixA");
         uAo = loc("aoOn");
-        useProgram.invoke(0);
+        GL20C.glUseProgram(0);
         vao = HitchVao.create();
         linked = true;
     }
 
     private static int loc(String n) throws Throwable {
-        return (int) uniformLoc.invoke(prog, (CharSequence) n);
+        return (int) GL20C.glGetUniformLocation(prog, (CharSequence) n);
     }
 
     public static boolean layer(net.minecraft.client.render.block.BlockLayer layer, double cx, double cy, double cz) {
@@ -160,18 +136,18 @@ public final class BeamGame {
             return false;
         }
         if (MEMO.ask()) {
-            getInteger.invoke(0x0BA2, VIEWPORT);
+            GL11C.glGetIntegerv(0x0BA2, VIEWPORT);
             final int[] tmp = new int[1];
-            getInteger.invoke(0x8B8D, tmp);
+            GL11C.glGetIntegerv(0x8B8D, tmp);
             final int p0 = tmp[0];
-            getInteger.invoke(0x85B5, tmp);
+            GL11C.glGetIntegerv(0x85B5, tmp);
             final int v0 = tmp[0];
-            getInteger.invoke(0x0B74, tmp);
+            GL11C.glGetIntegerv(0x0B74, tmp);
             final int f0 = tmp[0];
-            final boolean m0 = (boolean) getBoolean.invoke(0x0B72);
-            final boolean d0 = (boolean) isEnabled.invoke(0x0B71);
-            final boolean b0 = (boolean) isEnabled.invoke(0x0BE2);
-            final boolean c0 = (boolean) isEnabled.invoke(0x0B44);
+            final boolean m0 = (boolean) GL11C.glGetBoolean(0x0B72);
+            final boolean d0 = (boolean) GL11C.glIsEnabled(0x0B71);
+            final boolean b0 = (boolean) GL11C.glIsEnabled(0x0BE2);
+            final boolean c0 = (boolean) GL11C.glIsEnabled(0x0B44);
             for (int i = 0; i < 4; i++) {
                 MEMO.put(i, VIEWPORT[i]);
             }
@@ -201,12 +177,12 @@ public final class BeamGame {
         try {
             final int ox = VoxelWorld.originX(gIdx), oz = VoxelWorld.originZ(gIdx);
             final net.minecraft.client.options.GameOptions o = mc.options;
-            useProgram.invoke(prog);
-            uniformMat4.invoke(uIvp, false, Hitchless.toFp(ivp));
-            uniformMat4.invoke(uVp, false, Hitchless.toFp(vp));
-            uniform3f.invoke(uCam, (float) (cx - ox), (float) cy, (float) (cz - oz));
-            uniform2f.invoke(uSize, (float) w, (float) h);
-            uniform1i.invoke(uMode, 0);
+            GL20C.glUseProgram(prog);
+            GL20C.glUniformMatrix4fv(uIvp, false, Hitchless.toFp(ivp));
+            GL20C.glUniformMatrix4fv(uVp, false, Hitchless.toFp(vp));
+            GL20C.glUniform3f(uCam, (float) (cx - ox), (float) cy, (float) (cz - oz));
+            GL20C.glUniform2f(uSize, (float) w, (float) h);
+            GL20C.glUniform1i(uMode, 0);
             boolean fogOn = false;
             float fs = 0.0F, fe = 1.0F, fr = 0.0F, fg = 0.0F, fb = 0.0F;
             try {
@@ -221,41 +197,41 @@ public final class BeamGame {
             } catch (Throwable ignored) {
                 fogOn = false;
             }
-            uniform4f.invoke(uFogC, fr, fg, fb, 1.0F);
-            uniform3f.invoke(uFogP, fogOn ? 1.0F : 0.0F, fs, fe);
-            uniform2f.invoke(uTint, (float) Math.floorMod(ox, VoxelWorld.WB), (float) Math.floorMod(oz, VoxelWorld.WB));
-            uniform1f.invoke(uMaxT, (float) (Math.max(2, o.viewDistance) * 16 + 8));
-            uniform1f.invoke(uPix, (float) (2.0 / (Math.abs(pj[5]) * h)));
-            uniform1i.invoke(uAo, o.ambientOcclusion > 0 ? 1 : 0);
+            GL20C.glUniform4f(uFogC, fr, fg, fb, 1.0F);
+            GL20C.glUniform3f(uFogP, fogOn ? 1.0F : 0.0F, fs, fe);
+            GL20C.glUniform2f(uTint, (float) Math.floorMod(ox, VoxelWorld.WB), (float) Math.floorMod(oz, VoxelWorld.WB));
+            GL20C.glUniform1f(uMaxT, (float) (Math.max(2, o.viewDistance) * 16 + 8));
+            GL20C.glUniform1f(uPix, (float) (2.0 / (Math.abs(pj[5]) * h)));
+            GL20C.glUniform1i(uAo, o.ambientOcclusion > 0 ? 1 : 0);
             final int[] tex = {gInd, gBricks, gMats, atlas.getGlId(), light.getGlId(), gTG, gTF, gTW};
             for (int i = 0; i < tex.length; i++) {
-                bindTexUnit.invoke(8 + i, tex[i]);
+                GL45C.glBindTextureUnit(8 + i, tex[i]);
             }
-            bindVao.invoke(vao);
-            enable.invoke(0x0B71);
-            depthFunc.invoke(0x0203);
-            depthMask.invoke(true);
-            disable.invoke(0x0BE2);
-            disable.invoke(0x0B44);
-            drawArrays.invoke(4, 0, 3);
+            GL30C.glBindVertexArray(vao);
+            GL11C.glEnable(0x0B71);
+            GL11C.glDepthFunc(0x0203);
+            GL11C.glDepthMask(true);
+            GL11C.glDisable(0x0BE2);
+            GL11C.glDisable(0x0B44);
+            GL11C.glDrawArrays(4, 0, 3);
         } finally {
             for (int i = 0; i < 8; i++) {
-                bindTexUnit.invoke(8 + i, 0);
+                GL45C.glBindTextureUnit(8 + i, 0);
             }
-            bindVao.invoke(oldVao);
-            useProgram.invoke(oldProg);
-            depthFunc.invoke(oldFunc);
-            depthMask.invoke(oldMask);
+            GL30C.glBindVertexArray(oldVao);
+            GL20C.glUseProgram(oldProg);
+            GL11C.glDepthFunc(oldFunc);
+            GL11C.glDepthMask(oldMask);
             if (oldDepth) {
-                enable.invoke(0x0B71);
+                GL11C.glEnable(0x0B71);
             } else {
-                disable.invoke(0x0B71);
+                GL11C.glDisable(0x0B71);
             }
             if (oldBlend) {
-                enable.invoke(0x0BE2);
+                GL11C.glEnable(0x0BE2);
             }
             if (oldCull) {
-                enable.invoke(0x0B44);
+                GL11C.glEnable(0x0B44);
             }
         }
         return true;
@@ -266,7 +242,6 @@ public final class BeamGame {
     private static int[] tq;
     private static int tbuf, tSlot;
     private static java.nio.ByteBuffer tmap;
-    private static MethodHandle queryCounter, queryToBuf;
     private static final boolean[] tBeam = new boolean[TS], tLive = new boolean[TS];
     private static int tFrame;
     private static double beamGpuMs = -1.0, meshGpuMs = -1.0;
@@ -281,16 +256,13 @@ public final class BeamGame {
         tInit = true;
         try {
             final Class<?> V = void.class, I = int.class, J = long.class;
-            final MethodHandle gen = h("GL15C", "glGenQueries", V, int[].class);
-            queryCounter = h("GL33C", "glQueryCounter", V, I, I);
-            queryToBuf = h("GL45C", "glGetQueryBufferObjecti64v", V, I, I, I, J);
             if (createBuffer == null) {
                 createBuffer = h("GL45C", "glCreateBuffers", I);
                 bufferStorage = h("GL45C", "glNamedBufferStorage", V, I, J, I);
                 mapRange = h("GL45C", "glMapNamedBufferRange", java.nio.ByteBuffer.class, I, J, J, I);
             }
             tq = new int[TS * 2];
-            gen.invoke(tq);
+            GL15C.glGenQueries(tq);
             tbuf = (int) createBuffer.invoke();
             final int flags = 0x1 | 0x40 | 0x80;
             bufferStorage.invoke(tbuf, (long) TS * 16L, flags);
@@ -311,7 +283,7 @@ public final class BeamGame {
     }
 
     private static void stamp(int q) throws Throwable {
-        queryCounter.invoke(tq[q], 0x8E28);
+        GL33C.glQueryCounter(tq[q], 0x8E28);
     }
 
     private static void timeBegin() {
@@ -360,8 +332,8 @@ public final class BeamGame {
                     continue;
                 }
                 try {
-                    queryToBuf.invoke(tq[s * 2], tbuf, 0x9194, (long) s * 16L);
-                    queryToBuf.invoke(tq[s * 2 + 1], tbuf, 0x9194, (long) s * 16L + 8L);
+                    GL45C.glGetQueryBufferObjecti64v(tq[s * 2], tbuf, 0x9194, (long) s * 16L);
+                    GL45C.glGetQueryBufferObjecti64v(tq[s * 2 + 1], tbuf, 0x9194, (long) s * 16L + 8L);
                 } catch (Throwable t) {
                     tBroken = true;
                     return;
@@ -441,22 +413,13 @@ public final class BeamGame {
     private static final long[] qMark = new long[4];
     private static final int[] qFrame = new int[4];
     private static int frameNo;
-    private static MethodHandle createTex, storage2D, storage3D, sub2D, sub3D, texParam, bindBuffer, createBuffer, bufferStorage,
-            mapRange, pixelStore;
+    private static MethodHandle createBuffer, bufferStorage, mapRange;
 
     private static void initCopy() throws Throwable {
         final Class<?> V = void.class, I = int.class, J = long.class;
-        createTex = h("GL45C", "glCreateTextures", I, I);
-        storage2D = h("GL45C", "glTextureStorage2D", V, I, I, I, I, I);
-        storage3D = h("GL45C", "glTextureStorage3D", V, I, I, I, I, I, I);
-        sub2D = h("GL45C", "glTextureSubImage2D", V, I, I, I, I, I, I, I, I, J);
-        sub3D = h("GL45C", "glTextureSubImage3D", V, I, I, I, I, I, I, I, I, I, I, J);
-        texParam = h("GL45C", "glTextureParameteri", V, I, I, I);
-        bindBuffer = h("GL15C", "glBindBuffer", V, I, I);
         createBuffer = h("GL45C", "glCreateBuffers", I);
         bufferStorage = h("GL45C", "glNamedBufferStorage", V, I, J, I);
         mapRange = h("GL45C", "glMapNamedBufferRange", java.nio.ByteBuffer.class, I, J, J, I);
-        pixelStore = h("GL11C", "glPixelStorei", V, I, I);
         final int W = VoxelWorld.W, H = VoxelWorld.H;
         gInd = tex3D(0x8236, W, H, W);
         gBricks = tex3D(0x8236, VoxelWorld.BX * 16, VoxelWorld.BY * 16, VoxelWorld.BZ * 16);
@@ -477,18 +440,18 @@ public final class BeamGame {
     }
 
     private static int tex3D(int fmt, int w, int h, int d) throws Throwable {
-        final int t = (int) createTex.invoke(0x806F);
-        storage3D.invoke(t, 1, fmt, w, h, d);
-        texParam.invoke(t, 0x2801, 0x2600);
-        texParam.invoke(t, 0x2800, 0x2600);
+        final int t = (int) GL45C.glCreateTextures(0x806F);
+        GL45C.glTextureStorage3D(t, 1, fmt, w, h, d);
+        GL45C.glTextureParameteri(t, 0x2801, 0x2600);
+        GL45C.glTextureParameteri(t, 0x2800, 0x2600);
         return t;
     }
 
     private static int tex2D(int fmt, int w, int h) throws Throwable {
-        final int t = (int) createTex.invoke(0x0DE1);
-        storage2D.invoke(t, 1, fmt, w, h);
-        texParam.invoke(t, 0x2801, 0x2600);
-        texParam.invoke(t, 0x2800, 0x2600);
+        final int t = (int) GL45C.glCreateTextures(0x0DE1);
+        GL45C.glTextureStorage2D(t, 1, fmt, w, h);
+        GL45C.glTextureParameteri(t, 0x2801, 0x2600);
+        GL45C.glTextureParameteri(t, 0x2800, 0x2600);
         return t;
     }
 
@@ -564,7 +527,7 @@ public final class BeamGame {
                 }
                 ringAt(at).asIntBuffer().put(b.cells);
                 final int bx = b.slot % VoxelWorld.BX, by = b.slot / VoxelWorld.BX % VoxelWorld.BY, bz = b.slot / (VoxelWorld.BX * VoxelWorld.BY);
-                sub3D.invoke(gBricks, 0, bx * 16, by * 16, bz * 16, 16, 16, 16, 0x8D94, 0x1405, at);
+                GL45C.glTextureSubImage3D(gBricks, 0, bx * 16, by * 16, bz * 16, 16, 16, 16, 0x8D94, 0x1405, at);
                 gBrickSeq = b.seq;
             }
             for (int n = 0; n < 64; n++) {
@@ -586,7 +549,7 @@ public final class BeamGame {
                 for (int k = 0; k < 3; k++) {
                     final long o = at + k * 1024L;
                     ringAt(o).asIntBuffer().put(all[k]);
-                    sub2D.invoke(dst[k], 0, xo, zo, 16, 16, 0x1908, 0x1401, o);
+                    GL45C.glTextureSubImage2D(dst[k], 0, xo, zo, 16, 16, 0x1908, 0x1401, o);
                 }
             }
             final int mc = VoxelWorld.matCount;
@@ -598,7 +561,7 @@ public final class BeamGame {
                         bound = bindUnpack();
                     }
                     ringAt(at).asFloatBuffer().put(VoxelWorld.mats, 0, mc * VoxelWorld.MAT_TEXELS * 4);
-                    sub2D.invoke(gMats, 0, 0, 0, VoxelWorld.MAT_TEXELS, mc, 0x1908, 0x1406, at);
+                    GL45C.glTextureSubImage2D(gMats, 0, 0, 0, VoxelWorld.MAT_TEXELS, mc, 0x1908, 0x1406, at);
                     gMatsUp = mc;
                 }
             }
@@ -611,7 +574,7 @@ public final class BeamGame {
                         bound = bindUnpack();
                     }
                     ringAt(at).asIntBuffer().put(idx.ind);
-                    sub3D.invoke(gInd, 0, 0, 0, 0, VoxelWorld.W, VoxelWorld.H, VoxelWorld.W, 0x8D94, 0x1405, at);
+                    GL45C.glTextureSubImage3D(gInd, 0, 0, 0, 0, VoxelWorld.W, VoxelWorld.H, VoxelWorld.W, 0x8D94, 0x1405, at);
                     gIdx = idx;
                     epochOf = VoxelWorld.epoch;
                     wantEpoch = -1;
@@ -620,7 +583,7 @@ public final class BeamGame {
             }
         } finally {
             if (bound) {
-                bindBuffer.invoke(UNPACK, 0);
+                GL15C.glBindBuffer(UNPACK, 0);
             }
             final long mk = dev.apex.gl.FrameFence.mark();
             for (int q = 0; q < 4; q++) {
@@ -639,13 +602,13 @@ public final class BeamGame {
     }
 
     private static boolean bindUnpack() throws Throwable {
-        bindBuffer.invoke(UNPACK, pbo);
-        pixelStore.invoke(0x0CF2, 0);
-        pixelStore.invoke(0x806E, 0);
-        pixelStore.invoke(0x0CF4, 0);
-        pixelStore.invoke(0x0CF3, 0);
-        pixelStore.invoke(0x806D, 0);
-        pixelStore.invoke(0x0CF5, 4);
+        GL15C.glBindBuffer(UNPACK, pbo);
+        GL11C.glPixelStorei(0x0CF2, 0);
+        GL11C.glPixelStorei(0x806E, 0);
+        GL11C.glPixelStorei(0x0CF4, 0);
+        GL11C.glPixelStorei(0x0CF3, 0);
+        GL11C.glPixelStorei(0x806D, 0);
+        GL11C.glPixelStorei(0x0CF5, 4);
         return true;
     }
 }

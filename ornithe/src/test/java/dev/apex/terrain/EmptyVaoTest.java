@@ -35,8 +35,9 @@ class EmptyVaoTest {
                 continue;
             }
             checked++;
-            final boolean ok = src.contains("emptyVao()") || src.contains("glEnableVertexAttribArray(a[0])") || src.contains("new int[] {0, 1, 2, 3, 5, 6}") || src.contains("glEnableClientState(32884)") || src.contains("HitchVao.create()") || src.contains("glEnableVertexAttribArray(0)") || src.contains("enableAttrib.invoke(0)")
-                    || src.contains("enableAttrib.invoke(a)");
+            final boolean ok = src.contains("emptyVao()") || src.contains("HitchVao.create()") || src.contains("glEnableClientState(32884)")
+                    || src.contains("new int[] {0, 1, 2, 3, 5, 6}") || src.matches("(?s).*EnableVertexAttribArray\\((0|a|a\\[0\\])\\).*")
+                    || src.contains("enableAttrib.invoke(0)") || src.contains("enableAttrib.invoke(a)");
             assertTrue(ok, f.getFileName() + " creates a VAO and never enables attribute 0");
         }
         assertTrue(checked >= 4, "scan found " + checked + " files");

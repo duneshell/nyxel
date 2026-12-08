@@ -1,5 +1,10 @@
 package dev.apex.misc;
 
+import org.lwjgl.opengl.GL11C;
+import org.lwjgl.opengl.GL13C;
+import org.lwjgl.opengl.GL14C;
+import org.lwjgl.opengl.GL20C;
+import org.lwjgl.opengl.GL30C;
 import dev.apex.terrain.Fog;
 import dev.apex.terrain.Shaders;
 import dev.apex.terrain.Terrain;
@@ -17,10 +22,6 @@ final class HitchTerrain {
     private static final int TEXTURE0 = 33984, TEXTURE_BUFFER = 35882;
 
     private static boolean linked, broken;
-    private static MethodHandle useProgram, createShader, shaderSource, compileShader, getShaderi, shaderLog, createProgram,
-            attachShader, linkProgram, getProgrami, programLog, uniformLoc, uniform1i, uniform1f, uniform3i, uniform3f, uniform4f,
-            uniform3fv, uniformMat4, genVao, bindVao, activeTexture, bindTexture, multiDraw, enable, disable, depthFunc,
-            depthMask, blendFunc, deleteShader;
 
     private static MethodHandle h(String cls, String name, Class<?> ret, Class<?>... args) throws Exception {
         return MethodHandles.publicLookup().findStatic(Class.forName("org.lwjgl.opengl." + cls), name, MethodType.methodType(ret, args));
@@ -28,36 +29,6 @@ final class HitchTerrain {
 
     private static void link() throws Exception {
         final Class<?> V = void.class, I = int.class, Z = boolean.class, F = float.class;
-        useProgram = h("GL20C", "glUseProgram", V, I);
-        createShader = h("GL20C", "glCreateShader", I, I);
-        shaderSource = h("GL20C", "glShaderSource", V, I, CharSequence.class);
-        compileShader = h("GL20C", "glCompileShader", V, I);
-        getShaderi = h("GL20C", "glGetShaderi", I, I, I);
-        shaderLog = h("GL20C", "glGetShaderInfoLog", String.class, I);
-        deleteShader = h("GL20C", "glDeleteShader", V, I);
-        createProgram = h("GL20C", "glCreateProgram", I);
-        attachShader = h("GL20C", "glAttachShader", V, I, I);
-        linkProgram = h("GL20C", "glLinkProgram", V, I);
-        getProgrami = h("GL20C", "glGetProgrami", I, I, I);
-        programLog = h("GL20C", "glGetProgramInfoLog", String.class, I);
-        uniformLoc = h("GL20C", "glGetUniformLocation", I, I, CharSequence.class);
-        uniform1i = h("GL20C", "glUniform1i", V, I, I);
-        uniform1f = h("GL20C", "glUniform1f", V, I, F);
-        uniform3i = h("GL20C", "glUniform3i", V, I, I, I, I);
-        uniform3f = h("GL20C", "glUniform3f", V, I, F, F, F);
-        uniform4f = h("GL20C", "glUniform4f", V, I, F, F, F, F);
-        uniform3fv = h("GL20C", "glUniform3fv", V, I, float[].class);
-        uniformMat4 = h("GL20C", "glUniformMatrix4fv", V, I, Z, float[].class);
-        genVao = h("GL30C", "glGenVertexArrays", I);
-        bindVao = h("GL30C", "glBindVertexArray", V, I);
-        activeTexture = h("GL13C", "glActiveTexture", V, I);
-        bindTexture = h("GL11C", "glBindTexture", V, I, I);
-        multiDraw = h("GL14C", "glMultiDrawArrays", V, I, int[].class, int[].class);
-        enable = h("GL11C", "glEnable", V, I);
-        disable = h("GL11C", "glDisable", V, I);
-        depthFunc = h("GL11C", "glDepthFunc", V, I);
-        depthMask = h("GL11C", "glDepthMask", V, Z);
-        blendFunc = h("GL14C", "glBlendFuncSeparate", V, I, I, I, I);
     }
 
     private static String vertexSource() {
@@ -79,12 +50,12 @@ final class HitchTerrain {
     private static int uMV, uProj, uCamInt, uCamFrac, uCutoff, uFogMode, uFogColor, uFog, uOpaque, uHoleCount, uHoles;
 
     private static int compile(int type, String src) throws Throwable {
-        final int s = (int) createShader.invoke(type);
-        shaderSource.invoke(s, (CharSequence) src);
-        compileShader.invoke(s);
-        if ((int) getShaderi.invoke(s, 35713) == 0) {
-            final String log = (String) shaderLog.invoke(s);
-            deleteShader.invoke(s);
+        final int s = (int) GL20C.glCreateShader(type);
+        GL20C.glShaderSource(s, (CharSequence) src);
+        GL20C.glCompileShader(s);
+        if ((int) GL20C.glGetShaderi(s, 35713) == 0) {
+            final String log = (String) GL20C.glGetShaderInfoLog(s);
+            GL20C.glDeleteShader(s);
             throw new IllegalStateException("hitch terrain shader: " + log);
         }
         return s;
@@ -92,21 +63,21 @@ final class HitchTerrain {
 
     private static void build() throws Throwable {
         final int vs = compile(35633, vertexSource()), fs = compile(35632, fragmentSource());
-        program = (int) createProgram.invoke();
-        attachShader.invoke(program, vs);
-        attachShader.invoke(program, fs);
-        linkProgram.invoke(program);
-        deleteShader.invoke(vs);
-        deleteShader.invoke(fs);
-        if ((int) getProgrami.invoke(program, 35714) == 0) {
-            throw new IllegalStateException("hitch terrain link: " + programLog.invoke(program));
+        program = (int) GL20C.glCreateProgram();
+        GL20C.glAttachShader(program, vs);
+        GL20C.glAttachShader(program, fs);
+        GL20C.glLinkProgram(program);
+        GL20C.glDeleteShader(vs);
+        GL20C.glDeleteShader(fs);
+        if ((int) GL20C.glGetProgrami(program, 35714) == 0) {
+            throw new IllegalStateException("hitch terrain link: " + GL20C.glGetProgramInfoLog(program));
         }
-        useProgram.invoke(program);
-        uniform1i.invoke((int) uniformLoc.invoke(program, (CharSequence) "uAtlas"), 0);
-        uniform1i.invoke((int) uniformLoc.invoke(program, (CharSequence) "uLight"), 1);
-        uniform1i.invoke((int) uniformLoc.invoke(program, (CharSequence) "uVerts"), 2);
-        uniform1i.invoke((int) uniformLoc.invoke(program, (CharSequence) "uPages"), 3);
-        useProgram.invoke(0);
+        GL20C.glUseProgram(program);
+        GL20C.glUniform1i((int) GL20C.glGetUniformLocation(program, (CharSequence) "uAtlas"), 0);
+        GL20C.glUniform1i((int) GL20C.glGetUniformLocation(program, (CharSequence) "uLight"), 1);
+        GL20C.glUniform1i((int) GL20C.glGetUniformLocation(program, (CharSequence) "uVerts"), 2);
+        GL20C.glUniform1i((int) GL20C.glGetUniformLocation(program, (CharSequence) "uPages"), 3);
+        GL20C.glUseProgram(0);
         uMV = loc("uMV");
         uProj = loc("uProj");
         uCamInt = loc("uCamInt");
@@ -122,7 +93,7 @@ final class HitchTerrain {
     }
 
     private static int loc(String n) throws Throwable {
-        return (int) uniformLoc.invoke(program, (CharSequence) n);
+        return (int) GL20C.glGetUniformLocation(program, (CharSequence) n);
     }
 
     private static Terrain.Snap last;
@@ -219,32 +190,32 @@ final class HitchTerrain {
             }
             final float[] pl = planes(mv, pj);
             final int ix = (int) Math.floor(cx), iy = (int) Math.floor(cy), iz = (int) Math.floor(cz);
-            enable.invoke(DEPTH_TEST);
-            depthFunc.invoke(LEQUAL);
-            enable.invoke(CULL_FACE);
+            GL11C.glEnable(DEPTH_TEST);
+            GL11C.glDepthFunc(LEQUAL);
+            GL11C.glEnable(CULL_FACE);
             if (sorted) {
-                enable.invoke(BLEND);
-                blendFunc.invoke(770, 771, 1, 771);
-                depthMask.invoke(false);
+                GL11C.glEnable(BLEND);
+                GL14C.glBlendFuncSeparate(770, 771, 1, 771);
+                GL11C.glDepthMask(false);
             } else {
-                disable.invoke(BLEND);
-                depthMask.invoke(true);
+                GL11C.glDisable(BLEND);
+                GL11C.glDepthMask(true);
             }
-            useProgram.invoke(program);
-            bindVao.invoke(vao);
-            activeTexture.invoke(TEXTURE0 + 2);
-            bindTexture.invoke(TEXTURE_BUFFER, snap.vertTex);
-            activeTexture.invoke(TEXTURE0 + 3);
-            bindTexture.invoke(TEXTURE_BUFFER, snap.pageTex);
-            activeTexture.invoke(TEXTURE0);
-            uniformMat4.invoke(uMV, false, mv);
-            uniformMat4.invoke(uProj, false, pj);
-            uniform3i.invoke(uCamInt, ix, iy, iz);
-            uniform3f.invoke(uCamFrac, (float) (cx - ix), (float) (cy - iy), (float) (cz - iz));
+            GL20C.glUseProgram(program);
+            GL30C.glBindVertexArray(vao);
+            GL13C.glActiveTexture(TEXTURE0 + 2);
+            GL11C.glBindTexture(TEXTURE_BUFFER, snap.vertTex);
+            GL13C.glActiveTexture(TEXTURE0 + 3);
+            GL11C.glBindTexture(TEXTURE_BUFFER, snap.pageTex);
+            GL13C.glActiveTexture(TEXTURE0);
+            GL20C.glUniformMatrix4fv(uMV, false, mv);
+            GL20C.glUniformMatrix4fv(uProj, false, pj);
+            GL20C.glUniform3i(uCamInt, ix, iy, iz);
+            GL20C.glUniform3f(uCamFrac, (float) (cx - ix), (float) (cy - iy), (float) (cz - iz));
             final int mode = fogModeNow;
-            uniform1i.invoke(uFogMode, mode == 9729 ? 1 : mode == 2048 ? 2 : mode == 2049 ? 3 : 0);
-            uniform4f.invoke(uFogColor, Fog.red, Fog.green, Fog.blue, 1.0F);
-            uniform3f.invoke(uFog, fogStartNow, fogEndNow, fogDensityNow);
+            GL20C.glUniform1i(uFogMode, mode == 9729 ? 1 : mode == 2048 ? 2 : mode == 2049 ? 3 : 0);
+            GL20C.glUniform4f(uFogColor, Fog.red, Fog.green, Fog.blue, 1.0F);
+            GL20C.glUniform3f(uFog, fogStartNow, fogEndNow, fogDensityNow);
             final int hn = holeN;
             final float[] hw = holeW;
             final float[] rel = new float[HOLE_MAX * 3];
@@ -253,25 +224,25 @@ final class HitchTerrain {
                 rel[i * 3 + 1] = (float) (hw[i * 3 + 1] - cy);
                 rel[i * 3 + 2] = (float) (hw[i * 3 + 2] - cz);
             }
-            uniform1i.invoke(uHoleCount, hn);
-            uniform3fv.invoke(uHoles, rel);
+            GL20C.glUniform1i(uHoleCount, hn);
+            GL20C.glUniform3fv(uHoles, rel);
             boolean drew = false;
             if (sorted) {
-                uniform1i.invoke(uOpaque, 0);
-                uniform1f.invoke(uCutoff, 0.0F);
+                GL20C.glUniform1i(uOpaque, 0);
+                GL20C.glUniform1f(uCutoff, 0.0F);
                 drew = drawSorted(snap, pl, cx, cy, cz);
             } else {
-                uniform1i.invoke(uOpaque, 1);
+                GL20C.glUniform1i(uOpaque, 1);
                 for (int layer = 0; layer < 3; layer++) {
-                    uniform1f.invoke(uCutoff, layer == 0 ? 0.0F : 0.1F);
+                    GL20C.glUniform1f(uCutoff, layer == 0 ? 0.0F : 0.1F);
                     drew |= drawLayer(snap, pl, cx, cy, cz, layer);
                 }
             }
-            bindVao.invoke(0);
-            useProgram.invoke(0);
-            depthMask.invoke(true);
+            GL30C.glBindVertexArray(0);
+            GL20C.glUseProgram(0);
+            GL11C.glDepthMask(true);
             if (sorted) {
-                disable.invoke(BLEND);
+                GL11C.glDisable(BLEND);
             }
             return drew;
         } catch (Throwable t) {
@@ -307,7 +278,7 @@ final class HitchTerrain {
         if (n == 0) {
             return false;
         }
-        multiDraw.invoke(TRIANGLES, java.util.Arrays.copyOf(firsts, n), java.util.Arrays.copyOf(counts, n));
+        GL14C.glMultiDrawArrays(TRIANGLES, java.util.Arrays.copyOf(firsts, n), java.util.Arrays.copyOf(counts, n));
         return true;
     }
 
@@ -337,7 +308,7 @@ final class HitchTerrain {
             f[i] = (d[o + 3] * 32 + d[o + 4]) * 6;
             c[i] = d[o + 5] * 6;
         }
-        multiDraw.invoke(TRIANGLES, f, c);
+        GL14C.glMultiDrawArrays(TRIANGLES, f, c);
         return true;
     }
 }

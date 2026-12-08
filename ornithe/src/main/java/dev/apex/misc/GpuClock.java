@@ -1,5 +1,9 @@
 package dev.apex.misc;
 
+import org.lwjgl.opengl.GL11C;
+import org.lwjgl.opengl.GL20C;
+import org.lwjgl.opengl.GL30C;
+import org.lwjgl.opengl.GL43C;
 import dev.apex.Apex;
 
 import java.lang.invoke.MethodHandle;
@@ -136,14 +140,9 @@ public final class GpuClock {
             }
             final int buf = (int) h("GL45C", "glCreateBuffers", int.class).invoke();
             h("GL45C", "glNamedBufferStorage", void.class, int.class, long.class, int.class).invoke(buf, (long) GROUPS * 64 * 4, 0);
-            final MethodHandle use = h("GL20C", "glUseProgram", void.class, int.class);
-            final MethodHandle bindBase = h("GL30C", "glBindBufferBase", void.class, int.class, int.class, int.class);
-            final MethodHandle dispatch = h("GL43C", "glDispatchCompute", void.class, int.class, int.class, int.class);
-            final MethodHandle finish = h("GL11C", "glFinish", void.class);
-            final MethodHandle uni = h("GL20C", "glUniform1i", void.class, int.class, int.class);
             final int loc = (int) h("GL20C", "glGetUniformLocation", int.class, int.class, CharSequence.class).invoke(prog, "n");
-            use.invoke(prog);
-            bindBase.invoke(0x90D2, 0, buf);
+            GL20C.glUseProgram(prog);
+            GL30C.glBindBufferBase(0x90D2, 0, buf);
 
             int iters = 2000;
             double duty = 1.0;
@@ -175,10 +174,10 @@ public final class GpuClock {
                     LockSupport.parkNanos(20_000_000L);
                     continue;
                 }
-                uni.invoke(loc, iters);
+                GL20C.glUniform1i(loc, iters);
                 final long t0 = System.nanoTime();
-                dispatch.invoke(GROUPS, 1, 1);
-                finish.invoke();
+                GL43C.glDispatchCompute(GROUPS, 1, 1);
+                GL11C.glFinish();
                 final long took = System.nanoTime() - t0;
                 final double ratio = 100_000.0 / Math.max(20_000L, took);
                 iters = (int) Math.max(8, Math.min(2_000_000, iters * Math.max(0.5, Math.min(2.0, ratio))));
