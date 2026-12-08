@@ -26,7 +26,7 @@ class EmptyVaoTest {
     void everyVaoEnablesAttributeZero() throws IOException {
         final List<Path> files;
         try (Stream<Path> s = Files.walk(root())) {
-            files = s.filter(f -> f.toString().endsWith(".java")).collect(Collectors.toList());
+            files = s.filter(f -> String.valueOf(f).endsWith(".java")).collect(Collectors.toList());
         }
         int checked = 0;
         for (Path f : files) {
