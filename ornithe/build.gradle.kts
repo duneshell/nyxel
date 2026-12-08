@@ -85,6 +85,8 @@ tasks.register<Test>("oracle") {
     testClassesDirs = oracleSet.output.classesDirs
     classpath = oracleSet.runtimeClasspath
     useJUnitPlatform()
+    // jqwik tries per property: 10000 on CI, e.g. -Doracle.tries=1000000 for a long local run
+    systemProperty("jqwik.tries.default", System.getProperty("oracle.tries") ?: "10000")
     testLogging {
         events("failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
