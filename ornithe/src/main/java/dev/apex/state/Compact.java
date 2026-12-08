@@ -2,10 +2,10 @@ package dev.apex.state;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import dev.apex.Apex;
 import java.util.Collection;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.Property;
-import dev.apex.Apex;
 
 public final class Compact {
     private Compact() {}
@@ -19,16 +19,17 @@ public final class Compact {
             return;
         }
         reporter = true;
-        Thread t = new Thread("Apex-CompactReport") {
-            @Override
-            public void run() {
-                try {
-                    Thread.sleep(8000L);
-                    Thread.sleep(40000L);
-                } catch (InterruptedException ignored) {
-                }
-            }
-        };
+        Thread t =
+                new Thread("Apex-CompactReport") {
+                    @Override
+                    public void run() {
+                        try {
+                            Thread.sleep(8000L);
+                            Thread.sleep(40000L);
+                        } catch (InterruptedException ignored) {
+                        }
+                    }
+                };
         t.setDaemon(true);
         t.start();
     }

@@ -17,7 +17,10 @@ public final class FastPng {
     }
 
     private static int i32(byte[] d, int p) {
-        return (d[p] & 255) << 24 | (d[p + 1] & 255) << 16 | (d[p + 2] & 255) << 8 | (d[p + 3] & 255);
+        return (d[p] & 255) << 24
+                | (d[p + 1] & 255) << 16
+                | (d[p + 2] & 255) << 8
+                | (d[p + 3] & 255);
     }
 
     private static BufferedImage decode0(byte[] d) throws DataFormatException {
@@ -61,7 +64,9 @@ public final class FastPng {
                         idat = new byte[Math.max(len, 1024)];
                     }
                     if (idatLen + len > idat.length) {
-                        idat = java.util.Arrays.copyOf(idat, Math.max(idat.length * 2, idatLen + len));
+                        idat =
+                                java.util.Arrays.copyOf(
+                                        idat, Math.max(idat.length * 2, idatLen + len));
                     }
                     System.arraycopy(d, body, idat, idatLen, len);
                     idatLen += len;
@@ -73,8 +78,14 @@ public final class FastPng {
             }
             p = body + len + 4;
         }
-        if (!sawHeader || idat == null || depth != 8 || interlace != 0 || w <= 0 || h <= 0
-                || (long) w * h > (1 << 24) || (type != 2 && type != 3 && type != 6)) {
+        if (!sawHeader
+                || idat == null
+                || depth != 8
+                || interlace != 0
+                || w <= 0
+                || h <= 0
+                || (long) w * h > (1 << 24)
+                || (type != 2 && type != 3 && type != 6)) {
             return null;
         }
         if (type == 3 && (plte == null || plte.length < 3)) {
@@ -150,7 +161,11 @@ public final class FastPng {
             for (int y = 0, o = 0; y < h; y++) {
                 int s = y * (stride + 1) + 1;
                 for (int x = 0; x < w; x++, s += 4) {
-                    px[o++] = (raw[s + 3] & 255) << 24 | (raw[s] & 255) << 16 | (raw[s + 1] & 255) << 8 | (raw[s + 2] & 255);
+                    px[o++] =
+                            (raw[s + 3] & 255) << 24
+                                    | (raw[s] & 255) << 16
+                                    | (raw[s + 1] & 255) << 8
+                                    | (raw[s + 2] & 255);
                 }
             }
         } else if (type == 2) {
@@ -174,7 +189,11 @@ public final class FastPng {
             for (int i = 0; i < 256; i++) {
                 if (i < n) {
                     int a = (trns != null && i < trns.length) ? trns[i] & 255 : 255;
-                    pal[i] = a << 24 | (plte[i * 3] & 255) << 16 | (plte[i * 3 + 1] & 255) << 8 | (plte[i * 3 + 2] & 255);
+                    pal[i] =
+                            a << 24
+                                    | (plte[i * 3] & 255) << 16
+                                    | (plte[i * 3 + 1] & 255) << 8
+                                    | (plte[i * 3 + 2] & 255);
                 } else {
                     pal[i] = 0xFF000000;
                 }

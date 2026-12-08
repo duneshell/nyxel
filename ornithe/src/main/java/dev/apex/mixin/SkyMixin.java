@@ -23,33 +23,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(WorldRenderer.class)
 public abstract class SkyMixin {
-    @Shadow
-    @Final
-    private Minecraft minecraft;
-    @Shadow
-    @Final
-    private TextureManager textureManager;
-    @Shadow
-    private ClientWorld world;
-    @Shadow
-    private boolean useVbo;
-    @Shadow
-    private int starsGlList, lightSkyGlList, darkSkyGlList;
-    @Shadow
-    private VertexBuffer starsBuffer, lightSkyBuffer, darkSkyBuffer;
-    @Shadow
-    @Final
-    private static Identifier MOON_PHASES_LOCATION;
-    @Shadow
-    @Final
-    private static Identifier SUN_LOCATION;
+    @Shadow @Final private Minecraft minecraft;
+    @Shadow @Final private TextureManager textureManager;
+    @Shadow private ClientWorld world;
+    @Shadow private boolean useVbo;
+    @Shadow private int starsGlList, lightSkyGlList, darkSkyGlList;
+    @Shadow private VertexBuffer starsBuffer, lightSkyBuffer, darkSkyBuffer;
+    @Shadow @Final private static Identifier MOON_PHASES_LOCATION;
+    @Shadow @Final private static Identifier SUN_LOCATION;
 
-    @Unique
-    private static boolean apex$failed;
-    @Unique
-    private static int apex$sun = -1;
-    @Unique
-    private static final int[] APEX_MOON = new int[8];
+    @Unique private static boolean apex$failed;
+    @Unique private static int apex$sun = -1;
+    @Unique private static final int[] APEX_MOON = new int[8];
 
     @Unique
     private static void apex$lists() {
@@ -111,7 +96,8 @@ public abstract class SkyMixin {
             ci.cancel();
             return;
         }
-        if (this.minecraft.world.dimension.isOverworld() && this.minecraft.world.dimension.getId() != 1
+        if (this.minecraft.world.dimension.isOverworld()
+                && this.minecraft.world.dimension.getId() != 1
                 && dev.apex.misc.FrameHold.skipping(f, 0)) {
             GlStateManager.blendFuncSeparate(770, 1, 1, 0);
             GlStateManager.disableBlend();
@@ -123,7 +109,8 @@ public abstract class SkyMixin {
             ci.cancel();
             return;
         }
-        if (apex$failed || !this.minecraft.world.dimension.isOverworld()
+        if (apex$failed
+                || !this.minecraft.world.dimension.isOverworld()
                 || this.minecraft.world.dimension.getId() == 1) {
             return;
         }
@@ -146,10 +133,14 @@ public abstract class SkyMixin {
                 return false;
             }
             if (e instanceof net.minecraft.entity.living.LivingEntity
-                    && ((net.minecraft.entity.living.LivingEntity) e).hasStatusEffect(net.minecraft.entity.living.effect.StatusEffect.BLINDNESS)) {
+                    && ((net.minecraft.entity.living.LivingEntity) e)
+                            .hasStatusEffect(
+                                    net.minecraft.entity.living.effect.StatusEffect.BLINDNESS)) {
                 return true;
             }
-            return net.minecraft.client.render.Camera.getBlockInside(this.minecraft.world, e, f).getMaterial().isLiquid();
+            return net.minecraft.client.render.Camera.getBlockInside(this.minecraft.world, e, f)
+                    .getMaterial()
+                    .isLiquid();
         } catch (Throwable t) {
             return false;
         }
@@ -202,7 +193,11 @@ public abstract class SkyMixin {
             GlStateManager.shadeModel(7425);
             GlStateManager.pushMatrix();
             GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
-            GlStateManager.rotatef(MathHelper.sin(this.world.getSunAngle(f)) < 0.0F ? 180.0F : 0.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.rotatef(
+                    MathHelper.sin(this.world.getSunAngle(f)) < 0.0F ? 180.0F : 0.0F,
+                    0.0F,
+                    0.0F,
+                    1.0F);
             GlStateManager.rotatef(90.0F, 0.0F, 0.0F, 1.0F);
             float n = fs[0];
             float o = fs[1];
@@ -216,7 +211,8 @@ public abstract class SkyMixin {
                 p = s;
             }
 
-            final com.mojang.blaze3d.vertex.Tessellator tess = com.mojang.blaze3d.vertex.Tessellator.getInstance();
+            final com.mojang.blaze3d.vertex.Tessellator tess =
+                    com.mojang.blaze3d.vertex.Tessellator.getInstance();
             final com.mojang.blaze3d.vertex.BufferBuilder bb = tess.getBuilder();
             bb.begin(6, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR);
             bb.vertex(0.0, 100.0, 0.0).color(n, o, p, fs[3]).nextVertex();
@@ -224,7 +220,9 @@ public abstract class SkyMixin {
                 float s = u * (float) Math.PI * 2.0F / 16.0F;
                 float v = MathHelper.sin(s);
                 float w = MathHelper.cos(s);
-                bb.vertex(v * 120.0F, w * 120.0F, -w * 40.0F * fs[3]).color(fs[0], fs[1], fs[2], 0.0F).nextVertex();
+                bb.vertex(v * 120.0F, w * 120.0F, -w * 40.0F * fs[3])
+                        .color(fs[0], fs[1], fs[2], 0.0F)
+                        .nextVertex();
             }
             tess.end();
             GlStateManager.popMatrix();

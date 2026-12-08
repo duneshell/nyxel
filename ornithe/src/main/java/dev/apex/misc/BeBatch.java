@@ -8,6 +8,12 @@ import dev.apex.cull.CullEngine;
 import dev.apex.cull.Cullable;
 import dev.apex.font.GlyphCache;
 import dev.apex.mixin.BannerTexAccessor;
+import java.nio.FloatBuffer;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.WeakHashMap;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BannerBlockEntity;
@@ -32,17 +38,9 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
-import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL15;
-
-import java.nio.FloatBuffer;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.WeakHashMap;
 
 public final class BeBatch {
     private BeBatch() {}
@@ -73,17 +71,28 @@ public final class BeBatch {
         digest = 0L;
         return h;
     }
-    private static java.nio.ByteBuffer bbuf = java.nio.ByteBuffer.allocateDirect(4 << 14).order(java.nio.ByteOrder.nativeOrder());
+
+    private static java.nio.ByteBuffer bbuf =
+            java.nio.ByteBuffer.allocateDirect(4 << 14).order(java.nio.ByteOrder.nativeOrder());
     private static FloatBuffer buf = bbuf.asFloatBuffer();
 
     private static final Identifier SIGN_TEX = new Identifier("textures/entity/sign.png");
-    private static final Identifier SKELETON = new Identifier("textures/entity/skeleton/skeleton.png");
-    private static final Identifier WITHER = new Identifier("textures/entity/skeleton/wither_skeleton.png");
+    private static final Identifier SKELETON =
+            new Identifier("textures/entity/skeleton/skeleton.png");
+    private static final Identifier WITHER =
+            new Identifier("textures/entity/skeleton/wither_skeleton.png");
     private static final Identifier ZOMBIE = new Identifier("textures/entity/zombie/zombie.png");
     private static final Identifier CREEPER = new Identifier("textures/entity/creeper/creeper.png");
 
     private static boolean ready;
-    private static float[] signBoard, signPole, skullS, skullH, skullHat, bannerFlag, bannerPole, bannerBar;
+    private static float[] signBoard,
+            signPole,
+            skullS,
+            skullH,
+            skullHat,
+            bannerFlag,
+            bannerPole,
+            bannerBar;
 
     private static void init() {
         final SignModel sm = new SignModel();
@@ -98,8 +107,14 @@ public final class BeBatch {
         bannerFlag = EntityEngine.mesh(bm.flag);
         bannerPole = EntityEngine.mesh(bm.pole);
         bannerBar = EntityEngine.mesh(bm.bar);
-        if (signBoard == null || signPole == null || skullS == null || skullH == null || skullHat == null
-                || bannerFlag == null || bannerPole == null || bannerBar == null) {
+        if (signBoard == null
+                || signPole == null
+                || skullS == null
+                || skullH == null
+                || skullHat == null
+                || bannerFlag == null
+                || bannerPole == null
+                || bannerBar == null) {
             throw new IllegalStateException("model is not made of quads");
         }
         ready = true;
@@ -121,30 +136,112 @@ public final class BeBatch {
     static final boolean[] bannerStanding = new boolean[BANNER_MAX];
     static final Identifier[] bannerTex = new Identifier[BANNER_MAX];
 
-    static int bannerQuads(float[] o, boolean standing, float rotX, float c, float s, float tx, float ty, float tz, float wy, float wz,
-                           float lu, float lv) {
+    static int bannerQuads(
+            float[] o,
+            boolean standing,
+            float rotX,
+            float c,
+            float s,
+            float tx,
+            float ty,
+            float tz,
+            float wy,
+            float wz,
+            float lu,
+            float lv) {
         if (!ready) {
             return 0;
         }
         int at = 0;
-        at = emitTo(o, at, bannerFlag, K, 0, -32.0F * K, 0, rotX, 0, H, -H, -H, 0, wy, wz, c, s, tx, ty, tz, lu, lv);
+        at =
+                emitTo(
+                        o,
+                        at,
+                        bannerFlag,
+                        K,
+                        0,
+                        -32.0F * K,
+                        0,
+                        rotX,
+                        0,
+                        H,
+                        -H,
+                        -H,
+                        0,
+                        wy,
+                        wz,
+                        c,
+                        s,
+                        tx,
+                        ty,
+                        tz,
+                        lu,
+                        lv);
         if (standing) {
-            at = emitTo(o, at, bannerPole, K, 0, 0, 0, 0, 0, H, -H, -H, 0, wy, wz, c, s, tx, ty, tz, lu, lv);
+            at =
+                    emitTo(
+                            o,
+                            at,
+                            bannerPole,
+                            K,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            H,
+                            -H,
+                            -H,
+                            0,
+                            wy,
+                            wz,
+                            c,
+                            s,
+                            tx,
+                            ty,
+                            tz,
+                            lu,
+                            lv);
         }
-        at = emitTo(o, at, bannerBar, K, 0, 0, 0, 0, 0, H, -H, -H, 0, wy, wz, c, s, tx, ty, tz, lu, lv);
+        at =
+                emitTo(
+                        o, at, bannerBar, K, 0, 0, 0, 0, 0, H, -H, -H, 0, wy, wz, c, s, tx, ty, tz,
+                        lu, lv);
         return at;
     }
 
-    private static int emitTo(float[] o, int at, float[] src, float unit, float px, float py, float pz, float rotX, float rotY,
-                              float sx, float sy, float sz, float wx, float wy, float wz, float c, float s,
-                              float tx, float ty, float tz, float lu, float lv) {
+    private static int emitTo(
+            float[] o,
+            int at,
+            float[] src,
+            float unit,
+            float px,
+            float py,
+            float pz,
+            float rotX,
+            float rotY,
+            float sx,
+            float sy,
+            float sz,
+            float wx,
+            float wy,
+            float wz,
+            float c,
+            float s,
+            float tx,
+            float ty,
+            float tz,
+            float lu,
+            float lv) {
         final int verts = src.length / 8;
         if (at + verts * S > o.length) {
             return at;
         }
         final float cx = (float) Math.cos(rotX), snx = (float) Math.sin(rotX);
         final float cyy = (float) Math.cos(rotY), snyy = (float) Math.sin(rotY);
-        final float fx = sx < 0 ? -1.0F : 1.0F, fy = sy < 0 ? -1.0F : 1.0F, fz = sz < 0 ? -1.0F : 1.0F;
+        final float fx = sx < 0 ? -1.0F : 1.0F,
+                fy = sy < 0 ? -1.0F : 1.0F,
+                fz = sz < 0 ? -1.0F : 1.0F;
         for (int i = 0; i < verts; i++) {
             final int q = i * 8;
             float x = src[q] * unit, y = src[q + 1] * unit, z = src[q + 2] * unit;
@@ -185,7 +282,8 @@ public final class BeBatch {
         return at;
     }
 
-    public static boolean enqueue(BlockEntity te, float pt, World world, double camX, double camY, double camZ) {
+    public static boolean enqueue(
+            BlockEntity te, float pt, World world, double camX, double camY, double camZ) {
         final boolean sign = te instanceof SignBlockEntity;
         if (!open) {
             return false;
@@ -209,7 +307,9 @@ public final class BeBatch {
             if (CullEngine.I.isActive() && ((Cullable) (Object) te).apex$isCulled()) {
                 return true;
             }
-            final double dx = pos.getX() + 0.5 - camX, dy = pos.getY() + 0.5 - camY, dz = pos.getZ() + 0.5 - camZ;
+            final double dx = pos.getX() + 0.5 - camX,
+                    dy = pos.getY() + 0.5 - camY,
+                    dz = pos.getZ() + 0.5 - camZ;
             if (dx * dx + dy * dy + dz * dz >= te.getSquaredViewDistance()) {
                 return true;
             }
@@ -233,6 +333,7 @@ public final class BeBatch {
             return false;
         }
     }
+
     private static int errors;
 
     private static int light(BlockEntity te, World world) {
@@ -273,14 +374,35 @@ public final class BeBatch {
         return g;
     }
 
-    private static void emit(Group g, float[] src, float unit, float px, float py, float pz, float rotX, float rotY,
-                             float sx, float sy, float sz, float wx, float wy, float wz, float c, float s,
-                             float tx, float ty, float tz, float lu, float lv) {
+    private static void emit(
+            Group g,
+            float[] src,
+            float unit,
+            float px,
+            float py,
+            float pz,
+            float rotX,
+            float rotY,
+            float sx,
+            float sy,
+            float sz,
+            float wx,
+            float wy,
+            float wz,
+            float c,
+            float s,
+            float tx,
+            float ty,
+            float tz,
+            float lu,
+            float lv) {
         final int verts = src.length / 8;
         if ((g.n + verts) * S > g.d.length) {
             g.d = java.util.Arrays.copyOf(g.d, Math.max(g.d.length * 2, (g.n + verts) * S));
         }
-        emitTo(g.d, g.n * S, src, unit, px, py, pz, rotX, rotY, sx, sy, sz, wx, wy, wz, c, s, tx, ty, tz, lu, lv);
+        emitTo(
+                g.d, g.n * S, src, unit, px, py, pz, rotX, rotY, sx, sy, sz, wx, wy, wz, c, s, tx,
+                ty, tz, lu, lv);
         g.n += verts;
         queued++;
     }
@@ -290,13 +412,33 @@ public final class BeBatch {
     private static int[][] pm;
     private static boolean plinthBad;
 
-    private static boolean plinth(int part, Identifier tex, boolean noCull, float unit, float rotX, float rotY, float sx, float sy, float sz,
-                                  float wx, float wy, float wz, float py, float yawDeg, float tx, float ty, float tz, float lu, float lv) {
+    private static boolean plinth(
+            int part,
+            Identifier tex,
+            boolean noCull,
+            float unit,
+            float rotX,
+            float rotY,
+            float sx,
+            float sy,
+            float sz,
+            float wx,
+            float wy,
+            float wz,
+            float py,
+            float yawDeg,
+            float tx,
+            float ty,
+            float tz,
+            float lu,
+            float lv) {
         if (plinthBad || !Legion.on() || Hitchless.layerPass()) {
             return false;
         }
         if (pm == null) {
-            final float[][] src = {signBoard, signPole, skullS, skullH, skullHat, bannerFlag, bannerPole, bannerBar};
+            final float[][] src = {
+                signBoard, signPole, skullS, skullH, skullHat, bannerFlag, bannerPole, bannerBar
+            };
             final int[][] m = new int[src.length][];
             for (int i = 0; i < src.length; i++) {
                 m[i] = Legion.quadMesh(src[i]);
@@ -314,9 +456,15 @@ public final class BeBatch {
             GlStateManager.disableCull();
         }
         GlStateManager.pushMatrix();
-        final double ya = Math.toRadians(yawDeg), yc = Math.cos(ya), ys = Math.sin(ya), cY = Math.cos(rotY), sY = Math.sin(rotY), cX = Math.cos(rotX),
+        final double ya = Math.toRadians(yawDeg),
+                yc = Math.cos(ya),
+                ys = Math.sin(ya),
+                cY = Math.cos(rotY),
+                sY = Math.sin(rotY),
+                cX = Math.cos(rotX),
                 sX = Math.sin(rotX);
-        final double[] d0 = {cY * sx * unit, sY * sX * sx * unit, sY * cX * sx * unit}, d1 = {0.0, cX * sy * unit, -sX * sy * unit},
+        final double[] d0 = {cY * sx * unit, sY * sX * sx * unit, sY * cX * sx * unit},
+                d1 = {0.0, cX * sy * unit, -sX * sy * unit},
                 d2 = {-sY * sz * unit, cY * sX * sz * unit, cY * cX * sz * unit};
         final double qx = wx, qy = wy + sy * py, qz = wz;
         final float[] m = pmat;
@@ -354,7 +502,8 @@ public final class BeBatch {
         Seg[] segs;
     }
 
-    private static final Map<SignBlockEntity, Baked> SIGNS = new WeakHashMap<SignBlockEntity, Baked>();
+    private static final Map<SignBlockEntity, Baked> SIGNS =
+            new WeakHashMap<SignBlockEntity, Baked>();
 
     private static boolean addSign(SignBlockEntity sign, World world, float d, float e, float f) {
         final Block block = sign.getBlock();
@@ -392,20 +541,47 @@ public final class BeBatch {
         final float c = (float) Math.cos(rad), s = (float) Math.sin(rad);
         final float tx = d + 0.5F, tz = f + 0.5F;
         final Group g = group(SIGN_TEX, SOLID, 0);
-        if (!plinth(0, SIGN_TEX, false, K, 0, 0, H, -H, -H, wx, wy, wz, 0, yawDeg, tx, ty, tz, lu, lv)) {
+        if (!plinth(
+                0, SIGN_TEX, false, K, 0, 0, H, -H, -H, wx, wy, wz, 0, yawDeg, tx, ty, tz, lu,
+                lv)) {
             emit(g, signBoard, K, 0, 0, 0, 0, 0, H, -H, -H, wx, wy, wz, c, s, tx, ty, tz, lu, lv);
         }
-        if (standing && !plinth(1, SIGN_TEX, false, K, 0, 0, H, -H, -H, wx, wy, wz, 0, yawDeg, tx, ty, tz, lu, lv)) {
+        if (standing
+                && !plinth(
+                        1, SIGN_TEX, false, K, 0, 0, H, -H, -H, wx, wy, wz, 0, yawDeg, tx, ty, tz,
+                        lu, lv)) {
             emit(g, signPole, K, 0, 0, 0, 0, 0, H, -H, -H, wx, wy, wz, c, s, tx, ty, tz, lu, lv);
         }
         for (int i = 0; i < b.segs.length; i++) {
             final Seg sg = b.segs[i];
-            emit(group(sg.tex, TEXT, sg.color), sg.v, 1.0F, 0, 0, 0, 0, 0, 1, 1, 1, wx, wy, wz, c, s, tx, ty, tz, lu, lv);
+            emit(
+                    group(sg.tex, TEXT, sg.color),
+                    sg.v,
+                    1.0F,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    1,
+                    1,
+                    1,
+                    wx,
+                    wy,
+                    wz,
+                    c,
+                    s,
+                    tx,
+                    ty,
+                    tz,
+                    lu,
+                    lv);
         }
         return true;
     }
 
-    private static boolean same(Baked b, SignBlockEntity s, Block block, int meta, TextRenderer font) {
+    private static boolean same(
+            Baked b, SignBlockEntity s, Block block, int meta, TextRenderer font) {
         if (b.block != block || b.meta != meta || b.font != font) {
             return false;
         }
@@ -435,14 +611,20 @@ public final class BeBatch {
                 continue;
             }
             final List<Text> list = TextRenderUtils.wrapText(text, 90, font, false, true);
-            final String sline = list != null && list.size() > 0 ? list.get(0).getFormattedString() : "";
+            final String sline =
+                    list != null && list.size() > 0 ? list.get(0).getFormattedString() : "";
             if (sline.length() == 0) {
                 continue;
             }
-            ((dev.apex.font.GlyphSource) font).apex$layout(sline, -font.getWidth(sline) / 2, n * 10 - count * 5, 0, sink);
+            ((dev.apex.font.GlyphSource) font)
+                    .apex$layout(sline, -font.getWidth(sline) / 2, n * 10 - count * 5, 0, sink);
         }
         b.obf = sink.obf;
-        final GlyphCache.Run run = new GlyphCache.Run(java.util.Arrays.copyOf(sink.data, sink.n * 12), java.util.Arrays.copyOf(sink.tex, sink.n), sink.n);
+        final GlyphCache.Run run =
+                new GlyphCache.Run(
+                        java.util.Arrays.copyOf(sink.data, sink.n * 12),
+                        java.util.Arrays.copyOf(sink.tex, sink.n),
+                        sink.n);
         run.rects = java.util.Arrays.copyOf(sink.rects, sink.rn);
         final int rn = sink.rn / 8;
         if (run.n == 0 && rn == 0) {
@@ -457,7 +639,8 @@ public final class BeBatch {
         final float hh = 7.99F;
         for (int i = 0; i < run.n; i++) {
             final int o = i * 12;
-            final int col = pack(run.data[o + 8], run.data[o + 9], run.data[o + 10], run.data[o + 11]);
+            final int col =
+                    pack(run.data[o + 8], run.data[o + 9], run.data[o + 10], run.data[o + 11]);
             int k = -1;
             for (int j = 0; j < texs.size(); j++) {
                 if (texs.get(j) == run.tex[i] && cols.get(j) == col) {
@@ -478,8 +661,14 @@ public final class BeBatch {
                 a = java.util.Arrays.copyOf(a, a.length * 2);
                 arrs.set(k, a);
             }
-            final float x = run.data[o], y = run.data[o + 1], skew = run.data[o + 2], w = run.data[o + 3];
-            final float u0 = run.data[o + 4], v0 = run.data[o + 5], u1 = run.data[o + 6], v1 = run.data[o + 7];
+            final float x = run.data[o],
+                    y = run.data[o + 1],
+                    skew = run.data[o + 2],
+                    w = run.data[o + 3];
+            final float u0 = run.data[o + 4],
+                    v0 = run.data[o + 5],
+                    u1 = run.data[o + 6],
+                    v1 = run.data[o + 7];
             at = tv(a, at, x + skew, y, u0, v0, l);
             at = tv(a, at, x - skew, y + hh, u0, v1, l);
             at = tv(a, at, x + w - skew, y + hh, u1, v1, l);
@@ -490,7 +679,8 @@ public final class BeBatch {
         final List<float[]> rarr = new ArrayList<float[]>();
         for (int i = 0; i < rn; i++) {
             final int o = i * 8;
-            final int col = pack(run.rects[o + 4], run.rects[o + 5], run.rects[o + 6], run.rects[o + 7]);
+            final int col =
+                    pack(run.rects[o + 4], run.rects[o + 5], run.rects[o + 6], run.rects[o + 7]);
             int k = rcols.indexOf(col);
             if (k < 0) {
                 k = rcols.size();
@@ -500,7 +690,10 @@ public final class BeBatch {
             float[] a = rarr.get(k);
             final int at = a.length;
             a = java.util.Arrays.copyOf(a, at + 32);
-            final float x0 = run.rects[o], yb = run.rects[o + 1], x1 = run.rects[o + 2], yt = run.rects[o + 3];
+            final float x0 = run.rects[o],
+                    yb = run.rects[o + 1],
+                    x1 = run.rects[o + 2],
+                    yt = run.rects[o + 3];
             tv(a, at, x0, yt, 0.0F, 0.0F, l);
             tv(a, at + 8, x0, yb, 0.0F, 0.0F, l);
             tv(a, at + 16, x1, yb, 0.0F, 0.0F, l);
@@ -546,37 +739,49 @@ public final class BeBatch {
         return i < 0 ? 0 : Math.min(i, 255);
     }
 
-    private static final Map<SkullBlockEntity, Object[]> SKULL_TEX = new WeakHashMap<SkullBlockEntity, Object[]>();
+    private static final Map<SkullBlockEntity, Object[]> SKULL_TEX =
+            new WeakHashMap<SkullBlockEntity, Object[]>();
 
     private static Identifier skullTexture(SkullBlockEntity sk) {
         final int type = sk.getType();
         switch (type) {
-            case 1: return WITHER;
-            case 2: return ZOMBIE;
-            case 4: return CREEPER;
-            case 3: {
-                final int now = dev.apex.Apex.tick;
-                final Object[] cached = SKULL_TEX.get(sk);
-                if (cached != null && now - (Integer) cached[0] < 40 && now >= (Integer) cached[0]) {
-                    return (Identifier) cached[1];
-                }
-                Identifier id = DefaultSkinUtils.getDefaultSkin();
-                final GameProfile profile = sk.getProfile();
-                if (profile != null) {
-                    final Minecraft mc = Minecraft.getInstance();
-                    final Map<MinecraftProfileTexture.Type, MinecraftProfileTexture> map = mc.getSkinManager().getTextures(profile);
-                    if (map.containsKey(MinecraftProfileTexture.Type.SKIN)) {
-                        id = mc.getSkinManager().register(map.get(MinecraftProfileTexture.Type.SKIN),
-                                MinecraftProfileTexture.Type.SKIN);
-                    } else {
-                        final UUID uuid = PlayerEntity.getUuid(profile);
-                        id = DefaultSkinUtils.getDefaultSkin(uuid);
+            case 1:
+                return WITHER;
+            case 2:
+                return ZOMBIE;
+            case 4:
+                return CREEPER;
+            case 3:
+                {
+                    final int now = dev.apex.Apex.tick;
+                    final Object[] cached = SKULL_TEX.get(sk);
+                    if (cached != null
+                            && now - (Integer) cached[0] < 40
+                            && now >= (Integer) cached[0]) {
+                        return (Identifier) cached[1];
                     }
+                    Identifier id = DefaultSkinUtils.getDefaultSkin();
+                    final GameProfile profile = sk.getProfile();
+                    if (profile != null) {
+                        final Minecraft mc = Minecraft.getInstance();
+                        final Map<MinecraftProfileTexture.Type, MinecraftProfileTexture> map =
+                                mc.getSkinManager().getTextures(profile);
+                        if (map.containsKey(MinecraftProfileTexture.Type.SKIN)) {
+                            id =
+                                    mc.getSkinManager()
+                                            .register(
+                                                    map.get(MinecraftProfileTexture.Type.SKIN),
+                                                    MinecraftProfileTexture.Type.SKIN);
+                        } else {
+                            final UUID uuid = PlayerEntity.getUuid(profile);
+                            id = DefaultSkinUtils.getDefaultSkin(uuid);
+                        }
+                    }
+                    SKULL_TEX.put(sk, new Object[] {now, id});
+                    return id;
                 }
-                SKULL_TEX.put(sk, new Object[] {now, id});
-                return id;
-            }
-            default: return SKELETON;
+            default:
+                return SKELETON;
         }
     }
 
@@ -589,17 +794,24 @@ public final class BeBatch {
             ty = e + 0.25F;
             switch (dir) {
                 case NORTH:
-                    tx = d + 0.5F; tz = f + 0.74F;
+                    tx = d + 0.5F;
+                    tz = f + 0.74F;
                     break;
                 case SOUTH:
-                    tx = d + 0.5F; tz = f + 0.26F; yaw = 180.0F;
+                    tx = d + 0.5F;
+                    tz = f + 0.26F;
+                    yaw = 180.0F;
                     break;
                 case WEST:
-                    tx = d + 0.74F; tz = f + 0.5F; yaw = 270.0F;
+                    tx = d + 0.74F;
+                    tz = f + 0.5F;
+                    yaw = 270.0F;
                     break;
                 case EAST:
                 default:
-                    tx = d + 0.26F; tz = f + 0.5F; yaw = 90.0F;
+                    tx = d + 0.26F;
+                    tz = f + 0.5F;
+                    yaw = 90.0F;
             }
         } else {
             tx = d + 0.5F;
@@ -612,17 +824,61 @@ public final class BeBatch {
         final float rotY = yaw / (180.0F / (float) Math.PI);
         final Group g = group(tex, NOCULL, 0);
         final boolean human = type == 2 || type == 3;
-        if (!plinth(human ? 3 : 2, tex, true, K, 0, rotY, -1, -1, 1, 0, 0, 0, 0, 0, tx, ty, tz, lu, lv)) {
-            emit(g, human ? skullH : skullS, K, 0, 0, 0, 0, rotY, -1, -1, 1, 0, 0, 0, 1, 0, tx, ty, tz, lu, lv);
+        if (!plinth(
+                human ? 3 : 2,
+                tex,
+                true,
+                K,
+                0,
+                rotY,
+                -1,
+                -1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                tx,
+                ty,
+                tz,
+                lu,
+                lv)) {
+            emit(
+                    g,
+                    human ? skullH : skullS,
+                    K,
+                    0,
+                    0,
+                    0,
+                    0,
+                    rotY,
+                    -1,
+                    -1,
+                    1,
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                    tx,
+                    ty,
+                    tz,
+                    lu,
+                    lv);
         }
-        if (human && !plinth(4, tex, true, K, 0, rotY, -1, -1, 1, 0, 0, 0, 0, 0, tx, ty, tz, lu, lv)) {
+        if (human
+                && !plinth(
+                        4, tex, true, K, 0, rotY, -1, -1, 1, 0, 0, 0, 0, 0, tx, ty, tz, lu, lv)) {
             emit(g, skullHat, K, 0, 0, 0, 0, rotY, -1, -1, 1, 0, 0, 0, 1, 0, tx, ty, tz, lu, lv);
         }
         return true;
     }
 
-    private static boolean addBanner(BannerBlockEntity bn, float pt, World world, float d, float e, float f) {
-        final BlockEntityRenderer<BlockEntity> r = BlockEntityRenderDispatcher.INSTANCE.getRenderer(bn);
+    private static boolean addBanner(
+            BannerBlockEntity bn, float pt, World world, float d, float e, float f) {
+        final BlockEntityRenderer<BlockEntity> r =
+                BlockEntityRenderDispatcher.INSTANCE.getRenderer(bn);
         if (!((Object) r instanceof net.minecraft.client.render.block.entity.BannerRenderer)) {
             return false;
         }
@@ -645,8 +901,12 @@ public final class BeBatch {
         }
         final BlockPos p = bn.getPos();
         final float n = p.getX() * 7 + p.getY() * 9 + p.getZ() * 13 + (float) time + pt;
-        final float rotX = (-0.0125F + 0.01F * net.minecraft.util.math.MathHelper.cos(n * (float) Math.PI * 0.02F))
-                * (float) Math.PI;
+        final float rotX =
+                (-0.0125F
+                                + 0.01F
+                                        * net.minecraft.util.math.MathHelper.cos(
+                                                n * (float) Math.PI * 0.02F))
+                        * (float) Math.PI;
         final Identifier tex = ((BannerTexAccessor) (Object) r).apex$texture(bn);
         if (tex == null) {
             return true;
@@ -673,10 +933,53 @@ public final class BeBatch {
             bannerF[q * 8 + 7] = (float) ((time + pt) % 100000L);
         }
         final Group g = group(tex, SOLID, 0);
-        if (!plinth(5, tex, false, K, rotX, 0, H, -H, -H, 0, wy, wz, -32.0F * K, yawDeg, tx, ty, tz, lu, lv)) {
-            emit(g, bannerFlag, K, 0, -32.0F * K, 0, rotX, 0, H, -H, -H, 0, wy, wz, c, s, tx, ty, tz, lu, lv);
+        if (!plinth(
+                5,
+                tex,
+                false,
+                K,
+                rotX,
+                0,
+                H,
+                -H,
+                -H,
+                0,
+                wy,
+                wz,
+                -32.0F * K,
+                yawDeg,
+                tx,
+                ty,
+                tz,
+                lu,
+                lv)) {
+            emit(
+                    g,
+                    bannerFlag,
+                    K,
+                    0,
+                    -32.0F * K,
+                    0,
+                    rotX,
+                    0,
+                    H,
+                    -H,
+                    -H,
+                    0,
+                    wy,
+                    wz,
+                    c,
+                    s,
+                    tx,
+                    ty,
+                    tz,
+                    lu,
+                    lv);
         }
-        if (standing && !plinth(6, tex, false, K, 0, 0, H, -H, -H, 0, wy, wz, 0, yawDeg, tx, ty, tz, lu, lv)) {
+        if (standing
+                && !plinth(
+                        6, tex, false, K, 0, 0, H, -H, -H, 0, wy, wz, 0, yawDeg, tx, ty, tz, lu,
+                        lv)) {
             emit(g, bannerPole, K, 0, 0, 0, 0, 0, H, -H, -H, 0, wy, wz, c, s, tx, ty, tz, lu, lv);
         }
         if (!plinth(7, tex, false, K, 0, 0, H, -H, -H, 0, wy, wz, 0, yawDeg, tx, ty, tz, lu, lv)) {
@@ -759,8 +1062,11 @@ public final class BeBatch {
                     } else if (mode == TEXT) {
                         GlStateManager.enableAlphaTest();
                         GlStateManager.depthMask(false);
-                        GlStateManager.color4f(((g.color >> 16) & 255) / 255.0F, ((g.color >> 8) & 255) / 255.0F,
-                                (g.color & 255) / 255.0F, ((g.color >>> 24) & 255) / 255.0F);
+                        GlStateManager.color4f(
+                                ((g.color >> 16) & 255) / 255.0F,
+                                ((g.color >> 8) & 255) / 255.0F,
+                                (g.color & 255) / 255.0F,
+                                ((g.color >>> 24) & 255) / 255.0F);
                     }
                     if (g.tex == null) {
                         GlStateManager.disableTexture();
@@ -799,7 +1105,9 @@ public final class BeBatch {
 
     private static void reserve(int floats) {
         if (buf.capacity() < floats) {
-            bbuf = java.nio.ByteBuffer.allocateDirect((floats + (floats >> 1)) * 4).order(java.nio.ByteOrder.nativeOrder());
+            bbuf =
+                    java.nio.ByteBuffer.allocateDirect((floats + (floats >> 1)) * 4)
+                            .order(java.nio.ByteOrder.nativeOrder());
             buf = bbuf.asFloatBuffer();
         }
         buf.clear();

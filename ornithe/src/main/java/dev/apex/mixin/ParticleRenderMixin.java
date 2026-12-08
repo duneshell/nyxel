@@ -1,7 +1,6 @@
 package dev.apex.mixin;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import dev.apex.ApexConfig;
 import net.minecraft.client.entity.particle.Particle;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.entity.Entity;
@@ -40,10 +39,22 @@ public abstract class ParticleRenderMixin implements dev.apex.misc.ParticleFork.
         this.apex$lTick = dev.apex.misc.ParticleEngine.tick;
     }
 
-    @Inject(method = "render(Lcom/mojang/blaze3d/vertex/BufferBuilder;Lnet/minecraft/entity/Entity;FFFFFF)V",
-            at = @At("HEAD"), cancellable = true, require = 0)
-    private void apex$quad(BufferBuilder bb, Entity view, float f, float g, float h, float i, float j, float k,
-                           CallbackInfo ci) {
+    @Inject(
+            method =
+                    "render(Lcom/mojang/blaze3d/vertex/BufferBuilder;Lnet/minecraft/entity/Entity;FFFFFF)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
+    private void apex$quad(
+            BufferBuilder bb,
+            Entity view,
+            float f,
+            float g,
+            float h,
+            float i,
+            float j,
+            float k,
+            CallbackInfo ci) {
         if (bb.getFormat() != com.mojang.blaze3d.vertex.DefaultVertexFormat.PARTICLE) {
             return;
         }
@@ -66,7 +77,9 @@ public abstract class ParticleRenderMixin implements dev.apex.misc.ParticleFork.
             final int bx = net.minecraft.util.math.MathHelper.floor(self.x);
             final int by = net.minecraft.util.math.MathHelper.floor(self.y + self.getEyeHeight());
             final int bz = net.minecraft.util.math.MathHelper.floor(self.z);
-            if (this.apex$lTick == dev.apex.misc.ParticleEngine.tick && this.apex$lX == bx && this.apex$lY == by
+            if (this.apex$lTick == dev.apex.misc.ParticleEngine.tick
+                    && this.apex$lX == bx
+                    && this.apex$lY == by
                     && this.apex$lZ == bz) {
                 light = this.apex$lVal;
             } else {
@@ -78,8 +91,11 @@ public abstract class ParticleRenderMixin implements dev.apex.misc.ParticleFork.
                 this.apex$lVal = light;
             }
         }
-        final int col = ((int) (this.alpha * 255.0F) & 255) << 24 | ((int) (this.blue * 255.0F) & 255) << 16
-                | ((int) (this.green * 255.0F) & 255) << 8 | ((int) (this.red * 255.0F) & 255);
+        final int col =
+                ((int) (this.alpha * 255.0F) & 255) << 24
+                        | ((int) (this.blue * 255.0F) & 255) << 16
+                        | ((int) (this.green * 255.0F) & 255) << 8
+                        | ((int) (this.red * 255.0F) & 255);
         final int[] a = Q;
         final float gp = g * p, hp = h * p, ip = i * p, jp = j * p, kp = k * p;
         put(a, 0, q - gp - jp, r - hp, s - ip - kp, u1, v1, col, light);
@@ -90,7 +106,8 @@ public abstract class ParticleRenderMixin implements dev.apex.misc.ParticleFork.
         ci.cancel();
     }
 
-    private static void put(int[] a, int o, float x, float y, float z, float u, float v, int col, int light) {
+    private static void put(
+            int[] a, int o, float x, float y, float z, float u, float v, int col, int light) {
         a[o] = Float.floatToRawIntBits(x);
         a[o + 1] = Float.floatToRawIntBits(y);
         a[o + 2] = Float.floatToRawIntBits(z);

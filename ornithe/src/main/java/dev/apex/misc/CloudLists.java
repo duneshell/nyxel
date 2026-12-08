@@ -13,7 +13,18 @@ public final class CloudLists {
         return i < 0 ? 0 : Math.min(i, 255);
     }
 
-    private static void v(float x, float y, float z, float u, float w, float r, float g, float b, float nx, float ny, float nz) {
+    private static void v(
+            float x,
+            float y,
+            float z,
+            float u,
+            float w,
+            float r,
+            float g,
+            float b,
+            float nx,
+            float ny,
+            float nz) {
         GL11.glColor4f(r, g, b, 0.8F);
         GL11.glNormal3f(nx, ny, nz);
         GL11.glTexCoord2f(u, w);
@@ -44,9 +55,42 @@ public final class CloudLists {
         for (int aj = -3; aj <= 4; aj++) {
             for (int ak = -3; ak <= 4; ak++) {
                 final float al = aj * 8, am = ak * 8;
-                v(al, 0.0F, am + 8.0F, (al + 0.0F) * k, (am + 8.0F) * k, u, vv, w, 0.0F, -1.0F, 0.0F);
-                v(al + 8.0F, 0.0F, am + 8.0F, (al + 8.0F) * k, (am + 8.0F) * k, u, vv, w, 0.0F, -1.0F, 0.0F);
-                v(al + 8.0F, 0.0F, am, (al + 8.0F) * k, (am + 0.0F) * k, u, vv, w, 0.0F, -1.0F, 0.0F);
+                v(
+                        al,
+                        0.0F,
+                        am + 8.0F,
+                        (al + 0.0F) * k,
+                        (am + 8.0F) * k,
+                        u,
+                        vv,
+                        w,
+                        0.0F,
+                        -1.0F,
+                        0.0F);
+                v(
+                        al + 8.0F,
+                        0.0F,
+                        am + 8.0F,
+                        (al + 8.0F) * k,
+                        (am + 8.0F) * k,
+                        u,
+                        vv,
+                        w,
+                        0.0F,
+                        -1.0F,
+                        0.0F);
+                v(
+                        al + 8.0F,
+                        0.0F,
+                        am,
+                        (al + 8.0F) * k,
+                        (am + 0.0F) * k,
+                        u,
+                        vv,
+                        w,
+                        0.0F,
+                        -1.0F,
+                        0.0F);
                 v(al, 0.0F, am, (al + 0.0F) * k, (am + 0.0F) * k, u, vv, w, 0.0F, -1.0F, 0.0F);
             }
         }
@@ -58,9 +102,42 @@ public final class CloudLists {
         for (int aj = -3; aj <= 4; aj++) {
             for (int ak = -3; ak <= 4; ak++) {
                 final float al = aj * 8, am = ak * 8;
-                v(al, 4.0F - e, am + 8.0F, (al + 0.0F) * k, (am + 8.0F) * k, o, p, q, 0.0F, 1.0F, 0.0F);
-                v(al + 8.0F, 4.0F - e, am + 8.0F, (al + 8.0F) * k, (am + 8.0F) * k, o, p, q, 0.0F, 1.0F, 0.0F);
-                v(al + 8.0F, 4.0F - e, am, (al + 8.0F) * k, (am + 0.0F) * k, o, p, q, 0.0F, 1.0F, 0.0F);
+                v(
+                        al,
+                        4.0F - e,
+                        am + 8.0F,
+                        (al + 0.0F) * k,
+                        (am + 8.0F) * k,
+                        o,
+                        p,
+                        q,
+                        0.0F,
+                        1.0F,
+                        0.0F);
+                v(
+                        al + 8.0F,
+                        4.0F - e,
+                        am + 8.0F,
+                        (al + 8.0F) * k,
+                        (am + 8.0F) * k,
+                        o,
+                        p,
+                        q,
+                        0.0F,
+                        1.0F,
+                        0.0F);
+                v(
+                        al + 8.0F,
+                        4.0F - e,
+                        am,
+                        (al + 8.0F) * k,
+                        (am + 0.0F) * k,
+                        o,
+                        p,
+                        q,
+                        0.0F,
+                        1.0F,
+                        0.0F);
                 v(al, 4.0F - e, am, (al + 0.0F) * k, (am + 0.0F) * k, o, p, q, 0.0F, 1.0F, 0.0F);
             }
         }
@@ -75,8 +152,30 @@ public final class CloudLists {
                 if (aj > -1) {
                     for (int ap = 0; ap < 8; ap++) {
                         final float tu = (al + ap + 0.5F) * k;
-                        v(al + ap, 0.0F, am + 8.0F, tu, (am + 8.0F) * k, r, s, t, -1.0F, 0.0F, 0.0F);
-                        v(al + ap, 4.0F, am + 8.0F, tu, (am + 8.0F) * k, r, s, t, -1.0F, 0.0F, 0.0F);
+                        v(
+                                al + ap,
+                                0.0F,
+                                am + 8.0F,
+                                tu,
+                                (am + 8.0F) * k,
+                                r,
+                                s,
+                                t,
+                                -1.0F,
+                                0.0F,
+                                0.0F);
+                        v(
+                                al + ap,
+                                4.0F,
+                                am + 8.0F,
+                                tu,
+                                (am + 8.0F) * k,
+                                r,
+                                s,
+                                t,
+                                -1.0F,
+                                0.0F,
+                                0.0F);
                         v(al + ap, 4.0F, am, tu, (am + 0.0F) * k, r, s, t, -1.0F, 0.0F, 0.0F);
                         v(al + ap, 0.0F, am, tu, (am + 0.0F) * k, r, s, t, -1.0F, 0.0F, 0.0F);
                     }
@@ -84,28 +183,138 @@ public final class CloudLists {
                 if (aj <= 1) {
                     for (int ap = 0; ap < 8; ap++) {
                         final float tu = (al + ap + 0.5F) * k;
-                        v(al + ap + 1.0F - e, 0.0F, am + 8.0F, tu, (am + 8.0F) * k, r, s, t, 1.0F, 0.0F, 0.0F);
-                        v(al + ap + 1.0F - e, 4.0F, am + 8.0F, tu, (am + 8.0F) * k, r, s, t, 1.0F, 0.0F, 0.0F);
-                        v(al + ap + 1.0F - e, 4.0F, am, tu, (am + 0.0F) * k, r, s, t, 1.0F, 0.0F, 0.0F);
-                        v(al + ap + 1.0F - e, 0.0F, am, tu, (am + 0.0F) * k, r, s, t, 1.0F, 0.0F, 0.0F);
+                        v(
+                                al + ap + 1.0F - e,
+                                0.0F,
+                                am + 8.0F,
+                                tu,
+                                (am + 8.0F) * k,
+                                r,
+                                s,
+                                t,
+                                1.0F,
+                                0.0F,
+                                0.0F);
+                        v(
+                                al + ap + 1.0F - e,
+                                4.0F,
+                                am + 8.0F,
+                                tu,
+                                (am + 8.0F) * k,
+                                r,
+                                s,
+                                t,
+                                1.0F,
+                                0.0F,
+                                0.0F);
+                        v(
+                                al + ap + 1.0F - e,
+                                4.0F,
+                                am,
+                                tu,
+                                (am + 0.0F) * k,
+                                r,
+                                s,
+                                t,
+                                1.0F,
+                                0.0F,
+                                0.0F);
+                        v(
+                                al + ap + 1.0F - e,
+                                0.0F,
+                                am,
+                                tu,
+                                (am + 0.0F) * k,
+                                r,
+                                s,
+                                t,
+                                1.0F,
+                                0.0F,
+                                0.0F);
                     }
                 }
                 if (ak > -1) {
                     for (int ap = 0; ap < 8; ap++) {
                         final float tv = (am + ap + 0.5F) * k;
                         v(al, 4.0F, am + ap, (al + 0.0F) * k, tv, x, y, z, 0.0F, 0.0F, -1.0F);
-                        v(al + 8.0F, 4.0F, am + ap, (al + 8.0F) * k, tv, x, y, z, 0.0F, 0.0F, -1.0F);
-                        v(al + 8.0F, 0.0F, am + ap, (al + 8.0F) * k, tv, x, y, z, 0.0F, 0.0F, -1.0F);
+                        v(
+                                al + 8.0F,
+                                4.0F,
+                                am + ap,
+                                (al + 8.0F) * k,
+                                tv,
+                                x,
+                                y,
+                                z,
+                                0.0F,
+                                0.0F,
+                                -1.0F);
+                        v(
+                                al + 8.0F,
+                                0.0F,
+                                am + ap,
+                                (al + 8.0F) * k,
+                                tv,
+                                x,
+                                y,
+                                z,
+                                0.0F,
+                                0.0F,
+                                -1.0F);
                         v(al, 0.0F, am + ap, (al + 0.0F) * k, tv, x, y, z, 0.0F, 0.0F, -1.0F);
                     }
                 }
                 if (ak <= 1) {
                     for (int ap = 0; ap < 8; ap++) {
                         final float tv = (am + ap + 0.5F) * k;
-                        v(al, 4.0F, am + ap + 1.0F - e, (al + 0.0F) * k, tv, x, y, z, 0.0F, 0.0F, 1.0F);
-                        v(al + 8.0F, 4.0F, am + ap + 1.0F - e, (al + 8.0F) * k, tv, x, y, z, 0.0F, 0.0F, 1.0F);
-                        v(al + 8.0F, 0.0F, am + ap + 1.0F - e, (al + 8.0F) * k, tv, x, y, z, 0.0F, 0.0F, 1.0F);
-                        v(al, 0.0F, am + ap + 1.0F - e, (al + 0.0F) * k, tv, x, y, z, 0.0F, 0.0F, 1.0F);
+                        v(
+                                al,
+                                4.0F,
+                                am + ap + 1.0F - e,
+                                (al + 0.0F) * k,
+                                tv,
+                                x,
+                                y,
+                                z,
+                                0.0F,
+                                0.0F,
+                                1.0F);
+                        v(
+                                al + 8.0F,
+                                4.0F,
+                                am + ap + 1.0F - e,
+                                (al + 8.0F) * k,
+                                tv,
+                                x,
+                                y,
+                                z,
+                                0.0F,
+                                0.0F,
+                                1.0F);
+                        v(
+                                al + 8.0F,
+                                0.0F,
+                                am + ap + 1.0F - e,
+                                (al + 8.0F) * k,
+                                tv,
+                                x,
+                                y,
+                                z,
+                                0.0F,
+                                0.0F,
+                                1.0F);
+                        v(
+                                al,
+                                0.0F,
+                                am + ap + 1.0F - e,
+                                (al + 0.0F) * k,
+                                tv,
+                                x,
+                                y,
+                                z,
+                                0.0F,
+                                0.0F,
+                                1.0F);
                     }
                 }
             }

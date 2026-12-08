@@ -1,19 +1,18 @@
 package dev.apex.model;
 
 import dev.apex.Apex;
-import net.minecraft.client.render.model.Box;
-import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.client.render.model.Quad;
-import net.minecraft.client.render.model.Vertex;
-import net.minecraft.util.math.Vec3d;
-import org.lwjgl.opengl.GL11;
-
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.minecraft.client.render.model.Box;
+import net.minecraft.client.render.model.ModelPart;
+import net.minecraft.client.render.model.Quad;
+import net.minecraft.client.render.model.Vertex;
+import net.minecraft.util.math.Vec3d;
+import org.lwjgl.opengl.GL11;
 
 public final class ModelBatch {
     private ModelBatch() {}
@@ -144,9 +143,12 @@ public final class ModelBatch {
     }
 
     private static void rotateZYX(float rx, float ry, float rz) {
-        final float cx = rx == 0.0F ? 1.0F : (float) Math.cos(rx), sx = rx == 0.0F ? 0.0F : (float) Math.sin(rx);
-        final float cy = ry == 0.0F ? 1.0F : (float) Math.cos(ry), sy = ry == 0.0F ? 0.0F : (float) Math.sin(ry);
-        final float cz = rz == 0.0F ? 1.0F : (float) Math.cos(rz), sz = rz == 0.0F ? 0.0F : (float) Math.sin(rz);
+        final float cx = rx == 0.0F ? 1.0F : (float) Math.cos(rx),
+                sx = rx == 0.0F ? 0.0F : (float) Math.sin(rx);
+        final float cy = ry == 0.0F ? 1.0F : (float) Math.cos(ry),
+                sy = ry == 0.0F ? 0.0F : (float) Math.sin(ry);
+        final float cz = rz == 0.0F ? 1.0F : (float) Math.cos(rz),
+                sz = rz == 0.0F ? 0.0F : (float) Math.sin(rz);
         final float r00 = cz * cy, r01 = cz * sy * sx - sz * cx, r02 = cz * sy * cx + sz * sx;
         final float r10 = sz * cy, r11 = sz * sy * sx + cz * cx, r12 = sz * sy * cx - cz * sx;
         final float r20 = -sy, r21 = cy * sx, r22 = cy * cx;
@@ -292,7 +294,8 @@ public final class ModelBatch {
         floats = end;
     }
 
-    private static ByteBuffer dbuf = ByteBuffer.allocateDirect(4096 * 32).order(ByteOrder.nativeOrder());
+    private static ByteBuffer dbuf =
+            ByteBuffer.allocateDirect(4096 * 32).order(ByteOrder.nativeOrder());
     private static FloatBuffer dfb = dbuf.asFloatBuffer();
 
     private static void flush() {
@@ -327,7 +330,8 @@ public final class ModelBatch {
         dfb.clear();
         dfb.put(data, 0, count);
         b.clear();
-        final int first = dev.apex.misc.ImmediateVao.begin(dev.apex.misc.ImmediateVao.MODEL, b, vertices, 32);
+        final int first =
+                dev.apex.misc.ImmediateVao.begin(dev.apex.misc.ImmediateVao.MODEL, b, vertices, 32);
         if (first >= 0) {
             try {
                 GL11.glDrawArrays(GL11.GL_QUADS, first, vertices);

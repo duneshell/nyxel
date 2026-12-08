@@ -1,6 +1,5 @@
 package dev.apex.mixin;
 
-import dev.apex.ApexConfig;
 import dev.apex.misc.SoundAsync;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -13,7 +12,12 @@ public abstract class SoundPlayingAsyncMixin {
     @Shadow
     public abstract boolean playing(String id);
 
-    @Inject(method = "playing(Ljava/lang/String;)Z", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
+    @Inject(
+            method = "playing(Ljava/lang/String;)Z",
+            at = @At("HEAD"),
+            cancellable = true,
+            remap = false,
+            require = 0)
     private void apex$playing(String id, CallbackInfoReturnable<Boolean> cir) {
         if (SoundAsync.isWorker()) {
             return;

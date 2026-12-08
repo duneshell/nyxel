@@ -23,7 +23,9 @@ public final class HudHold {
     private static int slotWas = -1, stateWas = -1;
 
     private static int state(Minecraft mc) {
-        return (mc.screen != null ? 1 : 0) | (mc.options.debugEnabled ? 2 : 0) | (mc.options.hideGui ? 4 : 0)
+        return (mc.screen != null ? 1 : 0)
+                | (mc.options.debugEnabled ? 2 : 0)
+                | (mc.options.hideGui ? 4 : 0)
                 | (mc.options.perspective << 3);
     }
 
@@ -55,7 +57,10 @@ public final class HudHold {
         final int slot = mc.player.inventory.selectedSlot;
         final int st = state(mc);
         final boolean size = fb == null || fb.width != mc.width || fb.height != mc.height;
-        if (!valid || size || slot != slotWas || st != stateWas
+        if (!valid
+                || size
+                || slot != slotWas
+                || st != stateWas
                 || now - lastCapture >= 1_000_000_000L / Math.max(10, ApexConfig.hudHoldFps)) {
             slotWas = slot;
             stateWas = st;

@@ -29,7 +29,8 @@ public final class AudioDevice {
         t.start();
     }
 
-    private static final boolean LINUX = System.getProperty("os.name", "").toLowerCase().contains("linux");
+    private static final boolean LINUX =
+            System.getProperty("os.name", "").toLowerCase().contains("linux");
     private static boolean noPactl;
 
     private static String sinkName() {
@@ -37,13 +38,18 @@ public final class AudioDevice {
             return null;
         }
         try {
-            final Process p = new ProcessBuilder("pactl", "get-default-sink").redirectErrorStream(true).start();
+            final Process p =
+                    new ProcessBuilder("pactl", "get-default-sink")
+                            .redirectErrorStream(true)
+                            .start();
             if (!p.waitFor(2, java.util.concurrent.TimeUnit.SECONDS)) {
                 p.destroyForcibly();
                 return null;
             }
-            final java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(
-                    p.getInputStream(), java.nio.charset.StandardCharsets.UTF_8));
+            final java.io.BufferedReader r =
+                    new java.io.BufferedReader(
+                            new java.io.InputStreamReader(
+                                    p.getInputStream(), java.nio.charset.StandardCharsets.UTF_8));
             final String out = r.readLine();
             return p.exitValue() == 0 && out != null && !out.trim().isEmpty() ? out.trim() : null;
         } catch (java.io.IOException e) {
@@ -67,7 +73,11 @@ public final class AudioDevice {
                 get = c.getMethod("alcGetString", long.class, int.class);
                 wide = true;
             } catch (NoSuchMethodException e) {
-                get = c.getMethod("alcGetString", Class.forName("org.lwjgl.openal.ALCdevice"), int.class);
+                get =
+                        c.getMethod(
+                                "alcGetString",
+                                Class.forName("org.lwjgl.openal.ALCdevice"),
+                                int.class);
             }
         }
         final Object dev = wide ? (Object) 0L : null;

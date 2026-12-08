@@ -3,7 +3,10 @@ package dev.apex.terrain;
 import java.util.ArrayList;
 import java.util.function.LongPredicate;
 
-/** Arena page bookkeeping: free extents plus pages held back until the GPU is done with them. Not GL. */
+/**
+ * Arena page bookkeeping: free extents plus pages held back until the GPU is done with them. Not
+ * GL.
+ */
 final class PagePool {
     final Extents free;
     private final ArrayList<long[]> limbo = new ArrayList<>();

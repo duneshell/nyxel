@@ -1,13 +1,12 @@
 package dev.apex.misc;
 
 import dev.apex.Apex;
-import org.lwjgl.BufferUtils;
-import org.lwjgl.opengl.GL11;
-
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.util.IdentityHashMap;
 import java.util.List;
+import org.lwjgl.BufferUtils;
+import org.lwjgl.opengl.GL11;
 
 public final class AnimGpu {
     private AnimGpu() {}
@@ -29,7 +28,11 @@ public final class AnimGpu {
         return LegionState.tex0;
     }
 
-    private static final int TEX2D = 3553, BINDING = 32873, RGBA8 = 32856, BGRA = 32993, REV = 33639;
+    private static final int TEX2D = 3553,
+            BINDING = 32873,
+            RGBA8 = 32856,
+            BGRA = 32993,
+            REV = 33639;
     private static final int AHEAD = 2;
     private static final long MAX_BYTES = 1152L * 1024 * 1024;
 
@@ -67,7 +70,8 @@ public final class AnimGpu {
         return new Entry();
     }
 
-    public static boolean frame(Entry e, List<int[][]> frames, int[][] data, int w, int h, int x, int y) {
+    public static boolean frame(
+            Entry e, List<int[][]> frames, int[][] data, int w, int h, int x, int y) {
         if (e.broken || disabled) {
             return false;
         }
@@ -100,7 +104,8 @@ public final class AnimGpu {
             for (int l = 0; l < levels; l++) {
                 final int lh = h >> l;
                 if (!TexCopy.toBound(e.tex, l, 0, k * lh, prevTex, x >> l, y >> l, w >> l, lh)) {
-                    Apex.LOG.warn("Animated textures on the GPU switched off (the driver refused both copy paths)");
+                    Apex.LOG.warn(
+                            "Animated textures on the GPU switched off (the driver refused both copy paths)");
                     disabled = true;
                     release(e);
                     return false;

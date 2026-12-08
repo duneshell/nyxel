@@ -1,12 +1,12 @@
 package dev.apex.mixin;
 
+import dev.apex.mc.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.world.chunk.WorldChunk;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import dev.apex.mc.Entities;
 
 @Mixin(WorldChunk.class)
 public abstract class EntityEpochMixin {

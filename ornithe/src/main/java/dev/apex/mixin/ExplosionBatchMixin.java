@@ -2,7 +2,6 @@ package dev.apex.mixin;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import dev.apex.ApexConfig;
 import dev.apex.misc.ExplosionBatch;
 import net.minecraft.client.entity.particle.LargeExplosionParticle;
 import net.minecraft.client.entity.particle.Particle;
@@ -19,28 +18,34 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = LargeExplosionParticle.class, priority = 2000)
 public abstract class ExplosionBatchMixin extends Particle {
-    @Shadow
-    @Final
-    private static Identifier EXPLOSION_LOCATION;
-    @Shadow
-    @Final
-    private static VertexFormat VERTEX_FORMAT;
-    @Shadow
-    private int age;
-    @Shadow
-    private int maxAge;
-    @Shadow
-    private TextureManager textureManager;
-    @Shadow
-    private float scaleFactor;
+    @Shadow @Final private static Identifier EXPLOSION_LOCATION;
+    @Shadow @Final private static VertexFormat VERTEX_FORMAT;
+    @Shadow private int age;
+    @Shadow private int maxAge;
+    @Shadow private TextureManager textureManager;
+    @Shadow private float scaleFactor;
 
-    protected ExplosionBatchMixin(World world, double d, double e, double f, double g, double h, double i) {
+    protected ExplosionBatchMixin(
+            World world, double d, double e, double f, double g, double h, double i) {
         super(world, d, e, f, g, h, i);
     }
 
-    @Inject(method = "render(Lcom/mojang/blaze3d/vertex/BufferBuilder;Lnet/minecraft/entity/Entity;FFFFFF)V",
-            at = @At("HEAD"), cancellable = true, require = 0)
-    private void apex$batch(BufferBuilder bb, Entity view, float f, float g, float h, float i, float j, float k, CallbackInfo ci) {
+    @Inject(
+            method =
+                    "render(Lcom/mojang/blaze3d/vertex/BufferBuilder;Lnet/minecraft/entity/Entity;FFFFFF)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
+    private void apex$batch(
+            BufferBuilder bb,
+            Entity view,
+            float f,
+            float g,
+            float h,
+            float i,
+            float j,
+            float k,
+            CallbackInfo ci) {
         ci.cancel();
         final int l = (int) ((this.age + f) * 15.0F / this.maxAge);
         if (l > 15) {
@@ -54,11 +59,28 @@ public abstract class ExplosionBatchMixin extends Particle {
         final float r = (float) (this.prevX + (this.x - this.prevX) * f - currentX);
         final float s = (float) (this.prevY + (this.y - this.prevY) * f - currentY);
         final float t = (float) (this.prevZ + (this.z - this.prevZ) * f - currentZ);
-        ExplosionBatch.add(VERTEX_FORMAT, EXPLOSION_LOCATION, this.textureManager,
-                r - g * q - j * q, s - h * q, t - i * q - k * q,
-                r - g * q + j * q, s + h * q, t - i * q + k * q,
-                r + g * q + j * q, s + h * q, t + i * q + k * q,
-                r + g * q - j * q, s - h * q, t + i * q - k * q,
-                m, n, o, p, this.red, this.green, this.blue);
+        ExplosionBatch.add(
+                VERTEX_FORMAT,
+                EXPLOSION_LOCATION,
+                this.textureManager,
+                r - g * q - j * q,
+                s - h * q,
+                t - i * q - k * q,
+                r - g * q + j * q,
+                s + h * q,
+                t - i * q + k * q,
+                r + g * q + j * q,
+                s + h * q,
+                t + i * q + k * q,
+                r + g * q - j * q,
+                s - h * q,
+                t + i * q - k * q,
+                m,
+                n,
+                o,
+                p,
+                this.red,
+                this.green,
+                this.blue);
     }
 }

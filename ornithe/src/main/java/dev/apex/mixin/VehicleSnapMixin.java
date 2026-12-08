@@ -7,10 +7,25 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin({net.minecraft.entity.vehicle.BoatEntity.class, net.minecraft.entity.vehicle.MinecartEntity.class})
+@Mixin({
+    net.minecraft.entity.vehicle.BoatEntity.class,
+    net.minecraft.entity.vehicle.MinecartEntity.class
+})
 public abstract class VehicleSnapMixin {
-    @Inject(method = "updatePositionAndAngles(DDDFFIZ)V", at = @At("HEAD"), cancellable = true, require = 0)
-    private void nyxel$receive(double x, double y, double z, float yaw, float pitch, int steps, boolean bl, CallbackInfo ci) {
+    @Inject(
+            method = "updatePositionAndAngles(DDDFFIZ)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
+    private void nyxel$receive(
+            double x,
+            double y,
+            double z,
+            float yaw,
+            float pitch,
+            int steps,
+            boolean bl,
+            CallbackInfo ci) {
         if (NetLerp.receive((Entity) (Object) this, x, y, z, yaw, pitch)) {
             ci.cancel();
         }

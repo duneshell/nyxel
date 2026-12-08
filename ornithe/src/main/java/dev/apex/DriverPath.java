@@ -30,21 +30,27 @@ public final class DriverPath {
         try {
             FILE.getParentFile().mkdirs();
             try (OutputStream out = new FileOutputStream(FILE)) {
-                p.store(out, "Nyxel driver path measurements (written by gl.driver=auto; delete to measure again)");
+                p.store(
+                        out,
+                        "Nyxel driver path measurements (written by gl.driver=auto; delete to measure again)");
             }
         } catch (Exception ignored) {
         }
     }
 
     private static boolean allowed(String mode, String c) {
-        return mode.equals("auto") || mode.equals("measure") || (mode.equals("zink") ? c.equals("zink") : !c.equals("zink"));
+        return mode.equals("auto")
+                || mode.equals("measure")
+                || (mode.equals("zink") ? c.equals("zink") : !c.equals("zink"));
     }
 
     public static String choose(String mode, String build) {
         final Properties p = load();
         final String pend = p.getProperty("pending", "").trim();
         if (!pend.isEmpty()) {
-            p.setProperty("failed." + pend, "the start before it did not reach a world (no GL context, or a crash)");
+            p.setProperty(
+                    "failed." + pend,
+                    "the start before it did not reach a world (no GL context, or a crash)");
             p.remove("pending");
         }
         if (!build.equals(p.getProperty("build", build))) {
@@ -80,7 +86,9 @@ public final class DriverPath {
             reason = "the only path left";
         } else {
             for (final String c : ALL) {
-                if (allowed(mode, c) && p.getProperty("failed." + c) == null && p.getProperty("score." + c) == null) {
+                if (allowed(mode, c)
+                        && p.getProperty("failed." + c) == null
+                        && p.getProperty("score." + c) == null) {
                     pick = c;
                     reason = "no measurement yet, this start measures it";
                     break;
@@ -115,7 +123,14 @@ public final class DriverPath {
         return pick;
     }
 
-    public static void record(String signature, double score, double avgMs, double p99Ms, double gpuMs, double skyMs, boolean glErrors) {
+    public static void record(
+            String signature,
+            double score,
+            double avgMs,
+            double p99Ms,
+            double gpuMs,
+            double skyMs,
+            boolean glErrors) {
         final Properties p = load();
         final String key = "signature." + active, old = p.getProperty(key);
         if (old != null && !old.equals(signature)) {
@@ -130,8 +145,15 @@ public final class DriverPath {
             p.setProperty("failed." + active, "the driver reported GL errors during the check");
         } else {
             p.setProperty("score." + active, String.format(java.util.Locale.ROOT, "%.4f", score));
-            p.setProperty("detail." + active, String.format(java.util.Locale.ROOT, "frame avg %.3f ms, p99 %.3f ms, terrain GPU %.3f ms, empty sky %.3f ms",
-                    avgMs, p99Ms, gpuMs, skyMs));
+            p.setProperty(
+                    "detail." + active,
+                    String.format(
+                            java.util.Locale.ROOT,
+                            "frame avg %.3f ms, p99 %.3f ms, terrain GPU %.3f ms, empty sky %.3f ms",
+                            avgMs,
+                            p99Ms,
+                            gpuMs,
+                            skyMs));
         }
         save(p);
     }

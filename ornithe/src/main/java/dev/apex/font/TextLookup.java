@@ -5,6 +5,7 @@ public final class TextLookup {
 
     private static final class Pair {
         final String in, out;
+
         Pair(String in, String out) {
             this.in = in;
             this.out = out;
@@ -14,6 +15,7 @@ public final class TextLookup {
     private static final class Table {
         final String s;
         final int[] first;
+
         Table(String s) {
             this.s = s;
             this.first = new int[65536];

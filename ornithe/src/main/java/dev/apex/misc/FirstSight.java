@@ -2,7 +2,9 @@ package dev.apex.misc;
 
 import net.minecraft.entity.Entity;
 
-/** Remembers which entities were drawn in the last frames. Never decides whether an entity is drawn. */
+/**
+ * Remembers which entities were drawn in the last frames. Never decides whether an entity is drawn.
+ */
 public final class FirstSight {
     private FirstSight() {}
 

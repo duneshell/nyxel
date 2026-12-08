@@ -1,16 +1,15 @@
 package dev.apex.misc;
 
+import dev.apex.Apex;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL15C;
 import org.lwjgl.opengl.GL20C;
 import org.lwjgl.opengl.GL30C;
 import org.lwjgl.opengl.GL33C;
 import org.lwjgl.opengl.GL45C;
-import dev.apex.Apex;
-
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 
 public final class BeamGame {
     private BeamGame() {}
@@ -23,12 +22,21 @@ public final class BeamGame {
     private static final int[] VIEWPORT = new int[4];
     private static final SiteMemo MEMO = new SiteMemo("beam terrain pass", 11);
 
-    private static MethodHandle h(String cls, String name, Class<?> ret, Class<?>... args) throws Exception {
-        return MethodHandles.publicLookup().findStatic(Class.forName("org.lwjgl.opengl." + cls), name, MethodType.methodType(ret, args));
+    private static MethodHandle h(String cls, String name, Class<?> ret, Class<?>... args)
+            throws Exception {
+        return MethodHandles.publicLookup()
+                .findStatic(
+                        Class.forName("org.lwjgl.opengl." + cls),
+                        name,
+                        MethodType.methodType(ret, args));
     }
 
     private static void link() throws Exception {
-        final Class<?> V = void.class, I = int.class, Z = boolean.class, F = float.class, J = long.class;
+        final Class<?> V = void.class,
+                I = int.class,
+                Z = boolean.class,
+                F = float.class,
+                J = long.class;
         h("GL32C", "glWaitSync", V, J, I, J);
     }
 
@@ -37,7 +45,8 @@ public final class BeamGame {
         GL20C.glShaderSource(sh, (CharSequence) src);
         GL20C.glCompileShader(sh);
         if ((int) GL20C.glGetShaderi(sh, 35713) == 0) {
-            throw new IllegalStateException("beam shader: " + (String) GL20C.glGetShaderInfoLog(sh));
+            throw new IllegalStateException(
+                    "beam shader: " + (String) GL20C.glGetShaderInfoLog(sh));
         }
         return sh;
     }
@@ -49,7 +58,8 @@ public final class BeamGame {
         GL20C.glAttachShader(prog, shader(0x8B30, Hitchless.beamFs()));
         GL20C.glLinkProgram(prog);
         if ((int) GL20C.glGetProgrami(prog, 35714) == 0) {
-            throw new IllegalStateException("beam program: " + (String) GL20C.glGetProgramInfoLog(prog));
+            throw new IllegalStateException(
+                    "beam program: " + (String) GL20C.glGetProgramInfoLog(prog));
         }
         GL20C.glUseProgram(prog);
         final String[] samplers = {"ind", "bricks", "mats", "atlas", "lmap", "tG", "tF", "tW"};
@@ -76,7 +86,8 @@ public final class BeamGame {
         return (int) GL20C.glGetUniformLocation(prog, (CharSequence) n);
     }
 
-    public static boolean layer(net.minecraft.client.render.block.BlockLayer layer, double cx, double cy, double cz) {
+    public static boolean layer(
+            net.minecraft.client.render.block.BlockLayer layer, double cx, double cy, double cz) {
         if (layer == net.minecraft.client.render.block.BlockLayer.TRANSLUCENT) {
             timeEnd();
             return false;
@@ -91,7 +102,9 @@ public final class BeamGame {
                 sync(now);
             } catch (Throwable t) {
                 broken = true;
-                Apex.LOG.warn("Beam in the game's frames: its voxel copy failed (the meshes draw the terrain as before)", t);
+                Apex.LOG.warn(
+                        "Beam in the game's frames: its voxel copy failed (the meshes draw the terrain as before)",
+                        t);
             }
         }
         timeBegin();
@@ -110,7 +123,9 @@ public final class BeamGame {
         } catch (Throwable t) {
             broken = true;
             drewThisFrame = false;
-            Apex.LOG.warn("Beam in the game's frames: off after an error (the meshes draw the terrain as before)", t);
+            Apex.LOG.warn(
+                    "Beam in the game's frames: off after an error (the meshes draw the terrain as before)",
+                    t);
         }
         return drewThisFrame;
     }
@@ -125,8 +140,10 @@ public final class BeamGame {
         }
         final net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         final net.minecraft.client.render.texture.Texture atlas =
-                mc.getTextureManager().get(net.minecraft.client.render.texture.TextureAtlas.BLOCKS_LOCATION);
-        final net.minecraft.client.render.texture.DynamicTexture light = ((dev.apex.mixin.LightmapAccessor) mc.gameRenderer).nyxel$lightmap();
+                mc.getTextureManager()
+                        .get(net.minecraft.client.render.texture.TextureAtlas.BLOCKS_LOCATION);
+        final net.minecraft.client.render.texture.DynamicTexture light =
+                ((dev.apex.mixin.LightmapAccessor) mc.gameRenderer).nyxel$lightmap();
         if (atlas == null || light == null) {
             return false;
         }
@@ -186,11 +203,11 @@ public final class BeamGame {
             boolean fogOn = false;
             float fs = 0.0F, fe = 1.0F, fr = 0.0F, fg = 0.0F, fb = 0.0F;
             try {
-                fogOn = dev.apex.terrain.Fog.fogEnabled()
-                        && dev.apex.terrain.Fog.fogMode() == 9729;
+                fogOn = dev.apex.terrain.Fog.fogEnabled() && dev.apex.terrain.Fog.fogMode() == 9729;
                 fs = dev.apex.terrain.Fog.fogStart();
                 fe = dev.apex.terrain.Fog.fogEnd();
-                final dev.apex.mixin.GameRendererLightInvoker gr = (dev.apex.mixin.GameRendererLightInvoker) mc.gameRenderer;
+                final dev.apex.mixin.GameRendererLightInvoker gr =
+                        (dev.apex.mixin.GameRendererLightInvoker) mc.gameRenderer;
                 fr = gr.nyxel$fogRed();
                 fg = gr.nyxel$fogGreen();
                 fb = gr.nyxel$fogBlue();
@@ -199,11 +216,16 @@ public final class BeamGame {
             }
             GL20C.glUniform4f(uFogC, fr, fg, fb, 1.0F);
             GL20C.glUniform3f(uFogP, fogOn ? 1.0F : 0.0F, fs, fe);
-            GL20C.glUniform2f(uTint, (float) Math.floorMod(ox, VoxelWorld.WB), (float) Math.floorMod(oz, VoxelWorld.WB));
+            GL20C.glUniform2f(
+                    uTint,
+                    (float) Math.floorMod(ox, VoxelWorld.WB),
+                    (float) Math.floorMod(oz, VoxelWorld.WB));
             GL20C.glUniform1f(uMaxT, (float) (Math.max(2, o.viewDistance) * 16 + 8));
             GL20C.glUniform1f(uPix, (float) (2.0 / (Math.abs(pj[5]) * h)));
             GL20C.glUniform1i(uAo, o.ambientOcclusion > 0 ? 1 : 0);
-            final int[] tex = {gInd, gBricks, gMats, atlas.getGlId(), light.getGlId(), gTG, gTF, gTW};
+            final int[] tex = {
+                gInd, gBricks, gMats, atlas.getGlId(), light.getGlId(), gTG, gTF, gTW
+            };
             for (int i = 0; i < tex.length; i++) {
                 GL45C.glBindTextureUnit(8 + i, tex[i]);
             }
@@ -259,14 +281,16 @@ public final class BeamGame {
             if (createBuffer == null) {
                 createBuffer = h("GL45C", "glCreateBuffers", I);
                 bufferStorage = h("GL45C", "glNamedBufferStorage", V, I, J, I);
-                mapRange = h("GL45C", "glMapNamedBufferRange", java.nio.ByteBuffer.class, I, J, J, I);
+                mapRange =
+                        h("GL45C", "glMapNamedBufferRange", java.nio.ByteBuffer.class, I, J, J, I);
             }
             tq = new int[TS * 2];
             GL15C.glGenQueries(tq);
             tbuf = (int) createBuffer.invoke();
             final int flags = 0x1 | 0x40 | 0x80;
             bufferStorage.invoke(tbuf, (long) TS * 16L, flags);
-            final java.nio.ByteBuffer m = (java.nio.ByteBuffer) mapRange.invoke(tbuf, 0L, (long) TS * 16L, flags);
+            final java.nio.ByteBuffer m =
+                    (java.nio.ByteBuffer) mapRange.invoke(tbuf, 0L, (long) TS * 16L, flags);
             if (m == null) {
                 tBroken = true;
                 return false;
@@ -333,7 +357,8 @@ public final class BeamGame {
                 }
                 try {
                     GL45C.glGetQueryBufferObjecti64v(tq[s * 2], tbuf, 0x9194, (long) s * 16L);
-                    GL45C.glGetQueryBufferObjecti64v(tq[s * 2 + 1], tbuf, 0x9194, (long) s * 16L + 8L);
+                    GL45C.glGetQueryBufferObjecti64v(
+                            tq[s * 2 + 1], tbuf, 0x9194, (long) s * 16L + 8L);
                 } catch (Throwable t) {
                     tBroken = true;
                     return;
@@ -404,9 +429,22 @@ public final class BeamGame {
         return true;
     }
 
-    private static final int RING = 16 << 20, QUARTER = RING / 4, FRAME_BUDGET = 3 << 20, UNPACK = 0x88EC;
+    private static final int RING = 16 << 20,
+            QUARTER = RING / 4,
+            FRAME_BUDGET = 3 << 20,
+            UNPACK = 0x88EC;
     private static boolean gInit;
-    private static int gInd, gBricks, gMats, gTG, gTF, gTW, pbo, gMatsUp, gBrickSeq, wantEpoch = -1, curQ = -1;
+    private static int gInd,
+            gBricks,
+            gMats,
+            gTG,
+            gTF,
+            gTW,
+            pbo,
+            gMatsUp,
+            gBrickSeq,
+            wantEpoch = -1,
+            curQ = -1;
     private static VoxelWorld.Index gIdx;
     private static java.nio.ByteBuffer ring;
     private static long head, lastGameSync;
@@ -430,7 +468,8 @@ public final class BeamGame {
         pbo = (int) createBuffer.invoke();
         final int flags = 0x2 | 0x40 | 0x80;
         bufferStorage.invoke(pbo, (long) RING, flags);
-        final java.nio.ByteBuffer m = (java.nio.ByteBuffer) mapRange.invoke(pbo, 0L, (long) RING, flags);
+        final java.nio.ByteBuffer m =
+                (java.nio.ByteBuffer) mapRange.invoke(pbo, 0L, (long) RING, flags);
         if (m == null) {
             throw new IllegalStateException("upload buffer could not be mapped");
         }
@@ -526,8 +565,11 @@ public final class BeamGame {
                     bound = bindUnpack();
                 }
                 ringAt(at).asIntBuffer().put(b.cells);
-                final int bx = b.slot % VoxelWorld.BX, by = b.slot / VoxelWorld.BX % VoxelWorld.BY, bz = b.slot / (VoxelWorld.BX * VoxelWorld.BY);
-                GL45C.glTextureSubImage3D(gBricks, 0, bx * 16, by * 16, bz * 16, 16, 16, 16, 0x8D94, 0x1405, at);
+                final int bx = b.slot % VoxelWorld.BX,
+                        by = b.slot / VoxelWorld.BX % VoxelWorld.BY,
+                        bz = b.slot / (VoxelWorld.BX * VoxelWorld.BY);
+                GL45C.glTextureSubImage3D(
+                        gBricks, 0, bx * 16, by * 16, bz * 16, 16, 16, 16, 0x8D94, 0x1405, at);
                 gBrickSeq = b.seq;
             }
             for (int n = 0; n < 64; n++) {
@@ -543,7 +585,8 @@ public final class BeamGame {
                 if (!bound) {
                     bound = bindUnpack();
                 }
-                final int xo = Math.floorMod(t.x0, VoxelWorld.WB), zo = Math.floorMod(t.z0, VoxelWorld.WB);
+                final int xo = Math.floorMod(t.x0, VoxelWorld.WB),
+                        zo = Math.floorMod(t.z0, VoxelWorld.WB);
                 final int[][] all = {t.grass, t.foliage, t.water};
                 final int[] dst = {gTG, gTF, gTW};
                 for (int k = 0; k < 3; k++) {
@@ -560,13 +603,19 @@ public final class BeamGame {
                     if (!bound) {
                         bound = bindUnpack();
                     }
-                    ringAt(at).asFloatBuffer().put(VoxelWorld.mats, 0, mc * VoxelWorld.MAT_TEXELS * 4);
-                    GL45C.glTextureSubImage2D(gMats, 0, 0, 0, VoxelWorld.MAT_TEXELS, mc, 0x1908, 0x1406, at);
+                    ringAt(at)
+                            .asFloatBuffer()
+                            .put(VoxelWorld.mats, 0, mc * VoxelWorld.MAT_TEXELS * 4);
+                    GL45C.glTextureSubImage2D(
+                            gMats, 0, 0, 0, VoxelWorld.MAT_TEXELS, mc, 0x1908, 0x1406, at);
                     gMatsUp = mc;
                 }
             }
             final VoxelWorld.Index idx = VoxelWorld.index;
-            if (idx != null && idx != gIdx && idx.seq <= gBrickSeq && (wantEpoch < 0 || VoxelWorld.epoch != wantEpoch)) {
+            if (idx != null
+                    && idx != gIdx
+                    && idx.seq <= gBrickSeq
+                    && (wantEpoch < 0 || VoxelWorld.epoch != wantEpoch)) {
                 final int bytes = idx.ind.length * 4;
                 final long at = reserve(bytes, budget);
                 if (at >= 0L) {
@@ -574,7 +623,18 @@ public final class BeamGame {
                         bound = bindUnpack();
                     }
                     ringAt(at).asIntBuffer().put(idx.ind);
-                    GL45C.glTextureSubImage3D(gInd, 0, 0, 0, 0, VoxelWorld.W, VoxelWorld.H, VoxelWorld.W, 0x8D94, 0x1405, at);
+                    GL45C.glTextureSubImage3D(
+                            gInd,
+                            0,
+                            0,
+                            0,
+                            0,
+                            VoxelWorld.W,
+                            VoxelWorld.H,
+                            VoxelWorld.W,
+                            0x8D94,
+                            0x1405,
+                            at);
                     gIdx = idx;
                     epochOf = VoxelWorld.epoch;
                     wantEpoch = -1;
@@ -598,7 +658,11 @@ public final class BeamGame {
     private static int epochOf = -1;
 
     private static java.nio.ByteBuffer ringAt(long at) {
-        return ring.duplicate().order(java.nio.ByteOrder.nativeOrder()).position((int) at).slice().order(java.nio.ByteOrder.nativeOrder());
+        return ring.duplicate()
+                .order(java.nio.ByteOrder.nativeOrder())
+                .position((int) at)
+                .slice()
+                .order(java.nio.ByteOrder.nativeOrder());
     }
 
     private static boolean bindUnpack() throws Throwable {

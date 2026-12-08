@@ -1,7 +1,8 @@
 package dev.apex.mixin;
 
 import com.mojang.blaze3d.platform.GlStateManager;
-import dev.apex.ApexConfig;
+import java.util.HashMap;
+import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
@@ -22,9 +23,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.HashMap;
-import java.util.List;
-
 @Mixin(value = FallingBlockRenderer.class, priority = 2000)
 public abstract class FallingBlockListMixin extends EntityRenderer<FallingBlockEntity> {
     private static final HashMap<Integer, Integer> LISTS = new HashMap<>();
@@ -37,8 +35,13 @@ public abstract class FallingBlockListMixin extends EntityRenderer<FallingBlockE
         super(d);
     }
 
-    @Inject(method = "render(Lnet/minecraft/entity/FallingBlockEntity;DDDFF)V", at = @At("HEAD"), cancellable = true, require = 0)
-    private void apex$list(FallingBlockEntity e, double d, double y, double f, float g, float h, CallbackInfo ci) {
+    @Inject(
+            method = "render(Lnet/minecraft/entity/FallingBlockEntity;DDDFF)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
+    private void apex$list(
+            FallingBlockEntity e, double d, double y, double f, float g, float h, CallbackInfo ci) {
         final BlockState state = e.getBlock();
         if (state == null) {
             return;
@@ -208,7 +211,10 @@ public abstract class FallingBlockListMixin extends EntityRenderer<FallingBlockE
                 final int c = v[o + 3];
                 GL11.glColor4ub((byte) c, (byte) (c >> 8), (byte) (c >> 16), (byte) (c >>> 24));
                 GL11.glTexCoord2f(Float.intBitsToFloat(v[o + 4]), Float.intBitsToFloat(v[o + 5]));
-                GL11.glVertex3f(Float.intBitsToFloat(v[o]) - 0.5F, Float.intBitsToFloat(v[o + 1]), Float.intBitsToFloat(v[o + 2]) - 0.5F);
+                GL11.glVertex3f(
+                        Float.intBitsToFloat(v[o]) - 0.5F,
+                        Float.intBitsToFloat(v[o + 1]),
+                        Float.intBitsToFloat(v[o + 2]) - 0.5F);
             }
         }
     }

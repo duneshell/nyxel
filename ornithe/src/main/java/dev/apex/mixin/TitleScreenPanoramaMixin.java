@@ -10,10 +10,15 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(TitleScreen.class)
 public abstract class TitleScreenPanoramaMixin {
-    @Unique
-    private static RenderTarget apex$pano;
+    @Unique private static RenderTarget apex$pano;
 
-    @Redirect(method = "drawBackground(IIF)V", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/pipeline/RenderTarget;unbindWrite()V"), require = 0)
+    @Redirect(
+            method = "drawBackground(IIF)V",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Lcom/mojang/blaze3d/pipeline/RenderTarget;unbindWrite()V"),
+            require = 0)
     private void apex$panoTarget(RenderTarget main) {
         if (GLX.useFbo()) {
             try {

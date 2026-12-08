@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tessellator;
-import dev.apex.ApexConfig;
 import dev.apex.misc.Props;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.EntityRenderer;
@@ -19,14 +18,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = EntityRenderer.class, priority = 2000)
 public abstract class EntityFireListMixin<T extends Entity> {
-    @Shadow
-    @org.spongepowered.asm.mixin.Final
+    @Shadow @org.spongepowered.asm.mixin.Final
     protected net.minecraft.client.render.entity.EntityRenderDispatcher dispatcher;
 
     @Shadow
     public abstract void bindTexture(net.minecraft.resource.Identifier id);
 
-    @Inject(method = "renderOnFire(Lnet/minecraft/entity/Entity;DDDF)V", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(
+            method = "renderOnFire(Lnet/minecraft/entity/Entity;DDDF)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
     private void apex$fire(Entity entity, double d, double e, double f, float g, CallbackInfo ci) {
         final float h = entity.width * 1.4F;
         if (h <= 0.0F) {

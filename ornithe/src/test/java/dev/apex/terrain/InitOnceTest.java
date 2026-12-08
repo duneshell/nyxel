@@ -13,10 +13,12 @@ class InitOnceTest {
         final InitOnce g = new InitOnce();
         final int[] calls = {0};
         final RuntimeException boom = new RuntimeException("link failed");
-        assertFalse(g.tryRun(() -> {
-            calls[0]++;
-            throw boom;
-        }));
+        assertFalse(
+                g.tryRun(
+                        () -> {
+                            calls[0]++;
+                            throw boom;
+                        }));
         assertTrue(g.failed());
         assertSame(boom, g.cause());
         assertFalse(g.tryRun(() -> calls[0]++));

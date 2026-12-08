@@ -31,8 +31,7 @@ public abstract class TextFieldLatchMixin {
     @Shadow private int uneditableColor;
     @Shadow private boolean visible;
 
-    @Unique
-    private int nyxel$savedTicks = Integer.MIN_VALUE;
+    @Unique private int nyxel$savedTicks = Integer.MIN_VALUE;
 
     @Inject(method = "render()V", require = 0, at = @At("HEAD"))
     private void nyxel$caretBegin(CallbackInfo ci) {
@@ -41,7 +40,9 @@ public abstract class TextFieldLatchMixin {
         }
         final String all = this.text;
         final int inner = this.hasBorder ? this.width - 8 : this.width;
-        final String vis = this.textRenderer.trim(all.substring(Math.min(this.firstCharacterIndex, all.length())), inner);
+        final String vis =
+                this.textRenderer.trim(
+                        all.substring(Math.min(this.firstCharacterIndex, all.length())), inner);
         final int j = this.selectionStart - this.firstCharacterIndex;
         final boolean inView = j >= 0 && j <= vis.length();
         if (!inView) {
@@ -50,7 +51,8 @@ public abstract class TextFieldLatchMixin {
         final int l = this.hasBorder ? this.x + 4 : this.x;
         final int i1 = this.hasBorder ? this.y + (this.height - 8) / 2 : this.y;
         final int color = this.editable ? this.editableColor : this.uneditableColor;
-        final int j1 = vis.length() > 0 ? l + 1 + this.textRenderer.getWidth(vis.substring(0, j)) : l;
+        final int j1 =
+                vis.length() > 0 ? l + 1 + this.textRenderer.getWidth(vis.substring(0, j)) : l;
         final boolean bar = this.selectionStart < all.length() || all.length() >= this.maxLength;
         final int k1 = bar ? j1 - 1 : j1;
         final boolean echo = !bar && this.editable && this.selectionStart == this.selectionEnd;

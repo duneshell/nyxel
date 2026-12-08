@@ -1,7 +1,6 @@
 package dev.apex.mixin;
 
 import dev.apex.Apex;
-import dev.apex.ApexConfig;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -11,8 +10,15 @@ public abstract class ReflexClientMixin {
     private static long apex$previous;
     private static boolean apex$broken;
 
-    @Redirect(method = "syncAfterPresent", remap = false, require = 0,
-            at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11;glFinish()V", remap = false))
+    @Redirect(
+            method = "syncAfterPresent",
+            remap = false,
+            require = 0,
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Lorg/lwjgl/opengl/GL11;glFinish()V",
+                            remap = false))
     private static void apex$finish() {
         if (apex$broken) {
             org.lwjgl.opengl.GL11.glFinish();

@@ -3,12 +3,11 @@ package dev.apex.misc;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL30;
-
 import java.nio.ByteBuffer;
 import java.util.IdentityHashMap;
 import java.util.List;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL30;
 
 public final class ImmediateVao {
     private ImmediateVao() {}
@@ -52,7 +51,8 @@ public final class ImmediateVao {
         return start(null, fixed, src, vertices, stride);
     }
 
-    private static int start(VertexFormat format, int fixed, ByteBuffer src, int vertices, int stride) {
+    private static int start(
+            VertexFormat format, int fixed, ByteBuffer src, int vertices, int stride) {
         final int bytes = vertices * stride;
         final int base = StreamVbo.begin(src, bytes, stride);
         if (base < 0) {

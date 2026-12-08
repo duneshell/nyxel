@@ -12,7 +12,8 @@ public final class QueryMirror {
 
     private static final int SLOTS = 1024, KEYS = 4096;
     private static final int RESULT = 0x8866, AVAILABLE = 0x8867, NO_WAIT = 0x9194;
-    private static final VarHandle LONG = MethodHandles.byteBufferViewVarHandle(long[].class, ByteOrder.nativeOrder());
+    private static final VarHandle LONG =
+            MethodHandles.byteBufferViewVarHandle(long[].class, ByteOrder.nativeOrder());
     private static boolean tried, broken;
     private static int buf, nextSlot;
     private static ByteBuffer map;
@@ -34,10 +35,21 @@ public final class QueryMirror {
                 final MethodHandles.Lookup l = MethodHandles.publicLookup();
                 final Class<?> g45 = Class.forName("org.lwjgl.opengl.GL45C");
                 final Class<?> I = int.class, V = void.class, J = long.class;
-                final MethodHandle create = l.findStatic(g45, "glCreateBuffers", MethodType.methodType(I));
-                final MethodHandle storage = l.findStatic(g45, "glNamedBufferStorage", MethodType.methodType(V, I, J, I));
-                final MethodHandle mapRange = l.findStatic(g45, "glMapNamedBufferRange", MethodType.methodType(ByteBuffer.class, I, J, J, I));
-                toBuffer = l.findStatic(g45, "glGetQueryBufferObjecti64v", MethodType.methodType(V, I, I, I, J));
+                final MethodHandle create =
+                        l.findStatic(g45, "glCreateBuffers", MethodType.methodType(I));
+                final MethodHandle storage =
+                        l.findStatic(
+                                g45, "glNamedBufferStorage", MethodType.methodType(V, I, J, I));
+                final MethodHandle mapRange =
+                        l.findStatic(
+                                g45,
+                                "glMapNamedBufferRange",
+                                MethodType.methodType(ByteBuffer.class, I, J, J, I));
+                toBuffer =
+                        l.findStatic(
+                                g45,
+                                "glGetQueryBufferObjecti64v",
+                                MethodType.methodType(V, I, I, I, J));
                 final int b = (int) create.invoke();
                 final int flags = 0x1 | 0x40 | 0x80;
                 storage.invoke(b, (long) SLOTS * 8L, flags);

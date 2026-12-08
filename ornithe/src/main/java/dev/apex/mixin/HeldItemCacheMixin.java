@@ -16,14 +16,16 @@ public abstract class HeldItemCacheMixin {
             "render(Lnet/minecraft/entity/living/LivingEntity;Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/render/model/block/ModelTransformations$Type;)V";
 
     @Inject(method = RENDER, at = @At("HEAD"), cancellable = true, require = 0)
-    private void apex$heldBegin(LivingEntity e, ItemStack s, ModelTransformations.Type type, CallbackInfo ci) {
+    private void apex$heldBegin(
+            LivingEntity e, ItemStack s, ModelTransformations.Type type, CallbackInfo ci) {
         if (FastLayers.heldBegin(e, s, type)) {
             ci.cancel();
         }
     }
 
     @Inject(method = RENDER, at = @At("RETURN"), require = 0)
-    private void apex$heldEnd(LivingEntity e, ItemStack s, ModelTransformations.Type type, CallbackInfo ci) {
+    private void apex$heldEnd(
+            LivingEntity e, ItemStack s, ModelTransformations.Type type, CallbackInfo ci) {
         FastLayers.heldEnd();
     }
 }

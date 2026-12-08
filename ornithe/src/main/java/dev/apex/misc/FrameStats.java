@@ -34,7 +34,7 @@ public final class FrameStats {
 
     public static double[] stats() {
         if (n == 0) {
-            return new double[]{0.0, 0.0};
+            return new double[] {0.0, 0.0};
         }
         final float[] c = java.util.Arrays.copyOf(MS, n);
         double sum = 0.0;
@@ -42,6 +42,6 @@ public final class FrameStats {
             sum += v;
         }
         java.util.Arrays.sort(c);
-        return new double[]{sum / n, c[Math.min(n - 1, (int) (n * 0.99))]};
+        return new double[] {sum / n, c[Math.min(n - 1, (int) (n * 0.99))]};
     }
 }

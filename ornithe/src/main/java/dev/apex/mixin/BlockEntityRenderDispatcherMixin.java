@@ -2,7 +2,6 @@ package dev.apex.mixin;
 
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.platform.GlStateManager;
-import dev.apex.ApexConfig;
 import dev.apex.cull.BeLight;
 import dev.apex.cull.CullEngine;
 import dev.apex.cull.Cullable;
@@ -19,24 +18,26 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(BlockEntityRenderDispatcher.class)
 public abstract class BlockEntityRenderDispatcherMixin {
-    @Shadow
-    public double cameraX;
-    @Shadow
-    public double cameraY;
-    @Shadow
-    public double cameraZ;
-    @Shadow
-    public World world;
+    @Shadow public double cameraX;
+    @Shadow public double cameraY;
+    @Shadow public double cameraZ;
+    @Shadow public World world;
 
     @Shadow
-    public abstract void render(BlockEntity blockEntity, double d, double e, double f, float g, int i);
+    public abstract void render(
+            BlockEntity blockEntity, double d, double e, double f, float g, int i);
 
-    @Unique
-    private int apex$ticksSeen;
+    @Unique private int apex$ticksSeen;
 
-    @Inject(method = "render(Lnet/minecraft/block/entity/BlockEntity;FI)V", at = @At("HEAD"), cancellable = true)
-    private void apex$render(BlockEntity te, float partialTicks, int destroyStage, CallbackInfo ci) {
-        if (destroyStage < 0 && CullEngine.I.isActive() && ((Cullable) (Object) te).apex$isCulled()) {
+    @Inject(
+            method = "render(Lnet/minecraft/block/entity/BlockEntity;FI)V",
+            at = @At("HEAD"),
+            cancellable = true)
+    private void apex$render(
+            BlockEntity te, float partialTicks, int destroyStage, CallbackInfo ci) {
+        if (destroyStage < 0
+                && CullEngine.I.isActive()
+                && ((Cullable) (Object) te).apex$isCulled()) {
             ci.cancel();
             return;
         }
@@ -64,7 +65,12 @@ public abstract class BlockEntityRenderDispatcherMixin {
         }
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, (light % 65536) / 1.0F, (light / 65536) / 1.0F);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.render(te, bx - BlockEntityRenderDispatcher.offsetX, by - BlockEntityRenderDispatcher.offsetY,
-                bz - BlockEntityRenderDispatcher.offsetZ, partialTicks, destroyStage);
+        this.render(
+                te,
+                bx - BlockEntityRenderDispatcher.offsetX,
+                by - BlockEntityRenderDispatcher.offsetY,
+                bz - BlockEntityRenderDispatcher.offsetZ,
+                partialTicks,
+                destroyStage);
     }
 }

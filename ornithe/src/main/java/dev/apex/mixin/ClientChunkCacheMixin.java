@@ -1,24 +1,21 @@
 package dev.apex.mixin;
 
 import dev.apex.Apex;
-import dev.apex.ApexConfig;
-import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.client.world.chunk.ClientChunkCache;
+import net.minecraft.util.Long2ObjectHashMap;
+import net.minecraft.world.chunk.WorldChunk;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
-import net.minecraft.util.Long2ObjectHashMap;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ClientChunkCache.class)
 public abstract class ClientChunkCacheMixin {
-    @Unique
-    private final long[] apex$keys = new long[256];
-    @Unique
-    private final WorldChunk[] apex$chunks = new WorldChunk[256];
+    @Unique private final long[] apex$keys = new long[256];
+    @Unique private final WorldChunk[] apex$chunks = new WorldChunk[256];
 
     @Unique
     private static int apex$slot(int x, int z) {
@@ -30,8 +27,14 @@ public abstract class ClientChunkCacheMixin {
         return ((long) x << 32) | (z & 0xFFFFFFFFL);
     }
 
-    @Redirect(method = "getChunk(II)Lnet/minecraft/world/chunk/WorldChunk;", require = 0,
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Long2ObjectHashMap;get(J)Ljava/lang/Object;"))
+    @Redirect(
+            method = "getChunk(II)Lnet/minecraft/world/chunk/WorldChunk;",
+            require = 0,
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/util/Long2ObjectHashMap;get(J)Ljava/lang/Object;"))
     private Object apex$cached(Long2ObjectHashMap<?> map, long key, int x, int z) {
         if (Thread.currentThread() != Apex.clientThread) {
             return map.get(key);
@@ -59,7 +62,10 @@ public abstract class ClientChunkCacheMixin {
         java.util.Arrays.fill(this.apex$chunks, null);
     }
 
-    @Inject(method = "generateChunk(II)Lnet/minecraft/world/chunk/WorldChunk;", at = @At("HEAD"), require = 0)
+    @Inject(
+            method = "generateChunk(II)Lnet/minecraft/world/chunk/WorldChunk;",
+            at = @At("HEAD"),
+            require = 0)
     private void apex$clearOnLoad(int x, int z, CallbackInfoReturnable<WorldChunk> cir) {
         java.util.Arrays.fill(this.apex$chunks, null);
     }

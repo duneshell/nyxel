@@ -1,8 +1,7 @@
 package dev.apex.misc;
 
 public final class Props {
-    private Props() {
-    }
+    private Props() {}
 
     public static long key(int kind, long payload) {
         return 1L << 61 | (long) kind << 56 | payload & 0xFFFFFFFFFFFFFFL;

@@ -11,8 +11,9 @@ import net.minecraft.world.chunk.WorldChunkSection;
 
 public final class LightEngine {
     private static final long B = 1L << 25, M26 = (1L << 26) - 1;
-    private static final int[] DX = {-1, 1, 0, 0, 0, 0}, DY = {0, 0, -1, 1, 0, 0}, DZ = {0, 0, 0, 0, -1, 1};
-
+    private static final int[] DX = {-1, 1, 0, 0, 0, 0},
+            DY = {0, 0, -1, 1, 0, 0},
+            DZ = {0, 0, 0, 0, -1, 1};
     private static volatile byte[] OP, LUM;
 
     private static void tables() {
@@ -124,6 +125,7 @@ public final class LightEngine {
             n = 0;
         }
     }
+
     private final LongOpenHashSet queuedSet = new LongOpenHashSet();
     private final BlockPos.Mutable sp = new BlockPos.Mutable();
     public static boolean notifyingNow;
@@ -249,12 +251,18 @@ public final class LightEngine {
             return;
         }
         final long now = System.nanoTime();
-        final long since = e.lastSliceClock == 0L ? 1_000_000L : Math.min(now - e.lastSliceClock, 50_000_000L);
+        final long since =
+                e.lastSliceClock == 0L ? 1_000_000L : Math.min(now - e.lastSliceClock, 50_000_000L);
         e.lastSliceClock = now;
         e.lastSlice = now;
         final long age = e.active ? now - e.activeSince : 0L;
         final double share = age > 8_000_000_000L ? 0.05 : age > 2_000_000_000L ? 0.04 : 0.03;
-        final long budget = Cadence.allowance(60_000L, Math.max(60_000L, Math.min(800_000L, (long) (since * share * Cadence.scale()))));
+        final long budget =
+                Cadence.allowance(
+                        60_000L,
+                        Math.max(
+                                60_000L,
+                                Math.min(800_000L, (long) (since * share * Cadence.scale()))));
         final long t0 = System.nanoTime();
         e.run(wd, budget);
         Cadence.spent(System.nanoTime() - t0);
@@ -295,23 +303,30 @@ public final class LightEngine {
             activeSince = System.nanoTime();
         }
         ticksActive++;
-        deadline = System.nanoTime() + (frameBudget > 0L ? frameBudget
-                : ticksActive > 400 ? 6_000_000L : ticksActive > 40 ? 4_000_000L : BUDGET_NANOS);
+        deadline =
+                System.nanoTime()
+                        + (frameBudget > 0L
+                                ? frameBudget
+                                : ticksActive > 400
+                                        ? 6_000_000L
+                                        : ticksActive > 40 ? 4_000_000L : BUDGET_NANOS);
         steps = 0;
         if (frameBudget > 0L && gi < np && snapshot(world)) {
             job = 1;
-            LW.execute(() -> {
-                try {
-                    deadline = Long.MAX_VALUE;
-                    steps = 0;
-                    solveLoop();
-                } catch (Throwable t) {
-                    dev.apex.Apex.LOG.warn("light engine: the worker failed ({})", t.toString());
-                    gi = np;
-                } finally {
-                    job = 2;
-                }
-            });
+            LW.execute(
+                    () -> {
+                        try {
+                            deadline = Long.MAX_VALUE;
+                            steps = 0;
+                            solveLoop();
+                        } catch (Throwable t) {
+                            dev.apex.Apex.LOG.warn(
+                                    "light engine: the worker failed ({})", t.toString());
+                            gi = np;
+                        } finally {
+                            job = 2;
+                        }
+                    });
             this.w = null;
             return;
         }
@@ -390,18 +405,23 @@ public final class LightEngine {
         return true;
     }
 
-    private static final java.util.concurrent.ExecutorService LW = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
-        final Thread t = new Thread(r, "Nyxel-Light");
-        t.setDaemon(true);
-        t.setPriority(Thread.NORM_PRIORITY - 1);
-        return t;
-    });
+    private static final java.util.concurrent.ExecutorService LW =
+            java.util.concurrent.Executors.newSingleThreadExecutor(
+                    r -> {
+                        final Thread t = new Thread(r, "Nyxel-Light");
+                        t.setDaemon(true);
+                        t.setPriority(Thread.NORM_PRIORITY - 1);
+                        return t;
+                    });
     private volatile int job;
     private WorldChunk[] snap;
     private int snX, snZ, snW;
 
     private boolean snapshot(World world) {
-        int x0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z0 = Integer.MAX_VALUE, z1 = Integer.MIN_VALUE;
+        int x0 = Integer.MAX_VALUE,
+                x1 = Integer.MIN_VALUE,
+                z0 = Integer.MAX_VALUE,
+                z1 = Integer.MIN_VALUE;
         for (int i = gi; i < np; i++) {
             final long v = pend[i];
             final int cx = X(v) >> 4, cz = Z(v) >> 4;
@@ -422,7 +442,8 @@ public final class LightEngine {
         for (int cz = z0; cz <= z1; cz++) {
             for (int cx = x0; cx <= x1; cx++) {
                 mp.set(cx * 16, 0, cz * 16);
-                g[(cz - z0) * w + cx - x0] = world.isChunkLoaded(mp) ? world.getChunkAt(cx, cz) : null;
+                g[(cz - z0) * w + cx - x0] =
+                        world.isChunkLoaded(mp) ? world.getChunkAt(cx, cz) : null;
             }
         }
         snX = x0;
@@ -557,7 +578,10 @@ public final class LightEngine {
         final WorldChunk c;
         if (sn != null) {
             final int ox = cx - snX, oz = cz - snZ;
-            c = ox < 0 || oz < 0 || ox >= snW || oz * snW + ox >= sn.length ? null : sn[oz * snW + ox];
+            c =
+                    ox < 0 || oz < 0 || ox >= snW || oz * snW + ox >= sn.length
+                            ? null
+                            : sn[oz * snW + ox];
         } else {
             mp.set(x, 0, z);
             c = w.isChunkLoaded(mp) ? w.getChunkAt(cx, cz) : null;
@@ -574,7 +598,10 @@ public final class LightEngine {
                 } else {
                     k.st[i] = sec.getBlockStates();
                     k.blk[i] = sec.getBlockLightStorage().getData();
-                    k.sky[i] = dark || sec.getSkyLightStorage() == null ? null : sec.getSkyLightStorage().getData();
+                    k.sky[i] =
+                            dark || sec.getSkyLightStorage() == null
+                                    ? null
+                                    : sec.getSkyLightStorage().getData();
                 }
             }
             for (int i = 0; i < 256; i++) {
@@ -626,7 +653,10 @@ public final class LightEngine {
     private void set(Ctx k, int x, int y, int z, int v) {
         final int sec = y >> 4;
         byte[] d = sky ? k.sky[sec] : k.blk[sec];
-        final int was = d != null ? nib(d, idx(x, y, z)) : sky ? (k.hm[(z & 15) << 4 | (x & 15)] <= y ? 15 : 0) : 0;
+        final int was =
+                d != null
+                        ? nib(d, idx(x, y, z))
+                        : sky ? (k.hm[(z & 15) << 4 | (x & 15)] <= y ? 15 : 0) : 0;
         orig.putIfAbsent(pack(x, y, z, sky ? 1 : 0), (byte) was);
         if (d == null) {
             k.c.setLight(sky ? LightType.SKY : LightType.BLOCK, mp.set(x, y, z), v);
@@ -645,7 +675,10 @@ public final class LightEngine {
             }
             k.st[sec] = s.getBlockStates();
             k.blk[sec] = s.getBlockLightStorage().getData();
-            k.sky[sec] = dark || s.getSkyLightStorage() == null ? null : s.getSkyLightStorage().getData();
+            k.sky[sec] =
+                    dark || s.getSkyLightStorage() == null
+                            ? null
+                            : s.getSkyLightStorage().getData();
         } else {
             setNib(d, idx(x, y, z), v);
             if (!k.marked) {

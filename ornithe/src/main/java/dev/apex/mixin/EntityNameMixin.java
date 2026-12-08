@@ -1,6 +1,5 @@
 package dev.apex.mixin;
 
-import dev.apex.ApexConfig;
 import dev.apex.misc.NameCache;
 import net.minecraft.entity.Entity;
 import net.minecraft.text.Text;
@@ -11,7 +10,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Entity.class)
 public abstract class EntityNameMixin {
-    @Inject(method = "getDisplayName()Lnet/minecraft/text/Text;", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(
+            method = "getDisplayName()Lnet/minecraft/text/Text;",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
     private void apex$nameGet(CallbackInfoReturnable<Text> cir) {
         if (NameCache.inLabel) {
             Text t = NameCache.get(this);

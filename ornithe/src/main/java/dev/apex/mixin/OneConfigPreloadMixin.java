@@ -1,17 +1,16 @@
 package dev.apex.mixin;
 
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.locks.LockSupport;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(targets = "org.polyfrost.oneconfig.internal.ClassPreloader", remap = false)
 public abstract class OneConfigPreloadMixin {
@@ -19,9 +18,17 @@ public abstract class OneConfigPreloadMixin {
     private static Method nyxel$raster;
     private static Object nyxel$fonts;
 
-    @Redirect(method = "preload", at = @At(value = "INVOKE", target = "Ljava/lang/Class;forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;"),
-            require = 0, remap = false)
-    private static Class<?> nyxel$forName(String name, boolean init, ClassLoader cl) throws ClassNotFoundException {
+    @Redirect(
+            method = "preload",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Ljava/lang/Class;forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;"),
+            require = 0,
+            remap = false)
+    private static Class<?> nyxel$forName(String name, boolean init, ClassLoader cl)
+            throws ClassNotFoundException {
         nyxel$pace(true);
         return Class.forName(name, init, cl);
     }
@@ -55,25 +62,35 @@ public abstract class OneConfigPreloadMixin {
         }
     }
 
-    @Inject(method = "prerasterizeGlyphs", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
+    @Inject(
+            method = "prerasterizeGlyphs",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0,
+            remap = false)
     private static void nyxel$glyphs(CallbackInfo ci) {
         try {
-            final Class<?> fonts = Class.forName("org.polyfrost.oneconfig.internal.ui.compose.StbFonts");
+            final Class<?> fonts =
+                    Class.forName("org.polyfrost.oneconfig.internal.ui.compose.StbFonts");
             nyxel$fonts = fonts.getField("INSTANCE").get(null);
             nyxel$raster = fonts.getMethod("prerasterize", String.class);
         } catch (Throwable t) {
             return;
         }
         ci.cancel();
-        try (InputStream in = OneConfigPreloadMixin.class.getClassLoader().getResourceAsStream("assets/oneconfig/open-glyphs.txt")) {
+        try (InputStream in =
+                OneConfigPreloadMixin.class
+                        .getClassLoader()
+                        .getResourceAsStream("assets/oneconfig/open-glyphs.txt")) {
             if (in == null) {
                 return;
             }
-            final BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+            final BufferedReader r =
+                    new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
             String line;
             while ((line = r.readLine()) != null) {
-                if (!line.isEmpty() && Boolean.TRUE.equals(nyxel$raster.invoke(nyxel$fonts, line))) {
-                }
+                if (!line.isEmpty()
+                        && Boolean.TRUE.equals(nyxel$raster.invoke(nyxel$fonts, line))) {}
                 nyxel$pace(false);
             }
         } catch (Throwable t) {

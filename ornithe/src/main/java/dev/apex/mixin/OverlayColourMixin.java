@@ -13,8 +13,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class OverlayColourMixin {
     @Shadow private java.nio.FloatBuffer tintBuffer;
 
-    @Inject(method = "setupOverlayColor(Lnet/minecraft/entity/living/LivingEntity;FZ)Z", at = @At("RETURN"), require = 0)
-    private void nyxel$ov(net.minecraft.entity.living.LivingEntity e, float f, boolean b, CallbackInfoReturnable<Boolean> cir) {
+    @Inject(
+            method = "setupOverlayColor(Lnet/minecraft/entity/living/LivingEntity;FZ)Z",
+            at = @At("RETURN"),
+            require = 0)
+    private void nyxel$ov(
+            net.minecraft.entity.living.LivingEntity e,
+            float f,
+            boolean b,
+            CallbackInfoReturnable<Boolean> cir) {
         if (cir.getReturnValueZ()) {
             LegionState.ovR = tintBuffer.get(0);
             LegionState.ovG = tintBuffer.get(1);

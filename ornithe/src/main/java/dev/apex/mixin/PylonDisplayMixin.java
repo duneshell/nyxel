@@ -22,21 +22,36 @@ public abstract class PylonDisplayMixin {
     private static boolean apex$inUpdate;
     private static long apex$lastLate, apex$lastPoll;
 
-    @Inject(method = "swapBuffers()V", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
+    @Inject(
+            method = "swapBuffers()V",
+            at = @At("HEAD"),
+            cancellable = true,
+            remap = false,
+            require = 0)
     private void apex$glSwap(CallbackInfo ci) {
         if (dev.apex.misc.Hitchless.ownsWindow()) {
             ci.cancel();
         }
     }
 
-    @Inject(method = "setVSyncEnabled(Z)V", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
+    @Inject(
+            method = "setVSyncEnabled(Z)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            remap = false,
+            require = 0)
     private void apex$glVsync(boolean enabled, CallbackInfo ci) {
         if (dev.apex.misc.Hitchless.vsync(enabled)) {
             ci.cancel();
         }
     }
 
-    @Inject(method = "processMessages()V", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
+    @Inject(
+            method = "processMessages()V",
+            at = @At("HEAD"),
+            cancellable = true,
+            remap = false,
+            require = 0)
     private void apex$glWindowEnter(CallbackInfo ci) {
         final long now = System.nanoTime();
         if (apex$inUpdate) {
@@ -54,7 +69,12 @@ public abstract class PylonDisplayMixin {
         apex$lastPoll = now;
     }
 
-    @Inject(method = "makeCurrent()V", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
+    @Inject(
+            method = "makeCurrent()V",
+            at = @At("HEAD"),
+            cancellable = true,
+            remap = false,
+            require = 0)
     private void nyxel$makeCurrent(CallbackInfo ci) {
         if (dev.apex.misc.Hitchless.makeCurrent()) {
             ci.cancel();

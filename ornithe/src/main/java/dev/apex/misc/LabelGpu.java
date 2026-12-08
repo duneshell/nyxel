@@ -2,6 +2,11 @@ package dev.apex.misc;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import dev.apex.Apex;
+import java.nio.Buffer;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.util.ArrayList;
+import java.util.HashMap;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.resource.Identifier;
 import org.lwjgl.opengl.GL11;
@@ -10,12 +15,6 @@ import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GL33;
 import org.lwjgl.opengl.GL43;
-
-import java.nio.Buffer;
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
-import java.util.ArrayList;
-import java.util.HashMap;
 
 final class LabelGpu {
     private LabelGpu() {}
@@ -36,7 +35,6 @@ final class LabelGpu {
     private static final int VSIZE = 20;
     private static final int ISIZE = 36;
     private static final int ARRAY = 34962, INDIRECT = 36671, STATIC = 35048, STREAM = 35040;
-
     private static boolean tried, ok, checked;
     private static int prog, vao, meshVbo, instVbo, cmdVbo, uMode, uFog, mode = -1;
     private static final PersistRing RING = new PersistRing(8L << 20);
@@ -51,30 +49,32 @@ final class LabelGpu {
     private static Gm[] gms = new Gm[64];
     private static int gn;
 
-    private static final String VS = "#version 330 compatibility\n"
-            + "layout(location=0) in vec2 aPos;\n"
-            + "layout(location=1) in vec3 aM0;\n"
-            + "layout(location=2) in vec3 aM1;\n"
-            + "layout(location=3) in vec3 aM3;\n"
-            + "layout(location=5) in vec2 aUv;\n"
-            + "layout(location=6) in vec4 aCol;\n"
-            + "out vec2 vUv; out vec4 vCol; out float vFog;\n"
-            + "void main() {\n"
-            + "  vec3 e = aM0 * aPos.x + aM1 * aPos.y + aM3;\n"
-            + "  gl_Position = gl_ProjectionMatrix * vec4(e, 1.0);\n"
-            + "  vUv = aUv; vCol = aCol;\n"
-            + "  vFog = clamp((gl_Fog.end - abs(e.z)) * gl_Fog.scale, 0.0, 1.0);\n"
-            + "}\n";
+    private static final String VS =
+            "#version 330 compatibility\n"
+                    + "layout(location=0) in vec2 aPos;\n"
+                    + "layout(location=1) in vec3 aM0;\n"
+                    + "layout(location=2) in vec3 aM1;\n"
+                    + "layout(location=3) in vec3 aM3;\n"
+                    + "layout(location=5) in vec2 aUv;\n"
+                    + "layout(location=6) in vec4 aCol;\n"
+                    + "out vec2 vUv; out vec4 vCol; out float vFog;\n"
+                    + "void main() {\n"
+                    + "  vec3 e = aM0 * aPos.x + aM1 * aPos.y + aM3;\n"
+                    + "  gl_Position = gl_ProjectionMatrix * vec4(e, 1.0);\n"
+                    + "  vUv = aUv; vCol = aCol;\n"
+                    + "  vFog = clamp((gl_Fog.end - abs(e.z)) * gl_Fog.scale, 0.0, 1.0);\n"
+                    + "}\n";
 
-    private static final String FS = "#version 330 compatibility\n"
-            + "uniform sampler2D uTex; uniform int uMode; uniform int uFog;\n"
-            + "in vec2 vUv; in vec4 vCol; in float vFog;\n"
-            + "void main() {\n"
-            + "  vec4 c = vCol;\n"
-            + "  if (uMode == 1) c *= texture(uTex, vUv);\n"
-            + "  if (uFog == 1) c.rgb = mix(gl_Fog.color.rgb, c.rgb, vFog);\n"
-            + "  gl_FragColor = c;\n"
-            + "}\n";
+    private static final String FS =
+            "#version 330 compatibility\n"
+                    + "uniform sampler2D uTex; uniform int uMode; uniform int uFog;\n"
+                    + "in vec2 vUv; in vec4 vCol; in float vFog;\n"
+                    + "void main() {\n"
+                    + "  vec4 c = vCol;\n"
+                    + "  if (uMode == 1) c *= texture(uTex, vUv);\n"
+                    + "  if (uFog == 1) c.rgb = mix(gl_Fog.color.rgb, c.rgb, vFog);\n"
+                    + "  gl_FragColor = c;\n"
+                    + "}\n";
 
     static boolean ready() {
         if (!tried) {
@@ -109,7 +109,8 @@ final class LabelGpu {
         GL20.glAttachShader(prog, f);
         GL20.glLinkProgram(prog);
         if (GL20.glGetProgrami(prog, 35714) == 0) {
-            throw new IllegalStateException("label program: " + GL20.glGetProgramInfoLog(prog, 2048));
+            throw new IllegalStateException(
+                    "label program: " + GL20.glGetProgramInfoLog(prog, 2048));
         }
         GL20.glDeleteShader(v);
         GL20.glDeleteShader(f);
@@ -121,7 +122,9 @@ final class LabelGpu {
         ib = ByteBuffer.allocateDirect(ISIZE * 256).order(ByteOrder.nativeOrder());
         cmd = ByteBuffer.allocateDirect(16 * 256).order(ByteOrder.nativeOrder());
 
-        final int prevVao = GL11.glGetInteger(34229), prevBuf = GL11.glGetInteger(34964), prevProg = GL11.glGetInteger(35725);
+        final int prevVao = GL11.glGetInteger(34229),
+                prevBuf = GL11.glGetInteger(34964),
+                prevProg = GL11.glGetInteger(35725);
         try {
             vao = GL30.glGenVertexArrays();
             meshVbo = GL15.glGenBuffers();
@@ -258,12 +261,28 @@ final class LabelGpu {
                         for (int k = 0; k < 4; k++) {
                             final float px = (k == 0 || k == 3) ? d[q] : d[q + 2];
                             final float py = (k < 2) ? d[q + 1] : d[q + 3];
-                            vertex(px, py, 0, 0, c255(d[q + 4]), c255(d[q + 5]), c255(d[q + 6]), c255(d[q + 7]));
+                            vertex(
+                                    px,
+                                    py,
+                                    0,
+                                    0,
+                                    c255(d[q + 4]),
+                                    c255(d[q + 5]),
+                                    c255(d[q + 6]),
+                                    c255(d[q + 7]));
                         }
                     }
                 } else {
                     for (int q = 0; q < s.count; q += 8) {
-                        vertex(d[q], d[q + 1], d[q + 2], d[q + 3], c255(d[q + 4]), c255(d[q + 5]), c255(d[q + 6]), c255(d[q + 7]));
+                        vertex(
+                                d[q],
+                                d[q + 1],
+                                d[q + 2],
+                                d[q + 3],
+                                c255(d[q + 4]),
+                                c255(d[q + 5]),
+                                c255(d[q + 6]),
+                                c255(d[q + 7]));
                     }
                 }
                 o.count = cur - o.first;
@@ -296,7 +315,8 @@ final class LabelGpu {
     }
 
     private static ByteBuffer grow(ByteBuffer b) {
-        final ByteBuffer n = ByteBuffer.allocateDirect(b.capacity() * 2).order(ByteOrder.nativeOrder());
+        final ByteBuffer n =
+                ByteBuffer.allocateDirect(b.capacity() * 2).order(ByteOrder.nativeOrder());
         final Buffer o = b;
         o.clear();
         n.put(b);
@@ -438,7 +458,9 @@ final class LabelGpu {
         if (gn == 0) {
             return;
         }
-        final int prevProg = Bindings.program(), prevVao = Bindings.vao(), prevBuf = Bindings.arrayBuffer();
+        final int prevProg = Bindings.program(),
+                prevVao = Bindings.vao(),
+                prevBuf = Bindings.arrayBuffer();
         try {
             if (!checked) {
                 GL11.glGetError();
@@ -482,8 +504,11 @@ final class LabelGpu {
 
             GL20.glUseProgram(prog);
             mode = -1;
-            GL20.glUniform1i(uFog, dev.apex.terrain.Fog.fogEnabled()
-                    && dev.apex.terrain.Fog.fogMode() == 9729 ? 1 : 0);
+            GL20.glUniform1i(
+                    uFog,
+                    dev.apex.terrain.Fog.fogEnabled() && dev.apex.terrain.Fog.fogMode() == 9729
+                            ? 1
+                            : 0);
             GlStateManager.disableLighting();
             GlStateManager.depthMask(false);
             GlStateManager.disableDepthTest();
@@ -502,7 +527,10 @@ final class LabelGpu {
                 checked = true;
                 final int err = GL11.glGetError();
                 if (err != 0) {
-                    throw new IllegalStateException("GL error 0x" + Integer.toHexString(err) + " on the first GPU label draw");
+                    throw new IllegalStateException(
+                            "GL error 0x"
+                                    + Integer.toHexString(err)
+                                    + " on the first GPU label draw");
                 }
             }
         } catch (Throwable t) {

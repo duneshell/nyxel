@@ -10,15 +10,25 @@ public abstract class ReflexQueryPoolMixin {
     private static int nyxel$left;
     private static boolean nyxel$broken;
 
-    @Redirect(method = {"startQueryInsert", "endQueryInsert"}, remap = false, require = 0,
-            at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL15;glGenQueries()I", remap = false))
+    @Redirect(
+            method = {"startQueryInsert", "endQueryInsert"},
+            remap = false,
+            require = 0,
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Lorg/lwjgl/opengl/GL15;glGenQueries()I",
+                            remap = false))
     private static int nyxel$pooledQuery() {
         if (nyxel$broken) {
             return org.lwjgl.opengl.GL15.glGenQueries();
         }
         try {
             if (nyxel$batch == null) {
-                nyxel$batch = java.nio.ByteBuffer.allocateDirect(64 * 4).order(java.nio.ByteOrder.nativeOrder()).asIntBuffer();
+                nyxel$batch =
+                        java.nio.ByteBuffer.allocateDirect(64 * 4)
+                                .order(java.nio.ByteOrder.nativeOrder())
+                                .asIntBuffer();
             }
             if (nyxel$left == 0) {
                 nyxel$batch.clear();

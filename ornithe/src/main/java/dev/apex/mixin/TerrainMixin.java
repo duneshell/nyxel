@@ -28,24 +28,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = WorldRenderer.class, priority = 900)
 public abstract class TerrainMixin {
-    @Shadow
-    private Minecraft minecraft;
-    @Shadow
-    private int viewDistance;
+    @Shadow private Minecraft minecraft;
+    @Shadow private int viewDistance;
+
     @Shadow
     public abstract void reload();
-    @Shadow
-    private ClientWorld world;
-    @Shadow
-    @Final
-    private EntityRenderDispatcher entityRenderDispatcher;
-    @Shadow
-    private int globalEntityCount;
 
-    @Unique
-    private final Entities apex$entities = new Entities();
-    @Unique
-    private boolean apex$inSetWorld;
+    @Shadow private ClientWorld world;
+    @Shadow @Final private EntityRenderDispatcher entityRenderDispatcher;
+    @Shadow private int globalEntityCount;
+
+    @Unique private final Entities apex$entities = new Entities();
+    @Unique private boolean apex$inSetWorld;
 
     @Inject(method = "setWorld", at = @At("HEAD"))
     private void apex$beginSetWorld(@Coerce World w, CallbackInfo ci) {
@@ -66,9 +60,17 @@ public abstract class TerrainMixin {
         }
     }
 
-    @Inject(method = "render(Lnet/minecraft/client/render/block/BlockLayer;DILnet/minecraft/entity/Entity;)I",
-            at = @At("HEAD"), cancellable = true)
-    private void apex$render(BlockLayer layer, double ticks, int anaglyphRenderPass, Entity view, CallbackInfoReturnable<Integer> cir) {
+    @Inject(
+            method =
+                    "render(Lnet/minecraft/client/render/block/BlockLayer;DILnet/minecraft/entity/Entity;)I",
+            at = @At("HEAD"),
+            cancellable = true)
+    private void apex$render(
+            BlockLayer layer,
+            double ticks,
+            int anaglyphRenderPass,
+            Entity view,
+            CallbackInfoReturnable<Integer> cir) {
         if (!Renderer.nyxelOwnsLayer()) {
             return;
         }
@@ -88,9 +90,18 @@ public abstract class TerrainMixin {
         }
     }
 
-    @Inject(method = "setupRender(Lnet/minecraft/entity/Entity;DLnet/minecraft/client/render/Culler;IZ)V",
-            at = @At("HEAD"), cancellable = true)
-    private void apex$setupRender(Entity camera, double tickDelta, Culler culler, int frame, boolean loadChunks, CallbackInfo ci) {
+    @Inject(
+            method =
+                    "setupRender(Lnet/minecraft/entity/Entity;DLnet/minecraft/client/render/Culler;IZ)V",
+            at = @At("HEAD"),
+            cancellable = true)
+    private void apex$setupRender(
+            Entity camera,
+            double tickDelta,
+            Culler culler,
+            int frame,
+            boolean loadChunks,
+            CallbackInfo ci) {
         if (Renderer.terrainFailed()) {
             return;
         }
@@ -105,7 +116,8 @@ public abstract class TerrainMixin {
     }
 
     @Inject(method = "markDirty(IIIIII)V", at = @At("HEAD"), cancellable = true)
-    private void apex$markDirty(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, CallbackInfo ci) {
+    private void apex$markDirty(
+            int minX, int minY, int minZ, int maxX, int maxY, int maxZ, CallbackInfo ci) {
         Renderer.markDirty(minX, minY, minZ, maxX, maxY, maxZ);
         if (!Renderer.terrainFailed()) {
             ci.cancel();
@@ -119,16 +131,35 @@ public abstract class TerrainMixin {
         }
     }
 
-    @Inject(method = "renderEntities", at = @At(value = "FIELD",
-            target = "Lnet/minecraft/client/render/world/WorldRenderer;globalBlockEntities:Ljava/util/Set;", ordinal = 0))
-    private void apex$blockEntities(CallbackInfo ci, @Local(ordinal = 0, argsOnly = true) float partialTicks) {
+    @Inject(
+            method = "renderEntities",
+            at =
+                    @At(
+                            value = "FIELD",
+                            target =
+                                    "Lnet/minecraft/client/render/world/WorldRenderer;globalBlockEntities:Ljava/util/Set;",
+                            ordinal = 0))
+    private void apex$blockEntities(
+            CallbackInfo ci, @Local(ordinal = 0, argsOnly = true) float partialTicks) {
         Renderer.blockEntities(partialTicks);
     }
 
-    @Inject(method = "renderEntities", at = @At(value = "INVOKE_STRING",
-            target = "Lnet/minecraft/util/profiler/Profiler;swap(Ljava/lang/String;)V", args = "ldc=entities"))
-    private void apex$entities(Entity camera, Culler culler, float tickDelta, CallbackInfo ci,
-                               @Local(ordinal = 0) double d, @Local(ordinal = 1) double e, @Local(ordinal = 2) double g) {
+    @Inject(
+            method = "renderEntities",
+            at =
+                    @At(
+                            value = "INVOKE_STRING",
+                            target =
+                                    "Lnet/minecraft/util/profiler/Profiler;swap(Ljava/lang/String;)V",
+                            args = "ldc=entities"))
+    private void apex$entities(
+            Entity camera,
+            Culler culler,
+            float tickDelta,
+            CallbackInfo ci,
+            @Local(ordinal = 0) double d,
+            @Local(ordinal = 1) double e,
+            @Local(ordinal = 2) double g) {
         final BlockPos.Mutable pos = new BlockPos.Mutable();
         final Entity cam = this.minecraft.getCamera();
         final boolean sleeping = cam instanceof LivingEntity && ((LivingEntity) cam).isSleeping();
@@ -139,16 +170,25 @@ public abstract class TerrainMixin {
             dev.apex.misc.Tableau.abortCapture();
         }
         for (final Entity entity : this.apex$entities.of(this.world)) {
-            final boolean nyxel$seen = dev.apex.misc.Visibility.test(this.entityRenderDispatcher, entity, culler, d, e, g);
-            if (!nyxel$seen
-                    && entity.rider != this.minecraft.player) {
+            final boolean nyxel$seen =
+                    dev.apex.misc.Visibility.test(
+                            this.entityRenderDispatcher, entity, culler, d, e, g);
+            if (!nyxel$seen && entity.rider != this.minecraft.player) {
                 if (entity instanceof WitherSkullEntity) {
                     this.minecraft.getEntityRenderDispatcher().renderNameTag(entity, tickDelta);
                 } else if (dev.apex.misc.Visibility.tagOnly == entity) {
-                    ((EntityRendererBind) (Object) this.entityRenderDispatcher.getRenderer(entity)).apex$renderNameTag(entity,
-                            entity.prevTickX + (entity.x - entity.prevTickX) * tickDelta - ox,
-                            entity.prevTickY + (entity.y - entity.prevTickY) * tickDelta - oy,
-                            entity.prevTickZ + (entity.z - entity.prevTickZ) * tickDelta - oz);
+                    ((EntityRendererBind) (Object) this.entityRenderDispatcher.getRenderer(entity))
+                            .apex$renderNameTag(
+                                    entity,
+                                    entity.prevTickX
+                                            + (entity.x - entity.prevTickX) * tickDelta
+                                            - ox,
+                                    entity.prevTickY
+                                            + (entity.y - entity.prevTickY) * tickDelta
+                                            - oy,
+                                    entity.prevTickZ
+                                            + (entity.z - entity.prevTickZ) * tickDelta
+                                            - oz);
                 }
                 continue;
             }
@@ -156,14 +196,19 @@ public abstract class TerrainMixin {
                 continue;
             }
             if (entity.y >= 0.0 && entity.y < 256.0) {
-                pos.set(MathHelper.floor(entity.x), MathHelper.floor(entity.y), MathHelper.floor(entity.z));
+                pos.set(
+                        MathHelper.floor(entity.x),
+                        MathHelper.floor(entity.y),
+                        MathHelper.floor(entity.z));
                 final boolean nyxel$loaded = this.world.isChunkLoaded(pos);
                 if (!nyxel$loaded) {
                     continue;
                 }
             }
             this.globalEntityCount++;
-            final boolean nyxel$lane = dev.apex.misc.Tableau.lane(this.entityRenderDispatcher, entity, tickDelta, ox, oy, oz);
+            final boolean nyxel$lane =
+                    dev.apex.misc.Tableau.lane(
+                            this.entityRenderDispatcher, entity, tickDelta, ox, oy, oz);
             if (nyxel$lane) {
                 dev.apex.misc.Tableau.leak(entity);
                 continue;

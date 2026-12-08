@@ -1,8 +1,7 @@
 package dev.apex.mixin;
 
-import dev.apex.ApexConfig;
-import dev.apex.misc.NameTags;
 import com.mojang.blaze3d.platform.GlStateManager;
+import dev.apex.misc.NameTags;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderer;
@@ -19,8 +18,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class EntityRendererMixin {
     @Shadow @Final protected EntityRenderDispatcher dispatcher;
 
-    @Inject(method = "renderNameTag(Lnet/minecraft/entity/Entity;Ljava/lang/String;DDDI)V", at = @At("HEAD"), cancellable = true)
-    private void apex$label(Entity entity, String text, double x, double y, double z, int maxDistance, CallbackInfo ci) {
+    @Inject(
+            method = "renderNameTag(Lnet/minecraft/entity/Entity;Ljava/lang/String;DDDI)V",
+            at = @At("HEAD"),
+            cancellable = true)
+    private void apex$label(
+            Entity entity,
+            String text,
+            double x,
+            double y,
+            double z,
+            int maxDistance,
+            CallbackInfo ci) {
         final EntityRenderDispatcher d = this.dispatcher;
         final Entity viewer = d.camera;
         if (viewer == null || text == null) {
@@ -36,10 +45,16 @@ public abstract class EntityRendererMixin {
         final int yOff = "deadmau5".equals(text) ? -10 : 0;
         final int half = NameTags.width(font, text) / 2;
 
-        if ((dev.apex.font.GlyphCache.cacheable(text)
-                || (dev.apex.font.GlyphCache.lineable(text)))
-                && dev.apex.misc.LabelBatch.addLabel((float) x, (float) y + entity.height + 0.5F, (float) z,
-                d.cameraYaw, d.cameraPitch, scale, half, yOff)) {
+        if ((dev.apex.font.GlyphCache.cacheable(text) || (dev.apex.font.GlyphCache.lineable(text)))
+                && dev.apex.misc.LabelBatch.addLabel(
+                        (float) x,
+                        (float) y + entity.height + 0.5F,
+                        (float) z,
+                        d.cameraYaw,
+                        d.cameraPitch,
+                        scale,
+                        half,
+                        yOff)) {
             dev.apex.misc.LabelBatch.labelText(font, text, half, yOff);
             return;
         }

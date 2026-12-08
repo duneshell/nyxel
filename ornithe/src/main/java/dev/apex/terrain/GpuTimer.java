@@ -1,29 +1,40 @@
 package dev.apex.terrain;
 
-import org.lwjgl.opengl.GL15;
-import org.lwjgl.opengl.GL30;
-import org.lwjgl.opengl.GL33;
-import org.lwjgl.opengl.GL42;
-import org.lwjgl.opengl.GL44;
-
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.LongBuffer;
+import org.lwjgl.opengl.GL15;
+import org.lwjgl.opengl.GL30;
+import org.lwjgl.opengl.GL33;
+import org.lwjgl.opengl.GL44;
 
 /**
- * GPU time of the terrain draws without ever asking the driver for a value: each draw is bracketed by two timestamps, and the
- * results are written by the GPU into a persistently mapped buffer (ARB_query_buffer_object, {@code QUERY_RESULT_NO_WAIT}). The
- * copy is asked for two and three frames after a frame (so the timestamps are normally done; a copy that runs too early leaves
- * the buffer untouched, and the next frame's request fills it) and the result is read four frames after. A result that is not
- * there (still zero) is skipped; nothing waits.
+ * GPU time of the terrain draws without ever asking the driver for a value: each draw is bracketed
+ * by two timestamps, and the results are written by the GPU into a persistently mapped buffer
+ * (ARB_query_buffer_object, {@code QUERY_RESULT_NO_WAIT}). The copy is asked for two and three
+ * frames after a frame (so the timestamps are normally done; a copy that runs too early leaves the
+ * buffer untouched, and the next frame's request fills it) and the result is read four frames
+ * after. A result that is not there (still zero) is skipped; nothing waits.
  */
 final class GpuTimer {
-    /** Timestamps per frame (four draws, two each), frames in the id ring, frames one run can record. */
+    /**
+     * Timestamps per frame (four draws, two each), frames in the id ring, frames one run can
+     * record.
+     */
     private static final int PER = 8, RING = 6;
+
     static final int FRAMES = 12000;
-    /** GL_TIMESTAMP, GL_QUERY_RESULT_NO_WAIT (ARB_query_buffer_object), GL_CLIENT_MAPPED_BUFFER_BARRIER_BIT. */
+
+    /**
+     * GL_TIMESTAMP, GL_QUERY_RESULT_NO_WAIT (ARB_query_buffer_object),
+     * GL_CLIENT_MAPPED_BUFFER_BARRIER_BIT.
+     */
     private static final int TIMESTAMP = 0x8E28, NO_WAIT = 0x9194, CLIENT_MAPPED_BARRIER = 0x4000;
-    /** GL_MAP_READ_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT, and the target the storage is made on (GL_COPY_READ_BUFFER). */
+
+    /**
+     * GL_MAP_READ_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT, and the target the storage is
+     * made on (GL_COPY_READ_BUFFER).
+     */
     private static final int MAP = 0x1 | 0x40 | 0x80, TARGET = 36662;
 
     private static final java.lang.reflect.Method GET = find();
@@ -40,17 +51,35 @@ final class GpuTimer {
 
     private static java.lang.reflect.Method find() {
         try {
-            final Object caps = Class.forName("org.lwjgl.opengl.GLContext").getMethod("getCapabilities").invoke(null);
+            final Object caps =
+                    Class.forName("org.lwjgl.opengl.GLContext")
+                            .getMethod("getCapabilities")
+                            .invoke(null);
             boolean ok = false;
-            for (final java.lang.reflect.Field f : Class.forName("org.lwjgl.opengl.ContextCapabilities").getFields()) {
-                ok |= (f.getName().equals("OpenGL45") || f.getName().equals("GL_ARB_query_buffer_object")) && f.getBoolean(caps);
+            for (final java.lang.reflect.Field f :
+                    Class.forName("org.lwjgl.opengl.ContextCapabilities").getFields()) {
+                ok |=
+                        (f.getName().equals("OpenGL45")
+                                        || f.getName().equals("GL_ARB_query_buffer_object"))
+                                && f.getBoolean(caps);
             }
             if (!ok) {
                 return null;
             }
-            for (final String cls : new String[] {"org.lwjgl.opengl.GL45C", "org.lwjgl.opengl.GL45", "org.lwjgl.opengl.ARBQueryBufferObject"}) {
+            for (final String cls :
+                    new String[] {
+                        "org.lwjgl.opengl.GL45C",
+                        "org.lwjgl.opengl.GL45",
+                        "org.lwjgl.opengl.ARBQueryBufferObject"
+                    }) {
                 try {
-                    return Class.forName(cls).getMethod("glGetQueryBufferObjectui64v", int.class, int.class, int.class, long.class);
+                    return Class.forName(cls)
+                            .getMethod(
+                                    "glGetQueryBufferObjectui64v",
+                                    int.class,
+                                    int.class,
+                                    int.class,
+                                    long.class);
                 } catch (ReflectiveOperationException next) {
                     continue;
                 }
@@ -94,9 +123,9 @@ final class GpuTimer {
     }
 
     /**
-     * Ends frame {@code n}: the GPU is asked to copy the timestamps of the frames two and three back into the buffer, and the frame
-     * four back is read. Returns that frame's terrain GPU time in milliseconds, or NaN when it is not there (or this is one of the
-     * first frames).
+     * Ends frame {@code n}: the GPU is asked to copy the timestamps of the frames two and three
+     * back into the buffer, and the frame four back is read. Returns that frame's terrain GPU time
+     * in milliseconds, or NaN when it is not there (or this is one of the first frames).
      */
     float finish(int n) {
         try {

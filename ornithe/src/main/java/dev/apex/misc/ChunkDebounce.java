@@ -1,17 +1,15 @@
 package dev.apex.misc;
 
-import net.minecraft.client.render.world.RenderChunk;
-
 import java.util.ArrayList;
 import java.util.Set;
+import net.minecraft.client.render.world.RenderChunk;
 
 public final class ChunkDebounce {
     private static final long WINDOW = 180_000_000L;
     private static final ArrayList<RenderChunk> held = new ArrayList<>();
     private static final ArrayList<Long> due = new ArrayList<>();
 
-    private ChunkDebounce() {
-    }
+    private ChunkDebounce() {}
 
     public static boolean absorb(RenderChunk rc) {
         final RcStamp s = (RcStamp) rc;

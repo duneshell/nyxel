@@ -1,7 +1,6 @@
 package dev.apex.mixin;
 
 import dev.apex.Apex;
-import dev.apex.ApexConfig;
 import dev.apex.misc.ChunkDigest;
 import dev.apex.misc.ChunkDonor;
 import net.minecraft.world.World;
@@ -16,27 +15,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(WorldChunk.class)
 public abstract class ChunkDigestMixin implements ChunkDonor {
-    @Shadow
-    @Final
-    private World world;
-    @Shadow
-    @Final
-    private WorldChunkSection[] sections;
-    @Shadow
-    @Final
-    private byte[] biomes;
-    @Shadow
-    @Final
-    private int[] precipitationHeight;
-    @Shadow
-    @Final
-    private int[] heightMap;
-    @Shadow
-    private int lowestHeight;
-    @Shadow
-    private boolean terrainPopulated;
-    @Shadow
-    private boolean lightPopulated;
+    @Shadow @Final private World world;
+    @Shadow @Final private WorldChunkSection[] sections;
+    @Shadow @Final private byte[] biomes;
+    @Shadow @Final private int[] precipitationHeight;
+    @Shadow @Final private int[] heightMap;
+    @Shadow private int lowestHeight;
+    @Shadow private boolean terrainPopulated;
+    @Shadow private boolean lightPopulated;
 
     @Override
     public Object[] apex$sections() {
@@ -91,7 +77,10 @@ public abstract class ChunkDigestMixin implements ChunkDonor {
         final byte[] db = d.apex$biomes();
         final int[] dh = d.apex$heightMap();
         final int[] dp = d.apex$precipitation();
-        if (ds.length != this.sections.length || db.length != this.biomes.length || dh.length != this.heightMap.length || dp.length != this.precipitationHeight.length) {
+        if (ds.length != this.sections.length
+                || db.length != this.biomes.length
+                || dh.length != this.heightMap.length
+                || dp.length != this.precipitationHeight.length) {
             return;
         }
         System.arraycopy(ds, 0, this.sections, 0, ds.length);

@@ -1,7 +1,6 @@
 package dev.apex.misc;
 
 import dev.apex.ApexConfig;
-
 import java.util.Queue;
 
 public final class TaskBudget {

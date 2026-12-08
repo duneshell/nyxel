@@ -2,8 +2,9 @@ package dev.apex.mixin;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import dev.apex.Apex;
-import dev.apex.ApexConfig;
 import dev.apex.misc.BorderGeometry;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.world.WorldRenderer;
@@ -20,31 +21,22 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
-
 @Mixin(WorldRenderer.class)
 public abstract class WorldBorderMixin {
-    @Shadow
-    @Final
-    private Minecraft minecraft;
-    @Shadow
-    @Final
-    private TextureManager textureManager;
-    @Shadow
-    private ClientWorld world;
-    @Shadow
-    @Final
-    private static Identifier WORLD_BORDER_LOCATION;
+    @Shadow @Final private Minecraft minecraft;
+    @Shadow @Final private TextureManager textureManager;
+    @Shadow private ClientWorld world;
+    @Shadow @Final private static Identifier WORLD_BORDER_LOCATION;
 
-    @Unique
-    private final BorderGeometry apex$border = new BorderGeometry();
-    @Unique
-    private ByteBuffer apex$bb;
-    @Unique
-    private boolean apex$failed;
+    @Unique private final BorderGeometry apex$border = new BorderGeometry();
+    @Unique private ByteBuffer apex$bb;
+    @Unique private boolean apex$failed;
 
-    @Inject(method = "renderWorldBorder(Lnet/minecraft/entity/Entity;F)V", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(
+            method = "renderWorldBorder(Lnet/minecraft/entity/Entity;F)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
     private void apex$border(Entity entity, float pt, CallbackInfo ci) {
         if (this.apex$failed) {
             return;
@@ -52,8 +44,10 @@ public abstract class WorldBorderMixin {
         WorldBorder border = this.world.getWorldBorder();
         double d = this.minecraft.options.viewDistance * 16;
         ci.cancel();
-        if (entity.x < border.getMaxX() - d && entity.x > border.getMinX() + d
-                && entity.z < border.getMaxZ() - d && entity.z > border.getMinZ() + d) {
+        if (entity.x < border.getMaxX() - d
+                && entity.x > border.getMinX() + d
+                && entity.z < border.getMaxZ() - d
+                && entity.z > border.getMinZ() + d) {
             return;
         }
         double e = 1.0 - border.getDistanceFrom(entity) / d;
@@ -103,7 +97,9 @@ public abstract class WorldBorderMixin {
     private void apex$draw(BorderGeometry geo, double g, double h, double i, float scroll) {
         int need = geo.vertices * 20;
         if (this.apex$bb == null || this.apex$bb.capacity() < need) {
-            this.apex$bb = ByteBuffer.allocateDirect(Math.max(need, 20 * 4 * 512)).order(ByteOrder.nativeOrder());
+            this.apex$bb =
+                    ByteBuffer.allocateDirect(Math.max(need, 20 * 4 * 512))
+                            .order(ByteOrder.nativeOrder());
         }
         ByteBuffer b = this.apex$bb;
         b.clear();
@@ -117,7 +113,11 @@ public abstract class WorldBorderMixin {
         GlStateManager.translatef(scroll, scroll, 0.0F);
         b.position(0);
         b.limit(need);
-        final int first = dev.apex.misc.ImmediateVao.begin(com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX, b, geo.vertices);
+        final int first =
+                dev.apex.misc.ImmediateVao.begin(
+                        com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX,
+                        b,
+                        geo.vertices);
         if (first >= 0) {
             try {
                 GL11.glDrawArrays(GL11.GL_QUADS, first, geo.vertices);

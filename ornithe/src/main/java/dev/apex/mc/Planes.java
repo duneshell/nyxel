@@ -36,7 +36,8 @@ public final class Planes {
         final float[] p = this.p;
         for (int i = 0; i < 24; i += 4) {
             final float a = p[i], b = p[i + 1], c = p[i + 2];
-            if (a * (a >= 0 ? x1 : x0) + b * (b >= 0 ? y1 : y0) + c * (c >= 0 ? z1 : z0) + p[i + 3] < 0) {
+            if (a * (a >= 0 ? x1 : x0) + b * (b >= 0 ? y1 : y0) + c * (c >= 0 ? z1 : z0) + p[i + 3]
+                    < 0) {
                 return false;
             }
         }

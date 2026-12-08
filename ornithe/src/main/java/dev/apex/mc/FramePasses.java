@@ -44,7 +44,9 @@ public final class FramePasses {
 
     public static boolean deferScreen(boolean setViewport) {
         final Minecraft mc = Minecraft.getInstance();
-        if ((mc.world == null) || mc.options.debugEnabled || !dev.apex.misc.Hitchless.ownsWindow()) {
+        if ((mc.world == null)
+                || mc.options.debugEnabled
+                || !dev.apex.misc.Hitchless.ownsWindow()) {
             return false;
         }
         owner = Thread.currentThread();
@@ -57,8 +59,7 @@ public final class FramePasses {
         return pending;
     }
 
-    public static void drawn() {
-    }
+    public static void drawn() {}
 
     public static void settleScreen() {
         if (!pending || Thread.currentThread() != owner) {

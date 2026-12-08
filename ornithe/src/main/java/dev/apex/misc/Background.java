@@ -1,9 +1,8 @@
 package dev.apex.misc;
 
 import dev.apex.ApexConfig;
-import org.lwjgl.opengl.Display;
-
 import java.util.concurrent.locks.LockSupport;
+import org.lwjgl.opengl.Display;
 
 public final class Background {
     private Background() {}

@@ -4,6 +4,8 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import dev.apex.cull.BeLight;
 import dev.apex.cull.CullEngine;
 import dev.apex.cull.Cullable;
+import java.nio.FloatBuffer;
+import java.util.Calendar;
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.entity.BlockEntity;
@@ -15,13 +17,9 @@ import net.minecraft.client.render.model.block.entity.LargeChestModel;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL15;
-
-import java.nio.FloatBuffer;
-import java.util.Calendar;
 
 public final class ChestBatch {
     private ChestBatch() {}
@@ -43,7 +41,10 @@ public final class ChestBatch {
         digest = 0L;
         return h;
     }
-    private static java.nio.ByteBuffer bbuf = java.nio.ByteBuffer.allocateDirect((1 << 14) * 4).order(java.nio.ByteOrder.nativeOrder());
+
+    private static java.nio.ByteBuffer bbuf =
+            java.nio.ByteBuffer.allocateDirect((1 << 14) * 4)
+                    .order(java.nio.ByteOrder.nativeOrder());
     private static FloatBuffer buf = bbuf.asFloatBuffer();
 
     private static int[][] pm;
@@ -59,13 +60,30 @@ public final class ChestBatch {
         return o;
     }
 
-    private static boolean plinth(int slot, boolean dbl, int k, float lid, float shiftX, float shiftZ, float tx, float ty, float tz, float lu, float lv) {
+    private static boolean plinth(
+            int slot,
+            boolean dbl,
+            int k,
+            float lid,
+            float shiftX,
+            float shiftZ,
+            float tx,
+            float ty,
+            float tz,
+            float lu,
+            float lv) {
         if (plinthBad || !Legion.on() || Hitchless.layerPass()) {
             return false;
         }
         if (pm == null) {
-            final int[][] m = {Legion.quadMesh(blocks(baseS)), Legion.quadMesh(blocks(lidS)), Legion.quadMesh(blocks(lockS)),
-                    Legion.quadMesh(blocks(baseD)), Legion.quadMesh(blocks(lidD)), Legion.quadMesh(blocks(lockD))};
+            final int[][] m = {
+                Legion.quadMesh(blocks(baseS)),
+                Legion.quadMesh(blocks(lidS)),
+                Legion.quadMesh(blocks(lockS)),
+                Legion.quadMesh(blocks(baseD)),
+                Legion.quadMesh(blocks(lidD)),
+                Legion.quadMesh(blocks(lockD))
+            };
             for (int[] g : m) {
                 if (g == null || g.length == 0) {
                     plinthBad = true;
@@ -111,15 +129,16 @@ public final class ChestBatch {
     private static void init() {
         Calendar c = Calendar.getInstance();
         xmas = c.get(2) + 1 == 12 && c.get(5) >= 24 && c.get(5) <= 26;
-        ids = new Identifier[] {
-            new Identifier("textures/entity/chest/normal.png"),
-            new Identifier("textures/entity/chest/normal_double.png"),
-            new Identifier("textures/entity/chest/trapped.png"),
-            new Identifier("textures/entity/chest/trapped_double.png"),
-            new Identifier("textures/entity/chest/christmas.png"),
-            new Identifier("textures/entity/chest/christmas_double.png"),
-            new Identifier("textures/entity/chest/ender.png")
-        };
+        ids =
+                new Identifier[] {
+                    new Identifier("textures/entity/chest/normal.png"),
+                    new Identifier("textures/entity/chest/normal_double.png"),
+                    new Identifier("textures/entity/chest/trapped.png"),
+                    new Identifier("textures/entity/chest/trapped_double.png"),
+                    new Identifier("textures/entity/chest/christmas.png"),
+                    new Identifier("textures/entity/chest/christmas_double.png"),
+                    new Identifier("textures/entity/chest/ender.png")
+                };
         ChestModel s = new ChestModel();
         ChestModel d = new LargeChestModel();
         baseS = EntityEngine.mesh(s.base);
@@ -128,7 +147,12 @@ public final class ChestBatch {
         baseD = EntityEngine.mesh(d.base);
         lidD = EntityEngine.mesh(d.lid);
         lockD = EntityEngine.mesh(d.lock);
-        if (baseS == null || lidS == null || lockS == null || baseD == null || lidD == null || lockD == null) {
+        if (baseS == null
+                || lidS == null
+                || lockS == null
+                || baseD == null
+                || lidD == null
+                || lockD == null) {
             throw new IllegalStateException("chest model is not made of quads");
         }
         for (int i = 0; i < TEX; i++) {
@@ -139,7 +163,9 @@ public final class ChestBatch {
 
     static final int SNAP_MAX = 64;
     static int snapN;
-    static final int[] snapPos = new int[SNAP_MAX * 3], snapSlot = new int[SNAP_MAX], snapViewers = new int[SNAP_MAX];
+    static final int[] snapPos = new int[SNAP_MAX * 3],
+            snapSlot = new int[SNAP_MAX],
+            snapViewers = new int[SNAP_MAX];
     static final float[] snapF = new float[SNAP_MAX * 8];
     static final boolean[] snapDbl = new boolean[SNAP_MAX];
 
@@ -147,16 +173,35 @@ public final class ChestBatch {
         return ids == null ? null : ids[slot];
     }
 
-    static int chestQuads(float[] o, boolean dbl, float lid, float cy, float sy, float shiftX, float shiftZ, float tx, float ty, float tz,
-                          float lu, float lv) {
+    static int chestQuads(
+            float[] o,
+            boolean dbl,
+            float lid,
+            float cy,
+            float sy,
+            float shiftX,
+            float shiftZ,
+            float tx,
+            float ty,
+            float tz,
+            float lu,
+            float lv) {
         if (!ready) {
             return 0;
         }
-        final float[] base = dbl ? baseD : baseS, lidM = dbl ? lidD : lidS, lock = dbl ? lockD : lockS;
+        final float[] base = dbl ? baseD : baseS,
+                lidM = dbl ? lidD : lidS,
+                lock = dbl ? lockD : lockS;
         final float lockPx = dbl ? 16.0F : 8.0F;
-        int at = emit(o, 0, base, 1.0F, 6.0F, 1.0F, 0.0F, cy, sy, shiftX, shiftZ, tx, ty, tz, lu, lv);
+        int at =
+                emit(
+                        o, 0, base, 1.0F, 6.0F, 1.0F, 0.0F, cy, sy, shiftX, shiftZ, tx, ty, tz, lu,
+                        lv);
         at = emit(o, at, lidM, 1.0F, 7.0F, 15.0F, lid, cy, sy, shiftX, shiftZ, tx, ty, tz, lu, lv);
-        at = emit(o, at, lock, lockPx, 7.0F, 15.0F, lid, cy, sy, shiftX, shiftZ, tx, ty, tz, lu, lv);
+        at =
+                emit(
+                        o, at, lock, lockPx, 7.0F, 15.0F, lid, cy, sy, shiftX, shiftZ, tx, ty, tz,
+                        lu, lv);
         return at;
     }
 
@@ -171,12 +216,14 @@ public final class ChestBatch {
         }
     }
 
-    public static boolean enqueue(BlockEntity te, float pt, World world, double camX, double camY, double camZ) {
+    public static boolean enqueue(
+            BlockEntity te, float pt, World world, double camX, double camY, double camZ) {
         if (!open || !(te instanceof ChestBlockEntity || te instanceof EnderChestBlockEntity)) {
             return false;
         }
         try {
-            return te instanceof ChestBlockEntity ? add((ChestBlockEntity) te, pt, world, camX, camY, camZ)
+            return te instanceof ChestBlockEntity
+                    ? add((ChestBlockEntity) te, pt, world, camX, camY, camZ)
                     : addEnder((EnderChestBlockEntity) te, pt, world, camX, camY, camZ);
         } catch (Throwable t) {
             failed = true;
@@ -211,22 +258,46 @@ public final class ChestBatch {
         return -(h * (float) Math.PI / 2.0F);
     }
 
-    private static void queue(int slot, float[] base, float[] lidM, float[] lock, float lockPx, float lid, float cy, float sy,
-                              float shiftX, float shiftZ, float tx, float ty, float tz, float lu, float lv) {
+    private static void queue(
+            int slot,
+            float[] base,
+            float[] lidM,
+            float[] lock,
+            float lockPx,
+            float lid,
+            float cy,
+            float sy,
+            float shiftX,
+            float shiftZ,
+            float tx,
+            float ty,
+            float tz,
+            float lu,
+            float lv) {
         float[] arr = out[slot];
         int at = count[slot];
         if (at + 72 * STRIDE > arr.length) {
             arr = java.util.Arrays.copyOf(arr, Math.max(arr.length * 2, at + 72 * STRIDE));
             out[slot] = arr;
         }
-        at = emit(arr, at, base, 1.0F, 6.0F, 1.0F, 0.0F, cy, sy, shiftX, shiftZ, tx, ty, tz, lu, lv);
-        at = emit(arr, at, lidM, 1.0F, 7.0F, 15.0F, lid, cy, sy, shiftX, shiftZ, tx, ty, tz, lu, lv);
-        at = emit(arr, at, lock, lockPx, 7.0F, 15.0F, lid, cy, sy, shiftX, shiftZ, tx, ty, tz, lu, lv);
+        at =
+                emit(
+                        arr, at, base, 1.0F, 6.0F, 1.0F, 0.0F, cy, sy, shiftX, shiftZ, tx, ty, tz,
+                        lu, lv);
+        at =
+                emit(
+                        arr, at, lidM, 1.0F, 7.0F, 15.0F, lid, cy, sy, shiftX, shiftZ, tx, ty, tz,
+                        lu, lv);
+        at =
+                emit(
+                        arr, at, lock, lockPx, 7.0F, 15.0F, lid, cy, sy, shiftX, shiftZ, tx, ty, tz,
+                        lu, lv);
         count[slot] = at;
         queued++;
     }
 
-    private static boolean add(ChestBlockEntity c, float pt, World world, double camX, double camY, double camZ) {
+    private static boolean add(
+            ChestBlockEntity c, float pt, World world, double camX, double camY, double camZ) {
         if (!ready) {
             init();
         }
@@ -234,12 +305,15 @@ public final class ChestBatch {
             return false;
         }
         final BlockPos pos = c.getPos();
-        final double d = pos.getX() - BlockEntityRenderDispatcher.offsetX, e = pos.getY() - BlockEntityRenderDispatcher.offsetY,
+        final double d = pos.getX() - BlockEntityRenderDispatcher.offsetX,
+                e = pos.getY() - BlockEntityRenderDispatcher.offsetY,
                 f = pos.getZ() - BlockEntityRenderDispatcher.offsetZ;
         if (CullEngine.I.isActive() && ((Cullable) (Object) c).apex$isCulled()) {
             return true;
         }
-        final double dx = pos.getX() + 0.5 - camX, dy = pos.getY() + 0.5 - camY, dz = pos.getZ() + 0.5 - camZ;
+        final double dx = pos.getX() + 0.5 - camX,
+                dy = pos.getY() + 0.5 - camY,
+                dz = pos.getZ() + 0.5 - camZ;
         if (dx * dx + dy * dy + dz * dz >= c.getSquaredViewDistance()) {
             return true;
         }
@@ -266,13 +340,19 @@ public final class ChestBatch {
 
         float h = c.lastAnimationProgress + (c.animationProgress - c.lastAnimationProgress) * pt;
         if (c.northNeighbor != null) {
-            float l = c.northNeighbor.lastAnimationProgress
-                    + (c.northNeighbor.animationProgress - c.northNeighbor.lastAnimationProgress) * pt;
+            float l =
+                    c.northNeighbor.lastAnimationProgress
+                            + (c.northNeighbor.animationProgress
+                                            - c.northNeighbor.lastAnimationProgress)
+                                    * pt;
             if (l > h) h = l;
         }
         if (c.westNeighbor != null) {
-            float l = c.westNeighbor.lastAnimationProgress
-                    + (c.westNeighbor.animationProgress - c.westNeighbor.lastAnimationProgress) * pt;
+            float l =
+                    c.westNeighbor.lastAnimationProgress
+                            + (c.westNeighbor.animationProgress
+                                            - c.westNeighbor.lastAnimationProgress)
+                                    * pt;
             if (l > h) h = l;
         }
         final float lid = lidAngle(h);
@@ -313,13 +393,27 @@ public final class ChestBatch {
         if (plinth(slot, dbl, k, lid, shiftX, shiftZ, tx, ty, tz, lu, lv)) {
             return true;
         }
-        queue(slot, dbl ? baseD : baseS, dbl ? lidD : lidS, dbl ? lockD : lockS, dbl ? 16.0F : 8.0F, lid, cy, sy, shiftX, shiftZ,
-                tx, ty, tz, lu, lv);
+        queue(
+                slot,
+                dbl ? baseD : baseS,
+                dbl ? lidD : lidS,
+                dbl ? lockD : lockS,
+                dbl ? 16.0F : 8.0F,
+                lid,
+                cy,
+                sy,
+                shiftX,
+                shiftZ,
+                tx,
+                ty,
+                tz,
+                lu,
+                lv);
         return true;
     }
 
-    private static boolean addEnder(EnderChestBlockEntity c, float pt, World world, double camX, double camY,
-                                    double camZ) {
+    private static boolean addEnder(
+            EnderChestBlockEntity c, float pt, World world, double camX, double camY, double camZ) {
         if (!ready) {
             init();
         }
@@ -327,12 +421,15 @@ public final class ChestBatch {
             return false;
         }
         final BlockPos pos = c.getPos();
-        final double d = pos.getX() - BlockEntityRenderDispatcher.offsetX, e = pos.getY() - BlockEntityRenderDispatcher.offsetY,
+        final double d = pos.getX() - BlockEntityRenderDispatcher.offsetX,
+                e = pos.getY() - BlockEntityRenderDispatcher.offsetY,
                 f = pos.getZ() - BlockEntityRenderDispatcher.offsetZ;
         if (CullEngine.I.isActive() && ((Cullable) (Object) c).apex$isCulled()) {
             return true;
         }
-        final double dx = pos.getX() + 0.5 - camX, dy = pos.getY() + 0.5 - camY, dz = pos.getZ() + 0.5 - camZ;
+        final double dx = pos.getX() + 0.5 - camX,
+                dy = pos.getY() + 0.5 - camY,
+                dz = pos.getZ() + 0.5 - camZ;
         if (dx * dx + dy * dy + dz * dz >= c.getSquaredViewDistance()) {
             return true;
         }
@@ -353,8 +450,23 @@ public final class ChestBatch {
         return true;
     }
 
-    private static int emit(float[] o, int at, float[] src, float px, float py, float pz, float rx, float cy, float sy,
-                            float shiftX, float shiftZ, float tx, float ty, float tz, float lu, float lv) {
+    private static int emit(
+            float[] o,
+            int at,
+            float[] src,
+            float px,
+            float py,
+            float pz,
+            float rx,
+            float cy,
+            float sy,
+            float shiftX,
+            float shiftZ,
+            float tx,
+            float ty,
+            float tz,
+            float lu,
+            float lv) {
         final float cx = (float) Math.cos(rx), sx = (float) Math.sin(rx);
         final int n = src.length / 8;
         for (int i = 0; i < n; i++) {
@@ -400,7 +512,8 @@ public final class ChestBatch {
         final int prevBuffer = Bindings.arrayBuffer();
         final int prevClient = Bindings.clientTexture();
         try {
-            final net.minecraft.client.render.texture.TextureManager tm = BlockEntityRenderDispatcher.INSTANCE.textureManager;
+            final net.minecraft.client.render.texture.TextureManager tm =
+                    BlockEntityRenderDispatcher.INSTANCE.textureManager;
             if (tm == null) {
                 return;
             }
@@ -429,7 +542,9 @@ public final class ChestBatch {
             boolean shared = false;
             if (total > 0) {
                 if (buf.capacity() < total) {
-                    bbuf = java.nio.ByteBuffer.allocateDirect((total + (total >> 1)) * 4).order(java.nio.ByteOrder.nativeOrder());
+                    bbuf =
+                            java.nio.ByteBuffer.allocateDirect((total + (total >> 1)) * 4)
+                                    .order(java.nio.ByteOrder.nativeOrder());
                     buf = bbuf.asFloatBuffer();
                 }
                 buf.clear();
@@ -456,7 +571,9 @@ public final class ChestBatch {
                     continue;
                 }
                 if (buf.capacity() < floats) {
-                    bbuf = java.nio.ByteBuffer.allocateDirect((floats + (floats >> 1)) * 4).order(java.nio.ByteOrder.nativeOrder());
+                    bbuf =
+                            java.nio.ByteBuffer.allocateDirect((floats + (floats >> 1)) * 4)
+                                    .order(java.nio.ByteOrder.nativeOrder());
                     buf = bbuf.asFloatBuffer();
                 }
                 buf.clear();

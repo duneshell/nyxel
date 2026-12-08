@@ -1,19 +1,18 @@
 package dev.apex.cull;
 
-import java.util.List;
-import java.util.concurrent.locks.LockSupport;
-
 import dev.apex.Apex;
 import dev.apex.ApexConfig;
+import java.util.List;
+import java.util.concurrent.locks.LockSupport;
+import net.minecraft.block.entity.BeaconBlockEntity;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.EndPortalBlockEntity;
+import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BeaconBlockEntity;
-import net.minecraft.block.entity.EndPortalBlockEntity;
-import net.minecraft.block.entity.MovingBlockEntity;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public final class CullEngine {
@@ -114,7 +113,10 @@ public final class CullEngine {
                     continue;
                 }
                 Cullable c = (Cullable) (Object) e;
-                if (e.removed || e == view || e.vehicle != null || e.rider != null
+                if (e.removed
+                        || e == view
+                        || e.vehicle != null
+                        || e.rider != null
                         || (e instanceof PlayerEntity)) {
                     c.apex$setCulled(false);
                     continue;
@@ -131,8 +133,16 @@ public final class CullEngine {
                     c.apex$setCulled(false);
                     continue;
                 }
-                double m = 0.2 + Math.abs(e.velocityX) + Math.abs(e.velocityY) + Math.abs(e.velocityZ);
-                s.addEntity(e, bb.minX - m, bb.minY - m, bb.minZ - m, bb.maxX + m, bb.maxY + m, bb.maxZ + m);
+                double m =
+                        0.2 + Math.abs(e.velocityX) + Math.abs(e.velocityY) + Math.abs(e.velocityZ);
+                s.addEntity(
+                        e,
+                        bb.minX - m,
+                        bb.minY - m,
+                        bb.minZ - m,
+                        bb.maxX + m,
+                        bb.maxY + m,
+                        bb.maxZ + m);
             }
         }
 
@@ -150,7 +160,10 @@ public final class CullEngine {
                 }
                 Cullable c = (Cullable) (Object) t;
                 BlockPos p = t.getPos();
-                if (p == null || t.isRemoved() || t instanceof BeaconBlockEntity || t instanceof MovingBlockEntity
+                if (p == null
+                        || t.isRemoved()
+                        || t instanceof BeaconBlockEntity
+                        || t instanceof MovingBlockEntity
                         || t instanceof EndPortalBlockEntity) {
                     c.apex$setCulled(false);
                     continue;
@@ -161,7 +174,8 @@ public final class CullEngine {
                     c.apex$setCulled(false);
                     continue;
                 }
-                s.addTile(t, p.getX(), p.getY(), p.getZ(), p.getX() + 1, p.getY() + 1, p.getZ() + 1);
+                s.addTile(
+                        t, p.getX(), p.getY(), p.getZ(), p.getX() + 1, p.getY() + 1, p.getZ() + 1);
             }
         }
 
@@ -194,8 +208,12 @@ public final class CullEngine {
                 }
                 Snapshot s = this.snaps[idx];
                 final double ccx = this.camX, ccy = this.camY, ccz = this.camZ;
-                if (Math.abs(ccx - lcx) < 0.004 && Math.abs(ccy - lcy) < 0.004 && Math.abs(ccz - lcz) < 0.004
-                        && idx == lastPublished && s.stamp == lastSnapStamp && !this.incomplete) {
+                if (Math.abs(ccx - lcx) < 0.004
+                        && Math.abs(ccy - lcy) < 0.004
+                        && Math.abs(ccz - lcz) < 0.004
+                        && idx == lastPublished
+                        && s.stamp == lastSnapStamp
+                        && !this.incomplete) {
                     this.workerUsing = -1;
                     continue;
                 }
@@ -251,8 +269,17 @@ public final class CullEngine {
                     continue;
                 }
                 int o = i * 6;
-                boolean vis = this.visible(cx, cy, cz, s.entBox[o], s.entBox[o + 1], s.entBox[o + 2],
-                        s.entBox[o + 3], s.entBox[o + 4], s.entBox[o + 5]);
+                boolean vis =
+                        this.visible(
+                                cx,
+                                cy,
+                                cz,
+                                s.entBox[o],
+                                s.entBox[o + 1],
+                                s.entBox[o + 2],
+                                s.entBox[o + 3],
+                                s.entBox[o + 4],
+                                s.entBox[o + 5]);
                 this.apply((Cullable) (Object) e, vis, need, cx, cy, cz, s.tick, s.entBox, o);
             } else {
                 int j = i - ne;
@@ -261,8 +288,17 @@ public final class CullEngine {
                     continue;
                 }
                 int o = j * 6;
-                boolean vis = this.visible(cx, cy, cz, s.tileBox[o], s.tileBox[o + 1], s.tileBox[o + 2],
-                        s.tileBox[o + 3], s.tileBox[o + 4], s.tileBox[o + 5]);
+                boolean vis =
+                        this.visible(
+                                cx,
+                                cy,
+                                cz,
+                                s.tileBox[o],
+                                s.tileBox[o + 1],
+                                s.tileBox[o + 2],
+                                s.tileBox[o + 3],
+                                s.tileBox[o + 4],
+                                s.tileBox[o + 5]);
                 this.apply((Cullable) (Object) t, vis, need, cx, cy, cz, s.tick, s.tileBox, o);
             }
         }
@@ -270,7 +306,16 @@ public final class CullEngine {
         this.incomplete = done < total;
     }
 
-    private void apply(Cullable c, boolean visible, int need, double cx, double cy, double cz, int tick, double[] box, int o) {
+    private void apply(
+            Cullable c,
+            boolean visible,
+            int need,
+            double cx,
+            double cy,
+            double cz,
+            int tick,
+            double[] box,
+            int o) {
         if (visible) {
             c.apex$setHiddenPasses(0);
             if (c.apex$isCulled()) {
@@ -287,9 +332,18 @@ public final class CullEngine {
         }
     }
 
-    private boolean visible(double cx, double cy, double cz,
-                            double x0, double y0, double z0, double x1, double y1, double z1) {
-        return Occlusion.visible(this.cache::opaque, cx, cy, cz, x0, y0, z0, x1, y1, z1, CullTrust.TOLERANCE);
+    private boolean visible(
+            double cx,
+            double cy,
+            double cz,
+            double x0,
+            double y0,
+            double z0,
+            double x1,
+            double y1,
+            double z1) {
+        return Occlusion.visible(
+                this.cache::opaque, cx, cy, cz, x0, y0, z0, x1, y1, z1, CullTrust.TOLERANCE);
     }
 
     private static int floor(double v) {

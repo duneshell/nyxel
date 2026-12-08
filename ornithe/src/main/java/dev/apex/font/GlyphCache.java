@@ -1,9 +1,8 @@
 package dev.apex.font;
 
-import net.minecraft.resource.Identifier;
-
 import java.util.LinkedHashMap;
 import java.util.Map;
+import net.minecraft.resource.Identifier;
 
 public final class GlyphCache {
     private GlyphCache() {}
@@ -59,18 +58,25 @@ public final class GlyphCache {
                 return false;
             }
             Key k = (Key) o;
-            return hash == k.hash && r == k.r && g == k.g && b == k.b && a == k.a && color == k.color
-                    && flags == k.flags && text.equals(k.text);
+            return hash == k.hash
+                    && r == k.r
+                    && g == k.g
+                    && b == k.b
+                    && a == k.a
+                    && color == k.color
+                    && flags == k.flags
+                    && text.equals(k.text);
         }
     }
 
     private static final int MAX = 36864;
-    private static final Map<Key, Run> map = new LinkedHashMap<Key, Run>(8192, 0.75F, true) {
-        @Override
-        protected boolean removeEldestEntry(Map.Entry<Key, Run> e) {
-            return size() > MAX;
-        }
-    };
+    private static final Map<Key, Run> map =
+            new LinkedHashMap<Key, Run>(8192, 0.75F, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<Key, Run> e) {
+                    return size() > MAX;
+                }
+            };
     private static Object widths, sizes;
 
     public static void checkFont(Object characterWidths, Object glyphSizes) {
@@ -122,7 +128,12 @@ public final class GlyphCache {
         for (int i = 0; i < n - 1; i++) {
             if (s.charAt(i) == '§') {
                 switch (s.charAt(i + 1)) {
-                    case 'k': case 'K': case 'm': case 'M': case 'n': case 'N':
+                    case 'k':
+                    case 'K':
+                    case 'm':
+                    case 'M':
+                    case 'n':
+                    case 'N':
                         return false;
                     default:
                 }

@@ -7,5 +7,6 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 @Mixin(EntityRenderDispatcher.class)
 public interface DispatcherHitboxInvoker {
     @Invoker("renderHitbox")
-    void apex$hitbox(net.minecraft.entity.Entity e, double x, double y, double z, float yaw, float pt);
+    void apex$hitbox(
+            net.minecraft.entity.Entity e, double x, double y, double z, float yaw, float pt);
 }

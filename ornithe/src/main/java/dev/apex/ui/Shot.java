@@ -1,20 +1,20 @@
 package dev.apex.ui;
 
 import dev.apex.Apex;
-import net.minecraft.client.Minecraft;
-import net.minecraft.entity.EnderCrystalEntity;
-import net.minecraft.entity.Entity;
-import org.lwjgl.opengl.GL11;
-
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import net.minecraft.client.Minecraft;
+import net.minecraft.entity.EnderCrystalEntity;
+import net.minecraft.entity.Entity;
+import org.lwjgl.opengl.GL11;
 
 /**
- * {@code /nyxelshot}: holds the camera still and saves one picture to {@code config/nyxel-shots}. Also the capture primitive of
- * {@link Diff}. The read-back is a {@code glReadPixels} that waits for the GPU: used for one frame per picture, nothing runs while idle.
+ * {@code /nyxelshot}: holds the camera still and saves one picture to {@code config/nyxel-shots}.
+ * Also the capture primitive of {@link Diff}. The read-back is a {@code glReadPixels} that waits
+ * for the GPU: used for one frame per picture, nothing runs while idle.
  */
 final class Shot {
     private Shot() {}

@@ -3,11 +3,12 @@ package dev.apex.cull;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Loaded chunks by position, written by the client thread and read by the cull thread, so that thread never touches
- * vanilla's unsynchronised chunk map. Not GL.
+ * Loaded chunks by position, written by the client thread and read by the cull thread, so that
+ * thread never touches vanilla's unsynchronised chunk map. Not GL.
  */
 public final class ChunkIndex<C> {
-    public static final ChunkIndex<net.minecraft.world.chunk.WorldChunk> LOADED = new ChunkIndex<>();
+    public static final ChunkIndex<net.minecraft.world.chunk.WorldChunk> LOADED =
+            new ChunkIndex<>();
 
     private final ConcurrentHashMap<Long, C> map = new ConcurrentHashMap<>();
 

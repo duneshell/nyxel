@@ -2,12 +2,11 @@ package dev.apex.misc;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import net.minecraft.client.Minecraft;
-
 import java.util.UUID;
 import java.util.zip.CRC32;
 import java.util.zip.Deflater;
 import java.util.zip.Inflater;
+import net.minecraft.client.Minecraft;
 
 public final class JitWarm {
     private JitWarm() {}
@@ -91,7 +90,13 @@ public final class JitWarm {
                     warmStates = new char[4096];
                     for (int i = 0; i < warmStates.length; i++) {
                         final int y = i >> 8;
-                        warmStates[i] = (char) (y > 9 ? 0 : y > 7 ? (2 << 4) : y > 4 ? (3 << 4) : ((1 + (i & 1)) << 4));
+                        warmStates[i] =
+                                (char)
+                                        (y > 9
+                                                ? 0
+                                                : y > 7
+                                                        ? (2 << 4)
+                                                        : y > 4 ? (3 << 4) : ((1 + (i & 1)) << 4));
                         if ((i & 0xFF) == 7 && y > 10) {
                             warmStates[i] = (char) (18 << 4);
                         }
@@ -105,9 +110,11 @@ public final class JitWarm {
             } else {
                 if (warmChunk == null) {
                     warmChunk = new WarmChunk(0);
-                    final net.minecraft.world.chunk.WorldChunkSection[] secs = new net.minecraft.world.chunk.WorldChunkSection[16];
+                    final net.minecraft.world.chunk.WorldChunkSection[] secs =
+                            new net.minecraft.world.chunk.WorldChunkSection[16];
                     for (int k = 0; k < 4; k++) {
-                        final net.minecraft.world.chunk.WorldChunkSection sec = new net.minecraft.world.chunk.WorldChunkSection(k << 4, true);
+                        final net.minecraft.world.chunk.WorldChunkSection sec =
+                                new net.minecraft.world.chunk.WorldChunkSection(k << 4, true);
                         final char[] st = new char[4096];
                         java.util.Arrays.fill(st, (char) ((1 + (k & 1)) << 4));
                         sec.setBlockStates(st);
@@ -153,16 +160,36 @@ public final class JitWarm {
         }
         try {
             switch (id) {
-                case 0: matrices(round); break;
-                case 1: maps(round); break;
-                case 2: quads(round); break;
-                case 3: hashing(round); break;
-                case 4: compression(round); break;
-                case 5: frustum(round); break;
-                case 6: maps(round + 7); break;
-                case 8: visibility(round); break;
-                case 9: lookups(round); break;
-                default: matrices(round + 3); break;
+                case 0:
+                    matrices(round);
+                    break;
+                case 1:
+                    maps(round);
+                    break;
+                case 2:
+                    quads(round);
+                    break;
+                case 3:
+                    hashing(round);
+                    break;
+                case 4:
+                    compression(round);
+                    break;
+                case 5:
+                    frustum(round);
+                    break;
+                case 6:
+                    maps(round + 7);
+                    break;
+                case 8:
+                    visibility(round);
+                    break;
+                case 9:
+                    lookups(round);
+                    break;
+                default:
+                    matrices(round + 3);
+                    break;
             }
         } catch (Throwable t) {
             OFF[id] = true;
@@ -197,7 +224,8 @@ public final class JitWarm {
     }
 
     private static void matrices(int r) {
-        final float[] a = perspective(1.2f + (r & 7) * 0.01f, 1.78f, 0.05f, 512f, r), b = perspective(0.9f, 1f, 0.1f, 64f, r + 1);
+        final float[] a = perspective(1.2f + (r & 7) * 0.01f, 1.78f, 0.05f, 512f, r),
+                b = perspective(0.9f, 1f, 0.1f, 64f, r + 1);
         final float[] c = new float[16];
         mul(a, b, c);
         final float x = r, y = 70f, z = r * 2f;
@@ -223,7 +251,9 @@ public final class JitWarm {
             final float mx = i * 16f - 200f, my = 0f, mz = r - 200f;
             boolean in = true;
             for (int p = 0; p < 6 && in; p++) {
-                final float px = pl[p * 4] >= 0 ? mx + 16 : mx, py = pl[p * 4 + 1] >= 0 ? my + 16 : my, pz = pl[p * 4 + 2] >= 0 ? mz + 16 : mz;
+                final float px = pl[p * 4] >= 0 ? mx + 16 : mx,
+                        py = pl[p * 4 + 1] >= 0 ? my + 16 : my,
+                        pz = pl[p * 4 + 2] >= 0 ? mz + 16 : mz;
                 in = pl[p * 4] * px + pl[p * 4 + 1] * py + pl[p * 4 + 2] * pz + pl[p * 4 + 3] >= 0;
             }
             if (in) {
@@ -238,16 +268,25 @@ public final class JitWarm {
 
     private static void visibility(int r) throws Exception {
         if (warmCuller == null) {
-            final Object c = new net.minecraft.client.render.FrustumCuller(new net.minecraft.client.render.FrustumData());
+            final Object c =
+                    new net.minecraft.client.render.FrustumCuller(
+                            new net.minecraft.client.render.FrustumData());
             final net.minecraft.entity.Entity[] es = new net.minecraft.entity.Entity[3];
-            es[0] = (net.minecraft.entity.Entity) net.minecraft.entity.living.ArmorStandEntity.class
-                    .getConstructor(net.minecraft.world.World.class).newInstance((Object) null);
-            es[1] = (net.minecraft.entity.Entity) net.minecraft.entity.ItemEntity.class
-                    .getConstructor(net.minecraft.world.World.class).newInstance((Object) null);
+            es[0] =
+                    (net.minecraft.entity.Entity)
+                            net.minecraft.entity.living.ArmorStandEntity.class
+                                    .getConstructor(net.minecraft.world.World.class)
+                                    .newInstance((Object) null);
+            es[1] =
+                    (net.minecraft.entity.Entity)
+                            net.minecraft.entity.ItemEntity.class
+                                    .getConstructor(net.minecraft.world.World.class)
+                                    .newInstance((Object) null);
             warmEntities = es;
             warmCuller = (net.minecraft.client.render.Culler) c;
         }
-        final dev.apex.mixin.FrustumCullerAccessor acc = (dev.apex.mixin.FrustumCullerAccessor) (Object) warmCuller;
+        final dev.apex.mixin.FrustumCullerAccessor acc =
+                (dev.apex.mixin.FrustumCullerAccessor) (Object) warmCuller;
         final float[][] pl = acc.apex$frustum().frustum;
         final float[] m = perspective(1.2f + (r & 7) * 0.02f, 1.78f, 0.05f, 400f, r);
         for (int i = 0; i < 3; i++) {
@@ -276,7 +315,9 @@ public final class JitWarm {
     private static void lookups(int r) {
         final java.util.HashMap<String, Integer> widths = new java.util.HashMap<String, Integer>();
         final java.util.HashMap<Object, Object> byClass = new java.util.HashMap<Object, Object>();
-        final Class<?>[] keys = {String.class, Integer.class, Long.class, Object.class, Number.class, CharSequence.class};
+        final Class<?>[] keys = {
+            String.class, Integer.class, Long.class, Object.class, Number.class, CharSequence.class
+        };
         int n = 0;
         for (int i = 0; i < 128; i++) {
             final String s = "name" + ((i + r) & 63);

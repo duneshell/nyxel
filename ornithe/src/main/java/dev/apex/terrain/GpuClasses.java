@@ -73,17 +73,21 @@ public final class GpuClasses {
         final int[] w = new int[16];
         for (int v = 0; v < 4; v++) {
             final int t = at + v * 7;
-            w[v * 4] = enc(Float.intBitsToFloat(tpl[t])) | enc(Float.intBitsToFloat(tpl[t + 1])) << 16;
+            w[v * 4] =
+                    enc(Float.intBitsToFloat(tpl[t])) | enc(Float.intBitsToFloat(tpl[t + 1])) << 16;
             w[v * 4 + 1] = enc(Float.intBitsToFloat(tpl[t + 2]));
             w[v * 4 + 2] = tpl[t + 3];
-            w[v * 4 + 3] = encUv(Float.intBitsToFloat(tpl[t + 4])) | encUv(Float.intBitsToFloat(tpl[t + 5])) << 16;
+            w[v * 4 + 3] =
+                    encUv(Float.intBitsToFloat(tpl[t + 4]))
+                            | encUv(Float.intBitsToFloat(tpl[t + 5])) << 16;
         }
         final int n = d >> 1;
         return Merge.info(w, n == 0 ? 1 : n == 1 ? 2 : 0, n == 2 ? 2 : 0, n == 0 ? 2 : 1);
     }
 
     private static int enc(float v) {
-        return (int) Math.max(0f, Math.min(65535f, (float) Math.floor((v + 4.0f) * 2048.0f + 0.5f)));
+        return (int)
+                Math.max(0f, Math.min(65535f, (float) Math.floor((v + 4.0f) * 2048.0f + 0.5f)));
     }
 
     private static int encUv(float v) {

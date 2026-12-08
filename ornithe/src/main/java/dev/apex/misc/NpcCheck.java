@@ -55,7 +55,8 @@ public final class NpcCheck {
         h = h * 31 + Float.floatToIntBits(e.yaw);
         h = h * 31 + Float.floatToIntBits(e.pitch);
         if (e instanceof net.minecraft.entity.living.LivingEntity) {
-            final net.minecraft.entity.living.LivingEntity l = (net.minecraft.entity.living.LivingEntity) e;
+            final net.minecraft.entity.living.LivingEntity l =
+                    (net.minecraft.entity.living.LivingEntity) e;
             h = h * 31 + Float.floatToIntBits(l.headYaw);
             h = h * 31 + Float.floatToIntBits(l.bodyYaw);
             h = h * 31 + l.hurtTime * 7 + l.deathTime;
@@ -64,7 +65,11 @@ public final class NpcCheck {
                 h = h * 31 + item(l.getArmor(i));
             }
         }
-        h = h * 31 + (e.isSneaking() ? 1 : 0) + (e.isInvisible() ? 2 : 0) + (e.vehicle != null ? 4 : 0);
+        h =
+                h * 31
+                        + (e.isSneaking() ? 1 : 0)
+                        + (e.isInvisible() ? 2 : 0)
+                        + (e.vehicle != null ? 4 : 0);
         return h;
     }
 

@@ -1,9 +1,8 @@
 package dev.apex.mixin;
 
-import dev.apex.Apex;
-import dev.apex.ApexConfig;
 import dev.apex.misc.AudioDevice;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
+import java.util.Map;
 import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.client.sound.SoundPool;
 import net.minecraft.client.sound.instance.SoundInstance;
@@ -18,26 +17,17 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import paulscode.sound.SoundSystemConfig;
 
-import java.util.Map;
-
 @Mixin(SoundEngine.class)
 public abstract class SoundGateMixin {
-    @Shadow
-    @org.spongepowered.asm.mixin.Final
-    private SoundManager manager;
-    @Shadow
-    @org.spongepowered.asm.mixin.Final
-    private Map<String, SoundInstance> eventsByChannel;
-    @Shadow
-    private boolean started;
+    @Shadow @org.spongepowered.asm.mixin.Final private SoundManager manager;
+    @Shadow @org.spongepowered.asm.mixin.Final private Map<String, SoundInstance> eventsByChannel;
+    @Shadow private boolean started;
 
     @Shadow
     public abstract void reload();
 
-    @Unique
-    private final Int2IntOpenHashMap apex$dup = new Int2IntOpenHashMap();
-    @Unique
-    private boolean apex$watching;
+    @Unique private final Int2IntOpenHashMap apex$dup = new Int2IntOpenHashMap();
+    @Unique private boolean apex$watching;
 
     @Inject(method = "tick()V", at = @At("HEAD"), require = 0)
     private void apex$tick(CallbackInfo ci) {
@@ -54,8 +44,11 @@ public abstract class SoundGateMixin {
         }
     }
 
-    @Inject(method = "play(Lnet/minecraft/client/sound/instance/SoundInstance;)V", at = @At("HEAD"),
-            cancellable = true, require = 0)
+    @Inject(
+            method = "play(Lnet/minecraft/client/sound/instance/SoundInstance;)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
     private void apex$gate(SoundInstance s, CallbackInfo ci) {
         final boolean mine = dev.apex.audio.Audio.active() && dev.apex.audio.Audio.running();
         if ((!mine && !this.started) || s == null) {
@@ -66,13 +59,22 @@ public abstract class SoundGateMixin {
             return;
         }
         final SoundCategory cat = pool.getCategory();
-        if (cat == SoundCategory.MASTER || cat == SoundCategory.MUSIC || cat == SoundCategory.RECORDS) {
+        if (cat == SoundCategory.MASTER
+                || cat == SoundCategory.MUSIC
+                || cat == SoundCategory.RECORDS) {
             return;
         }
         final int max = Math.max(8, SoundSystemConfig.getNumberNormalChannels());
-        final int fill = mine ? dev.apex.audio.Audio.fill() : this.eventsByChannel.size() * 100 / max;
-        final int limit = cat == SoundCategory.PLAYERS ? 95 : cat == SoundCategory.MOBS ? 90
-                : cat == SoundCategory.BLOCKS ? 80 : cat == SoundCategory.ANIMALS ? 60 : 50;
+        final int fill =
+                mine ? dev.apex.audio.Audio.fill() : this.eventsByChannel.size() * 100 / max;
+        final int limit =
+                cat == SoundCategory.PLAYERS
+                        ? 95
+                        : cat == SoundCategory.MOBS
+                                ? 90
+                                : cat == SoundCategory.BLOCKS
+                                        ? 80
+                                        : cat == SoundCategory.ANIMALS ? 60 : 50;
         if (fill >= limit) {
             ci.cancel();
             return;

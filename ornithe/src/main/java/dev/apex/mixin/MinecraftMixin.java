@@ -1,6 +1,5 @@
 package dev.apex.mixin;
 
-import dev.apex.ApexConfig;
 import dev.apex.cull.CullEngine;
 import dev.apex.misc.Pacer;
 import net.minecraft.client.Minecraft;
@@ -26,7 +25,9 @@ public abstract class MinecraftMixin {
         CullEngine.I.onTick((Minecraft) (Object) this);
     }
 
-    @Redirect(method = "runGame", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/Display;sync(I)V"),
+    @Redirect(
+            method = "runGame",
+            at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/Display;sync(I)V"),
             require = 0)
     private void apex$sync(int fps) {
         if (fps == 30) {
@@ -42,7 +43,11 @@ public abstract class MinecraftMixin {
         dev.apex.misc.FrameHold.invalidate();
     }
 
-    @Inject(method = "logGlError(Ljava/lang/String;)V", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(
+            method = "logGlError(Ljava/lang/String;)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
     private void nyxel$sparseGlErrors(String where, CallbackInfo ci) {
         if (dev.apex.misc.FrameLean.skipErrorPoll()) {
             ci.cancel();
@@ -52,21 +57,40 @@ public abstract class MinecraftMixin {
         ci.cancel();
     }
 
-    @Redirect(method = "runGame", at = @At(value = "INVOKE", target = "Ljava/lang/Thread;yield()V", remap = false), require = 0)
-    private void nyxel$noYield() {
-    }
+    @Redirect(
+            method = "runGame",
+            at = @At(value = "INVOKE", target = "Ljava/lang/Thread;yield()V", remap = false),
+            require = 0)
+    private void nyxel$noYield() {}
 
-    @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "runGame", require = 0,
-            at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/pipeline/RenderTarget;bindWrite(Z)V"))
-    private void nyxel$screenBind(com.mojang.blaze3d.pipeline.RenderTarget rt, boolean viewport, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> op) {
+    @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(
+            method = "runGame",
+            require = 0,
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Lcom/mojang/blaze3d/pipeline/RenderTarget;bindWrite(Z)V"))
+    private void nyxel$screenBind(
+            com.mojang.blaze3d.pipeline.RenderTarget rt,
+            boolean viewport,
+            com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> op) {
         if (!dev.apex.mc.FramePasses.deferScreen(viewport)) {
             op.call(rt, viewport);
         }
     }
 
-    @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "runGame", require = 0,
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/GameRenderer;render(FJ)V"))
-    private void nyxel$skipRender(net.minecraft.client.render.GameRenderer gr, float f, long l, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> op) {
+    @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(
+            method = "runGame",
+            require = 0,
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Lnet/minecraft/client/render/GameRenderer;render(FJ)V"))
+    private void nyxel$skipRender(
+            net.minecraft.client.render.GameRenderer gr,
+            float f,
+            long l,
+            com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> op) {
         if (dev.apex.misc.Hitchless.skipFrame() || dev.apex.misc.Hitchless.staticDrop(f)) {
             dev.apex.mc.FramePasses.dropScreen();
             dev.apex.mc.Renderer.preFrame();
@@ -76,8 +100,7 @@ public abstract class MinecraftMixin {
         op.call(gr, f, l);
     }
 
-    @org.spongepowered.asm.mixin.Unique
-    private static long nyxel$qLog;
+    @org.spongepowered.asm.mixin.Unique private static long nyxel$qLog;
 
     @Inject(method = "updateDisplay", at = @At("HEAD"), require = 0)
     private void nyxel$beforeSwap(CallbackInfo ci) {
@@ -111,8 +134,13 @@ public abstract class MinecraftMixin {
         dev.apex.gl.Del.frame();
     }
 
-    @Redirect(method = "runGame", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;clear(I)V"), require = 0)
+    @Redirect(
+            method = "runGame",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Lcom/mojang/blaze3d/platform/GlStateManager;clear(I)V"),
+            require = 0)
     private void apex$clear(int mask) {
         if (com.mojang.blaze3d.platform.GLX.useFbo()) {
             return;
@@ -120,11 +148,11 @@ public abstract class MinecraftMixin {
         com.mojang.blaze3d.platform.GlStateManager.clear(mask);
     }
 
-    @org.spongepowered.asm.mixin.Shadow
-    public net.minecraft.world.HitResult crosshairTarget;
+    @org.spongepowered.asm.mixin.Shadow public net.minecraft.world.HitResult crosshairTarget;
 
     private static final boolean apex$oldAnimations =
-            net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("axolotlclient-oldanimations");
+            net.fabricmc.loader.api.FabricLoader.getInstance()
+                    .isModLoaded("axolotlclient-oldanimations");
 
     @Inject(method = "doAttack()V", at = @At("HEAD"), cancellable = true, require = 0)
     private void apex$noTarget(CallbackInfo ci) {
@@ -133,7 +161,13 @@ public abstract class MinecraftMixin {
         }
     }
 
-    @Redirect(method = "runGame", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/pipeline/RenderTarget;draw(II)V"), require = 0)
+    @Redirect(
+            method = "runGame",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Lcom/mojang/blaze3d/pipeline/RenderTarget;draw(II)V"),
+            require = 0)
     private void apex$present(com.mojang.blaze3d.pipeline.RenderTarget rt, int w, int h) {
         if (dev.apex.misc.Hitchless.frameSkipped) {
             return;
@@ -141,7 +175,9 @@ public abstract class MinecraftMixin {
         if (dev.apex.misc.Hitchless.present(rt, w, h)) {
             return;
         }
-        if ((!com.mojang.blaze3d.platform.GLX.useFbo()) || rt.viewWidth != w || rt.viewHeight != h
+        if ((!com.mojang.blaze3d.platform.GLX.useFbo())
+                || rt.viewWidth != w
+                || rt.viewHeight != h
                 || rt.frameBufferId <= 0) {
             rt.draw(w, h);
             return;
@@ -152,8 +188,13 @@ public abstract class MinecraftMixin {
         org.lwjgl.opengl.GL30.glBindFramebuffer(36160, 0);
         com.mojang.blaze3d.platform.GlStateManager.viewport(0, 0, w, h);
     }
-    @Redirect(method = "runGame", at = @At(value = "INVOKE", target = "Ljava/util/Queue;isEmpty()Z", ordinal = 0), require = 0)
+
+    @Redirect(
+            method = "runGame",
+            at = @At(value = "INVOKE", target = "Ljava/util/Queue;isEmpty()Z", ordinal = 0),
+            require = 0)
     private boolean apex$drainEmpty(java.util.Queue<?> queue) {
-        return !dev.apex.misc.TaskBudget.pending(queue, ((net.minecraft.client.Minecraft) (Object) this).world != null);
+        return !dev.apex.misc.TaskBudget.pending(
+                queue, ((net.minecraft.client.Minecraft) (Object) this).world != null);
     }
 }

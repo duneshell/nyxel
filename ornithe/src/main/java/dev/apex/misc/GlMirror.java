@@ -2,7 +2,6 @@ package dev.apex.misc;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import dev.apex.Apex;
-
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -81,7 +80,10 @@ public final class GlMirror {
         try {
             final long[] a = new long[n], b = new long[n];
             snapshot(a);
-            final float fr = dev.apex.font.FontBatch.r, fg = dev.apex.font.FontBatch.g, fb = dev.apex.font.FontBatch.b, fa = dev.apex.font.FontBatch.a;
+            final float fr = dev.apex.font.FontBatch.r,
+                    fg = dev.apex.font.FontBatch.g,
+                    fb = dev.apex.font.FontBatch.b,
+                    fa = dev.apex.font.FontBatch.a;
             final long[] leg = new long[LegionState.SLOTS];
             LegionState.snapshot(leg);
             final boolean[] twin = new boolean[n];
@@ -106,8 +108,11 @@ public final class GlMirror {
                 }
             }
             if (color[3] >= 0) {
-                org.lwjgl.opengl.GL11.glColor4f(Float.intBitsToFloat((int) a[color[0]]), Float.intBitsToFloat((int) a[color[1]]),
-                        Float.intBitsToFloat((int) a[color[2]]), Float.intBitsToFloat((int) a[color[3]]));
+                org.lwjgl.opengl.GL11.glColor4f(
+                        Float.intBitsToFloat((int) a[color[0]]),
+                        Float.intBitsToFloat((int) a[color[1]]),
+                        Float.intBitsToFloat((int) a[color[2]]),
+                        Float.intBitsToFloat((int) a[color[3]]));
             }
             dev.apex.font.FontBatch.r = fr;
             dev.apex.font.FontBatch.g = fg;
@@ -172,7 +177,8 @@ public final class GlMirror {
         return -1;
     }
 
-    private static void collect(Object holder, Field f, int depth, Set<Class<?>> inner, ArrayList<Slot> out)
+    private static void collect(
+            Object holder, Field f, int depth, Set<Class<?>> inner, ArrayList<Slot> out)
             throws Exception {
         final int ty = typeOf(f.getType());
         if (ty >= 0) {
@@ -193,7 +199,8 @@ public final class GlMirror {
         walk(f.get(holder), depth + 1, inner, out);
     }
 
-    private static void walk(Object v, int depth, Set<Class<?>> inner, ArrayList<Slot> out) throws Exception {
+    private static void walk(Object v, int depth, Set<Class<?>> inner, ArrayList<Slot> out)
+            throws Exception {
         if (v == null || depth > 5) {
             return;
         }

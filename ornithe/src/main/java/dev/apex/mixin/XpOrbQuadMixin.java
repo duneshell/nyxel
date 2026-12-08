@@ -21,8 +21,13 @@ public abstract class XpOrbQuadMixin extends EntityRenderer<XpOrbEntity> {
         super(dispatcher);
     }
 
-    @Inject(method = "render(Lnet/minecraft/entity/XpOrbEntity;DDDFF)V", at = @At("HEAD"), cancellable = true, require = 0)
-    private void apex$legion(XpOrbEntity x, double d, double e, double f, float g, float h, CallbackInfo ci) {
+    @Inject(
+            method = "render(Lnet/minecraft/entity/XpOrbEntity;DDDFF)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
+    private void apex$legion(
+            XpOrbEntity x, double d, double e, double f, float g, float h, CallbackInfo ci) {
         if (!Legion.on()) {
             return;
         }
@@ -32,12 +37,16 @@ public abstract class XpOrbQuadMixin extends EntityRenderer<XpOrbEntity> {
         }
         int[] mesh = apex$meshes[size];
         if (mesh == null) {
-            final float j = (size % 4 * 16) / 64.0F, k = (size % 4 * 16 + 16) / 64.0F, l = (size / 4 * 16) / 64.0F, m = (size / 4 * 16 + 16) / 64.0F;
+            final float j = (size % 4 * 16) / 64.0F,
+                    k = (size % 4 * 16 + 16) / 64.0F,
+                    l = (size / 4 * 16) / 64.0F,
+                    m = (size / 4 * 16 + 16) / 64.0F;
             final float[] p = {
                 -0.5F, -0.25F, 0, j, m, 0, 1, 0,
                 0.5F, -0.25F, 0, k, m, 0, 1, 0,
                 0.5F, 0.75F, 0, k, l, 0, 1, 0,
-                -0.5F, 0.75F, 0, j, l, 0, 1, 0};
+                -0.5F, 0.75F, 0, j, l, 0, 1, 0
+            };
             mesh = Legion.quadMesh(p);
             apex$meshes[size] = mesh;
         }
@@ -49,7 +58,8 @@ public abstract class XpOrbQuadMixin extends EntityRenderer<XpOrbEntity> {
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         final float u = (x.renderTicks + h) / 2.0F;
         final int s = (int) ((MathHelper.sin(u + 0.0F) + 1.0F) * 0.5F * 255.0F);
-        final int w = (int) ((MathHelper.sin(u + (float) (Math.PI * 4.0 / 3.0)) + 1.0F) * 0.1F * 255.0F);
+        final int w =
+                (int) ((MathHelper.sin(u + (float) (Math.PI * 4.0 / 3.0)) + 1.0F) * 0.1F * 255.0F);
         GlStateManager.rotatef(180.0F - this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
         GlStateManager.rotatef(-this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
         GlStateManager.scalef(0.3F, 0.3F, 0.3F);

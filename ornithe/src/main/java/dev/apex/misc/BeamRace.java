@@ -20,15 +20,50 @@ final class BeamRace {
                 return false;
             }
             final String x11 = "libX11.so.6";
-            final MethodHandle open = Native.fn(x11, "XOpenDisplay", Native.ADDRESS, Native.ADDRESS);
-            getImage = Native.fn(x11, "XGetImage", Native.ADDRESS, Native.ADDRESS, Native.LONG, Native.INT, Native.INT, Native.INT,
-                    Native.INT, Native.LONG, Native.INT);
+            final MethodHandle open =
+                    Native.fn(x11, "XOpenDisplay", Native.ADDRESS, Native.ADDRESS);
+            getImage =
+                    Native.fn(
+                            x11,
+                            "XGetImage",
+                            Native.ADDRESS,
+                            Native.ADDRESS,
+                            Native.LONG,
+                            Native.INT,
+                            Native.INT,
+                            Native.INT,
+                            Native.INT,
+                            Native.LONG,
+                            Native.INT);
             xFree = Native.fn(x11, "XFree", Native.INT, Native.ADDRESS);
-            getAttrs = Native.fn(x11, "XGetWindowAttributes", Native.INT, Native.ADDRESS, Native.LONG, Native.ADDRESS);
-            translate = Native.fn(x11, "XTranslateCoordinates", Native.INT, Native.ADDRESS, Native.LONG, Native.LONG, Native.INT,
-                    Native.INT, Native.ADDRESS, Native.ADDRESS, Native.ADDRESS);
+            getAttrs =
+                    Native.fn(
+                            x11,
+                            "XGetWindowAttributes",
+                            Native.INT,
+                            Native.ADDRESS,
+                            Native.LONG,
+                            Native.ADDRESS);
+            translate =
+                    Native.fn(
+                            x11,
+                            "XTranslateCoordinates",
+                            Native.INT,
+                            Native.ADDRESS,
+                            Native.LONG,
+                            Native.LONG,
+                            Native.INT,
+                            Native.INT,
+                            Native.ADDRESS,
+                            Native.ADDRESS,
+                            Native.ADDRESS);
             defRoot = Native.fn(x11, "XDefaultRootWindow", Native.LONG, Native.ADDRESS);
-            if (open == null || getImage == null || xFree == null || getAttrs == null || translate == null || defRoot == null) {
+            if (open == null
+                    || getImage == null
+                    || xFree == null
+                    || getAttrs == null
+                    || translate == null
+                    || defRoot == null) {
                 return false;
             }
             dpy = open.invokeWithArguments(Native.NULL);
@@ -54,7 +89,8 @@ final class BeamRace {
             if ((Integer) getAttrs.invokeWithArguments(dpy, window, attrs) == 0) {
                 return -1;
             }
-            final java.nio.ByteBuffer a = Native.buffer(attrs).order(java.nio.ByteOrder.nativeOrder());
+            final java.nio.ByteBuffer a =
+                    Native.buffer(attrs).order(java.nio.ByteOrder.nativeOrder());
             if (a.getInt(92) != 2) {
                 return -1;
             }
@@ -63,7 +99,8 @@ final class BeamRace {
                 return -1;
             }
             final int rw = a.getInt(8), rh = a.getInt(12);
-            if ((Integer) translate.invokeWithArguments(dpy, window, root, x, y, rx, ry, child) == 0) {
+            if ((Integer) translate.invokeWithArguments(dpy, window, root, x, y, rx, ry, child)
+                    == 0) {
                 return -1;
             }
             final int sx = Native.buffer(rx).order(java.nio.ByteOrder.nativeOrder()).getInt(0);
@@ -76,7 +113,8 @@ final class BeamRace {
             if (ia == 0L) {
                 return -1;
             }
-            final java.nio.ByteBuffer ib = Native.at(ia, 48).order(java.nio.ByteOrder.nativeOrder());
+            final java.nio.ByteBuffer ib =
+                    Native.at(ia, 48).order(java.nio.ByteOrder.nativeOrder());
             final long data = ib.getLong(16);
             int rgb = -1;
             if (data != 0L) {
@@ -91,6 +129,9 @@ final class BeamRace {
     }
 
     static boolean near(int rgb, int r, int g, int b) {
-        return rgb >= 0 && Math.abs((rgb >> 16 & 255) - r) < 48 && Math.abs((rgb >> 8 & 255) - g) < 48 && Math.abs((rgb & 255) - b) < 48;
+        return rgb >= 0
+                && Math.abs((rgb >> 16 & 255) - r) < 48
+                && Math.abs((rgb >> 8 & 255) - g) < 48
+                && Math.abs((rgb & 255) - b) < 48;
     }
 }

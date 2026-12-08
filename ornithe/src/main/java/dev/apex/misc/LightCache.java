@@ -24,8 +24,12 @@ public final class LightCache {
 
     private static void send(int slot, FloatBuffer b, boolean model, int light, int pname) {
         final int o = slot * 4, p = b.position();
-        if ((valid >> slot & 1) != 0 && b.remaining() >= 4 && last[o] == b.get(p) && last[o + 1] == b.get(p + 1)
-                && last[o + 2] == b.get(p + 2) && last[o + 3] == b.get(p + 3)) {
+        if ((valid >> slot & 1) != 0
+                && b.remaining() >= 4
+                && last[o] == b.get(p)
+                && last[o + 1] == b.get(p + 1)
+                && last[o + 2] == b.get(p + 2)
+                && last[o + 3] == b.get(p + 3)) {
             return;
         }
         if (model) {

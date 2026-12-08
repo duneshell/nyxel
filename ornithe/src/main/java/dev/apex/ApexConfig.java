@@ -20,14 +20,68 @@ public final class ApexConfig {
     public static final int animBudgetMicros = 1200;
     public static final int spinMicros = 300;
     public static final int minimizedFps = 4;
-    public static boolean hitchless = true, hitchlessFrameGen = true, smooth = true, gpuMesh = true, entityLegion = true,
-            dynamicFov = true, hurtCamera = true, cloudsRender = true, skyRender = true, weatherRender = true, animAll = true, particlesAll = true, netLerp = true, netGraph = false;
-    public static final String[] KEYS = {"hitchless", "hitchlessFrameGen", "smooth", "gpuMesh", "entityLegion",
-            "dynamicFov", "hurtCamera", "cloudsRender", "skyRender", "weatherRender", "animAll", "particlesAll", "netLerp", "netGraph"};
-    private static final String[] PROPS = {"frame.hitchless", "frame.hitchlessFrameGen", "pacer.superSmooth", "terrain.gpuMesh",
-            "entity.legion", "camera.dynamicFov", "camera.hurtCamera", "sky.clouds", "sky.render", "sky.weather", "animations.all", "particles.all", "entity.netLerp", "hud.netGraph"};
-    public static final String[] LABELS = {"Hitchless (restart)", "Frame generation", "Precise timing", "GPU meshing", "GPU entities",
-            "Dynamic FOV", "Hurt camera", "Clouds", "Sky", "Weather", "Texture animations", "Particles", "Network smoothing", "Net graph"};
+    public static boolean hitchless = true,
+            hitchlessFrameGen = true,
+            smooth = true,
+            gpuMesh = true,
+            entityLegion = true,
+            dynamicFov = true,
+            hurtCamera = true,
+            cloudsRender = true,
+            skyRender = true,
+            weatherRender = true,
+            animAll = true,
+            particlesAll = true,
+            netLerp = true,
+            netGraph = false;
+    public static final String[] KEYS = {
+        "hitchless",
+        "hitchlessFrameGen",
+        "smooth",
+        "gpuMesh",
+        "entityLegion",
+        "dynamicFov",
+        "hurtCamera",
+        "cloudsRender",
+        "skyRender",
+        "weatherRender",
+        "animAll",
+        "particlesAll",
+        "netLerp",
+        "netGraph"
+    };
+    private static final String[] PROPS = {
+        "frame.hitchless",
+        "frame.hitchlessFrameGen",
+        "pacer.superSmooth",
+        "terrain.gpuMesh",
+        "entity.legion",
+        "camera.dynamicFov",
+        "camera.hurtCamera",
+        "sky.clouds",
+        "sky.render",
+        "sky.weather",
+        "animations.all",
+        "particles.all",
+        "entity.netLerp",
+        "hud.netGraph"
+    };
+    public static final String[] LABELS = {
+        "Hitchless (restart)",
+        "Frame generation",
+        "Precise timing",
+        "GPU meshing",
+        "GPU entities",
+        "Dynamic FOV",
+        "Hurt camera",
+        "Clouds",
+        "Sky",
+        "Weather",
+        "Texture animations",
+        "Particles",
+        "Network smoothing",
+        "Net graph"
+    };
     private static final java.io.File FILE = new java.io.File("config/nyxel.properties");
 
     static {

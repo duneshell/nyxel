@@ -15,7 +15,12 @@ public final class NetLerp {
 
     private static final class S {
         final long[] t = new long[N], ht = new long[N];
-        final double[] x = new double[N], y = new double[N], z = new double[N], yaw = new double[N], pitch = new double[N], hy = new double[N];
+        final double[] x = new double[N],
+                y = new double[N],
+                z = new double[N],
+                yaw = new double[N],
+                pitch = new double[N],
+                hy = new double[N];
         int n, hn;
         long arrived = -1L, last;
         double lat, jit = 5.0e6, gaps = 2.0, d = 0.12e9;
@@ -75,7 +80,12 @@ public final class NetLerp {
 
     private static boolean ours(Entity e) {
         final Minecraft mc = Minecraft.getInstance();
-        return on() && e.world != null && e.world.isClient && e != mc.player && e.vehicle == null && e.rider == null;
+        return on()
+                && e.world != null
+                && e.world.isClient
+                && e != mc.player
+                && e.vehicle == null
+                && e.rider == null;
     }
 
     private static long tickNs() {
@@ -100,7 +110,11 @@ public final class NetLerp {
         final long f = Math.max(1L, Math.round(s.gaps)) * tk;
         final double ahead = arr - s.lat - s.last;
         final double x = ahead / tk, fr = f / (double) tk, k = Math.rint(x / fr) * fr;
-        final long n = (move && k >= 1.0 && Math.abs(x - k) < 0.7 ? Math.round(k) : Math.max(move ? 1L : 0L, Math.round(x))) * tk;
+        final long n =
+                (move && k >= 1.0 && Math.abs(x - k) < 0.7
+                                ? Math.round(k)
+                                : Math.max(move ? 1L : 0L, Math.round(x)))
+                        * tk;
         final long t = s.last + n;
         final double e = arr - t;
         s.lat += e > s.lat ? 1.0e7 : -1.0e7;
@@ -379,7 +393,8 @@ public final class NetLerp {
         }
     }
 
-    private static final it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap SWING = new it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap();
+    private static final it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap SWING =
+            new it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap();
     public static long pendingSwing;
 
     public static void swing(int id) {
@@ -404,7 +419,8 @@ public final class NetLerp {
     }
 
     private static long swingLen(LivingEntity e) {
-        return (long) (((dev.apex.mixin.SwingAccessor) e).nyxel$swingTicks() * NetClock.tickLen * 1.0e9);
+        return (long)
+                (((dev.apex.mixin.SwingAccessor) e).nyxel$swingTicks() * NetClock.tickLen * 1.0e9);
     }
 
     public static float swingProgress(LivingEntity e) {
@@ -454,7 +470,8 @@ public final class NetLerp {
             return;
         }
         show(s, frameNow, OUT);
-        final double vx = e.prevTickX + (e.x - e.prevTickX) * pt, vy = e.prevTickY + (e.y - e.prevTickY) * pt,
+        final double vx = e.prevTickX + (e.x - e.prevTickX) * pt,
+                vy = e.prevTickY + (e.y - e.prevTickY) * pt,
                 vz = e.prevTickZ + (e.z - e.prevTickZ) * pt;
         final double dx = OUT[0] - vx, dy = OUT[1] - vy, dz = OUT[2] - vz;
         if (dx * dx + dy * dy + dz * dz < SNAP) {

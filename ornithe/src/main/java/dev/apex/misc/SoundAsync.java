@@ -16,7 +16,8 @@ public final class SoundAsync {
 
     private static final ConcurrentHashMap<String, Entry> CACHE = new ConcurrentHashMap<>();
     private static final ConcurrentLinkedQueue<Runnable> JOBS = new ConcurrentLinkedQueue<>();
-    private static final AtomicReference<Runnable> POS = new AtomicReference<>(), ORI = new AtomicReference<>();
+    private static final AtomicReference<Runnable> POS = new AtomicReference<>(),
+            ORI = new AtomicReference<>();
     private static final Semaphore WAKE = new Semaphore(0);
     private static final Thread WORKER = new Thread(SoundAsync::run, "Apex-Sound");
 
@@ -79,16 +80,17 @@ public final class SoundAsync {
         if (e == null) {
             return;
         }
-        JOBS.add(() -> {
-            boolean v = true;
-            try {
-                v = real.getAsBoolean();
-            } finally {
-                e.value = v;
-                e.at = System.nanoTime();
-                e.pending = false;
-            }
-        });
+        JOBS.add(
+                () -> {
+                    boolean v = true;
+                    try {
+                        v = real.getAsBoolean();
+                    } finally {
+                        e.value = v;
+                        e.at = System.nanoTime();
+                        e.pending = false;
+                    }
+                });
         WAKE.release();
     }
 

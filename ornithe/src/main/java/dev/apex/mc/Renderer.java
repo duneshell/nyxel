@@ -1,17 +1,15 @@
 package dev.apex.mc;
 
-import dev.apex.misc.Legion;
 import dev.apex.misc.MatrixMirror;
 import dev.apex.terrain.Fog;
 import dev.apex.terrain.Terrain;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.FloatBuffer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.world.World;
-
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
-import java.nio.FloatBuffer;
 
 public final class Renderer {
     private static final FloatBuffer MV = buf(), PROJ = buf();
@@ -20,8 +18,7 @@ public final class Renderer {
     private static double cx, cy, cz;
     private static boolean matricesKept;
 
-    private Renderer() {
-    }
+    private Renderer() {}
 
     private static FloatBuffer buf() {
         return ByteBuffer.allocateDirect(64).order(ByteOrder.nativeOrder()).asFloatBuffer();
@@ -122,9 +119,13 @@ public final class Renderer {
     }
 
     private static float blockEntityTick;
-    private static final java.util.function.Consumer<Object> BLOCK_ENTITY = o ->
-            net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher.INSTANCE
-                    .render((net.minecraft.block.entity.BlockEntity) o, blockEntityTick, -1);
+    private static final java.util.function.Consumer<Object> BLOCK_ENTITY =
+            o ->
+                    net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher.INSTANCE
+                            .render(
+                                    (net.minecraft.block.entity.BlockEntity) o,
+                                    blockEntityTick,
+                                    -1);
 
     public static void blockEntities(float tick) {
         final Terrain t = terrain;
@@ -144,9 +145,10 @@ public final class Renderer {
             return true;
         }
         final net.minecraft.util.math.Box b = e.getShape();
-        final boolean seen = b == null || b.isInvalid()
-                ? t.visible(e.x - 1, e.y, e.z - 1, e.x + 1, e.y + 2, e.z + 1)
-                : t.visible(b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ);
+        final boolean seen =
+                b == null || b.isInvalid()
+                        ? t.visible(e.x - 1, e.y, e.z - 1, e.x + 1, e.y + 2, e.z + 1)
+                        : t.visible(b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ);
         return !dev.apex.cull.EntityMask.modelHidden(seen);
     }
 

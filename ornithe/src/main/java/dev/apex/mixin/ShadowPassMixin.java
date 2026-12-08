@@ -12,7 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(WorldRenderer.class)
 public abstract class ShadowPassMixin {
     @Inject(method = "renderEntities", at = @At("HEAD"), require = 0)
-    private void nyxel$shadowsBegin(Entity camera, Culler culler, float tickDelta, CallbackInfo ci) {
+    private void nyxel$shadowsBegin(
+            Entity camera, Culler culler, float tickDelta, CallbackInfo ci) {
         ShadowBatch.begin();
     }
 

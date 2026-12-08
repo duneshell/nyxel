@@ -1,10 +1,9 @@
 package dev.apex.misc;
 
-import net.minecraft.client.entity.particle.Particle;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.client.entity.particle.Particle;
 
 public final class ParticleFork {
     public interface Host {
@@ -20,14 +19,35 @@ public final class ParticleFork {
     private static final int MIN_PER_PART = 192;
     private static final String PACKAGE = "net.minecraft.client.entity.particle.";
     private static final String[] SAFE = {
-            "SmokeParticle", "LargeSmokeParticle", "FlameParticle", "CloudParticle", "CriticalHitParticle", "SpellParticle",
-            "EmotionParticle", "NoteParticle", "PortalParticle", "EnchantingParticle", "RedstoneParticle", "ExplosionParticle",
-            "LargeExplosionParticle", "WaterSplashParticle", "WaterBubbleParticle", "RainSplashParticle", "SuspendedParticle",
-            "DepthSuspendParticle", "SnowShovelParticle", "ItemParticle", "BlockBreakingParticle", "BlockDustParticle",
-            "FootstepParticle", "WakeParticle", "BarrierParticle"
+        "SmokeParticle",
+        "LargeSmokeParticle",
+        "FlameParticle",
+        "CloudParticle",
+        "CriticalHitParticle",
+        "SpellParticle",
+        "EmotionParticle",
+        "NoteParticle",
+        "PortalParticle",
+        "EnchantingParticle",
+        "RedstoneParticle",
+        "ExplosionParticle",
+        "LargeExplosionParticle",
+        "WaterSplashParticle",
+        "WaterBubbleParticle",
+        "RainSplashParticle",
+        "SuspendedParticle",
+        "DepthSuspendParticle",
+        "SnowShovelParticle",
+        "ItemParticle",
+        "BlockBreakingParticle",
+        "BlockDustParticle",
+        "FootstepParticle",
+        "WakeParticle",
+        "BarrierParticle"
     };
 
-    private static final ConcurrentHashMap<Class<?>, Boolean> SAFE_CLASSES = new ConcurrentHashMap<Class<?>, Boolean>();
+    private static final ConcurrentHashMap<Class<?>, Boolean> SAFE_CLASSES =
+            new ConcurrentHashMap<Class<?>, Boolean>();
     private static final ThreadLocal<List<Particle>> CAPTURE = new ThreadLocal<List<Particle>>();
     private static volatile boolean capturing;
     private static Fork fork;
@@ -39,7 +59,10 @@ public final class ParticleFork {
     private static Fork fork() {
         if (!forkChecked) {
             forkChecked = true;
-            int helpers = Integer.getInteger("nyxel.forkHelpers", Math.min(2, Runtime.getRuntime().availableProcessors() - 2));
+            int helpers =
+                    Integer.getInteger(
+                            "nyxel.forkHelpers",
+                            Math.min(2, Runtime.getRuntime().availableProcessors() - 2));
             if (helpers >= 1) {
                 fork = new Fork(helpers, "Nyxel-Fork");
             }
@@ -95,22 +118,25 @@ public final class ParticleFork {
         }
         capturing = true;
         try {
-            f.parallelFor(n, MIN_PER_PART, new Fork.Part() {
-                @Override
-                public void run(int part, int from, int to) {
-                    CAPTURE.set(buffers[part]);
-                    try {
-                        for (int i = from; i < to; i++) {
-                            Particle p = list.get(i);
-                            if (safe(p.getClass())) {
-                                host.apex$forkTick(p);
+            f.parallelFor(
+                    n,
+                    MIN_PER_PART,
+                    new Fork.Part() {
+                        @Override
+                        public void run(int part, int from, int to) {
+                            CAPTURE.set(buffers[part]);
+                            try {
+                                for (int i = from; i < to; i++) {
+                                    Particle p = list.get(i);
+                                    if (safe(p.getClass())) {
+                                        host.apex$forkTick(p);
+                                    }
+                                }
+                            } finally {
+                                CAPTURE.remove();
                             }
                         }
-                    } finally {
-                        CAPTURE.remove();
-                    }
-                }
-            });
+                    });
         } catch (RuntimeException e) {
             failed = true;
             throw e;
@@ -123,7 +149,8 @@ public final class ParticleFork {
                 host.apex$forkTick(p);
             }
         }
-        final java.util.IdentityHashMap<Particle, Boolean> fresh = new java.util.IdentityHashMap<Particle, Boolean>();
+        final java.util.IdentityHashMap<Particle, Boolean> fresh =
+                new java.util.IdentityHashMap<Particle, Boolean>();
         for (List<Particle> b : buffers) {
             for (int i = 0; i < b.size(); i++) {
                 fresh.put(b.get(i), Boolean.TRUE);
@@ -139,17 +166,20 @@ public final class ParticleFork {
             }
         }
         try {
-            f.parallelFor(list.size(), MIN_PER_PART, new Fork.Part() {
-                @Override
-                public void run(int part, int from, int to) {
-                    for (int i = from; i < to; i++) {
-                        Particle p = list.get(i);
-                        if (!p.removed && safe(p.getClass())) {
-                            ((Lit) (Object) p).apex$prefillLight();
+            f.parallelFor(
+                    list.size(),
+                    MIN_PER_PART,
+                    new Fork.Part() {
+                        @Override
+                        public void run(int part, int from, int to) {
+                            for (int i = from; i < to; i++) {
+                                Particle p = list.get(i);
+                                if (!p.removed && safe(p.getClass())) {
+                                    ((Lit) (Object) p).apex$prefillLight();
+                                }
+                            }
                         }
-                    }
-                }
-            });
+                    });
         } catch (RuntimeException e) {
             failed = true;
             throw e;

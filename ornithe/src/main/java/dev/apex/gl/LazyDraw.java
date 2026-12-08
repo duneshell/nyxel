@@ -5,15 +5,13 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
-import dev.apex.ApexConfig;
 import dev.apex.misc.ImmediateVao;
 import dev.apex.misc.MatrixMirror;
-import org.lwjgl.opengl.GL11;
-
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.IdentityHashMap;
 import java.util.List;
+import org.lwjgl.opengl.GL11;
 
 public final class LazyDraw {
     private LazyDraw() {}
@@ -22,7 +20,8 @@ public final class LazyDraw {
     public static long batches;
 
     private static final int CAP = 1 << 21, SEGS = 2048;
-    private static final ByteBuffer buf = ByteBuffer.allocateDirect(CAP).order(ByteOrder.nativeOrder());
+    private static final ByteBuffer buf =
+            ByteBuffer.allocateDirect(CAP).order(ByteOrder.nativeOrder());
     private static final float[] mats = new float[SEGS * 16], now = new float[16];
     private static final int[] segV = new int[SEGS];
     private static final IdentityHashMap<VertexFormat, int[]> INFO = new IdentityHashMap<>();
@@ -57,7 +56,7 @@ public final class LazyDraw {
                         break;
                 }
             }
-            r = new int[]{ok && pos >= 0 && color ? 1 : 0, pos, uv};
+            r = new int[] {ok && pos >= 0 && color ? 1 : 0, pos, uv};
             INFO.put(f, r);
         }
         return r;
@@ -74,16 +73,28 @@ public final class LazyDraw {
         final VertexFormat f = b.getFormat();
         final int[] in = info(f);
         final int st = f.getVertexSize(), bytes = count * st;
-        if (in[0] == 0 || (LazyState.programNow() >= 0 ? LazyState.programNow() : LazyState.learnProgram()) != 0 || bytes > CAP / 4 || MatrixMirror.mode() != 5888 || LazyState.capState(2896) == 2) {
+        if (in[0] == 0
+                || (LazyState.programNow() >= 0 ? LazyState.programNow() : LazyState.learnProgram())
+                        != 0
+                || bytes > CAP / 4
+                || MatrixMirror.mode() != 5888
+                || LazyState.capState(2896) == 2) {
             return false;
         }
         for (int u = 0; u < 2; u++) {
-            if (LazyState.unitCap(u, 3168) == 2 || LazyState.unitCap(u, 3169) == 2 || LazyState.unitCap(u, 3170) == 2
-                    || LazyState.unitCap(u, 3171) == 2 || LazyState.unitCap(u, 3553) == 2 && (in[2] >> u & 1) == 0) {
+            if (LazyState.unitCap(u, 3168) == 2
+                    || LazyState.unitCap(u, 3169) == 2
+                    || LazyState.unitCap(u, 3170) == 2
+                    || LazyState.unitCap(u, 3171) == 2
+                    || LazyState.unitCap(u, 3553) == 2 && (in[2] >> u & 1) == 0) {
                 return false;
             }
         }
-        if (!MatrixMirror.peekModelview(now) || now[3] != 0.0F || now[7] != 0.0F || now[11] != 0.0F || now[15] != 1.0F) {
+        if (!MatrixMirror.peekModelview(now)
+                || now[3] != 0.0F
+                || now[7] != 0.0F
+                || now[11] != 0.0F
+                || now[15] != 1.0F) {
             return false;
         }
         if (n != 0 && (f != fmt || m != mode || used + bytes > CAP || n == SEGS)) {

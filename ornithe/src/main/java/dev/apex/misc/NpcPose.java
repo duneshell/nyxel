@@ -1,17 +1,15 @@
 package dev.apex.misc;
 
 import dev.apex.Apex;
-import dev.apex.ApexConfig;
-import dev.apex.model.PartState;
 import dev.apex.model.ModelBatch;
+import dev.apex.model.PartState;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.model.entity.PlayerModel;
 import net.minecraft.entity.Entity;
 import org.lwjgl.opengl.GL11;
-
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.Map;
 
 public final class NpcPose {
     private NpcPose() {}
@@ -42,13 +40,23 @@ public final class NpcPose {
         k = k * 1000003L + Float.floatToIntBits(j);
         k = k * 1000003L + Float.floatToIntBits(f);
         k = k * 1000003L + Float.floatToIntBits(g);
-        k = k * 1000003L + (m.sneaking ? 1 : 0) + (m.hasVehicle ? 2 : 0) + (m.isBaby ? 4 : 0) + (m.aimingBow ? 8 : 0)
-                + (m.leftSleeve.visible ? 16 : 0) + (m.rightSleeve.visible ? 32 : 0) + (m.leftPants.visible ? 64 : 0)
-                + (m.rightPants.visible ? 128 : 0) + (m.jacket.visible ? 256 : 0) + (m.head.visible ? 512 : 0);
+        k =
+                k * 1000003L
+                        + (m.sneaking ? 1 : 0)
+                        + (m.hasVehicle ? 2 : 0)
+                        + (m.isBaby ? 4 : 0)
+                        + (m.aimingBow ? 8 : 0)
+                        + (m.leftSleeve.visible ? 16 : 0)
+                        + (m.rightSleeve.visible ? 32 : 0)
+                        + (m.leftPants.visible ? 64 : 0)
+                        + (m.rightPants.visible ? 128 : 0)
+                        + (m.jacket.visible ? 256 : 0)
+                        + (m.head.visible ? 512 : 0);
         return k * 1000003L + m.leftHandItemId * 131L + m.rightHandItemId;
     }
 
-    public static boolean draw(PlayerModel m, Entity e, float f, float g, float i, float j, float k) {
+    public static boolean draw(
+            PlayerModel m, Entity e, float f, float g, float i, float j, float k) {
         if (failed || Tableau.capturing) {
             return false;
         }
@@ -65,8 +73,14 @@ public final class NpcPose {
             com.mojang.blaze3d.platform.GlStateManager.callList(s.list);
             return true;
         }
-        if (frame < s.blockedUntil || !ready(m.head) || !ready(m.hat) || !ready(m.body) || !ready(m.rightArm)
-                || !ready(m.leftArm) || !ready(m.rightLeg) || !ready(m.leftLeg)) {
+        if (frame < s.blockedUntil
+                || !ready(m.head)
+                || !ready(m.hat)
+                || !ready(m.body)
+                || !ready(m.rightArm)
+                || !ready(m.leftArm)
+                || !ready(m.rightLeg)
+                || !ready(m.leftLeg)) {
             return false;
         }
         if (s.list != 0) {

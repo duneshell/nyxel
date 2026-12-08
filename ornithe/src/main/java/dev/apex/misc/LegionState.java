@@ -13,6 +13,7 @@ public final class LegionState {
     public static float lu, lv;
     public static int depthFunc = 515, blendSrc = 770, blendDst = 771;
     public static int blendSrcA = 770, blendDstA = 771;
+
     public static void blendFunc(int s, int d) {
         blendFuncSeparate(s, d, s, d);
     }
@@ -58,6 +59,7 @@ public final class LegionState {
             cull = s[5];
         }
     }
+
     public static boolean depthMask = true;
 
     public static final int[] boundU = new int[4];
@@ -117,26 +119,66 @@ public final class LegionState {
 
     public static void put(int i, long v) {
         switch (i) {
-            case 0: unit = (int) v; break;
-            case 1: tex0 = (int) v; break;
-            case 2: tex0On = v != 0L; break;
-            case 3: tex2On = v != 0L; break;
-            case 4: lighting = v != 0L; break;
-            case 5: blend = v != 0L; break;
-            case 6: cull = v != 0L; break;
-            case 7: r = Float.intBitsToFloat((int) v); break;
-            case 8: g = Float.intBitsToFloat((int) v); break;
-            case 9: b = Float.intBitsToFloat((int) v); break;
-            case 10: a = Float.intBitsToFloat((int) v); break;
-            case 11: lu = Float.intBitsToFloat((int) v); break;
-            case 12: lv = Float.intBitsToFloat((int) v); break;
-            case 13: depthFunc = (int) v; break;
-            case 14: blendSrc = (int) v; break;
-            case 15: blendDst = (int) v; break;
-            case 16: blendSrcA = (int) v; break;
-            case 17: blendDstA = (int) v; break;
-            case 18: alpha = v != 0L; break;
-            case 19: depthMask = v != 0L; break;
+            case 0:
+                unit = (int) v;
+                break;
+            case 1:
+                tex0 = (int) v;
+                break;
+            case 2:
+                tex0On = v != 0L;
+                break;
+            case 3:
+                tex2On = v != 0L;
+                break;
+            case 4:
+                lighting = v != 0L;
+                break;
+            case 5:
+                blend = v != 0L;
+                break;
+            case 6:
+                cull = v != 0L;
+                break;
+            case 7:
+                r = Float.intBitsToFloat((int) v);
+                break;
+            case 8:
+                g = Float.intBitsToFloat((int) v);
+                break;
+            case 9:
+                b = Float.intBitsToFloat((int) v);
+                break;
+            case 10:
+                a = Float.intBitsToFloat((int) v);
+                break;
+            case 11:
+                lu = Float.intBitsToFloat((int) v);
+                break;
+            case 12:
+                lv = Float.intBitsToFloat((int) v);
+                break;
+            case 13:
+                depthFunc = (int) v;
+                break;
+            case 14:
+                blendSrc = (int) v;
+                break;
+            case 15:
+                blendDst = (int) v;
+                break;
+            case 16:
+                blendSrcA = (int) v;
+                break;
+            case 17:
+                blendDstA = (int) v;
+                break;
+            case 18:
+                alpha = v != 0L;
+                break;
+            case 19:
+                depthMask = v != 0L;
+                break;
         }
     }
 

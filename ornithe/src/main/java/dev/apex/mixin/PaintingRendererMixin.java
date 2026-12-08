@@ -5,7 +5,6 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tessellator;
-import dev.apex.ApexConfig;
 import dev.apex.misc.PlayerLod;
 import dev.apex.misc.Props;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
@@ -22,15 +21,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = PaintingRenderer.class, priority = 2000)
 public abstract class PaintingRendererMixin extends EntityRenderer<PaintingEntity> {
-    private static final java.util.WeakHashMap<PaintingEntity, int[]> LIGHT = new java.util.WeakHashMap<>();
+    private static final java.util.WeakHashMap<PaintingEntity, int[]> LIGHT =
+            new java.util.WeakHashMap<>();
 
     protected PaintingRendererMixin(EntityRenderDispatcher d) {
         super(d);
     }
 
-    @Inject(method = "render(Lnet/minecraft/entity/decoration/PaintingEntity;DDDFF)V", at = @At("HEAD"),
-            cancellable = true, require = 0)
-    private void apex$painting(PaintingEntity p, double d, double e, double f, float g, float h, CallbackInfo ci) {
+    @Inject(
+            method = "render(Lnet/minecraft/entity/decoration/PaintingEntity;DDDFF)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
+    private void apex$painting(
+            PaintingEntity p, double d, double e, double f, float g, float h, CallbackInfo ci) {
         if (dev.apex.misc.Decor.painting(p)) {
             ci.cancel();
             super.render(p, d, e, f, g, h);
@@ -53,8 +57,13 @@ public abstract class PaintingRendererMixin extends EntityRenderer<PaintingEntit
         GlStateManager.scalef(0.0625F, 0.0625F, 0.0625F);
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, light % 65536, light / 65536);
         GlStateManager.color3f(1.0F, 1.0F, 1.0F);
-        final long key = Props.key(5, (long) m.width << 40 | (long) m.height << 32 | (long) m.widthOffset << 16
-                | m.heightOffset);
+        final long key =
+                Props.key(
+                        5,
+                        (long) m.width << 40
+                                | (long) m.height << 32
+                                | (long) m.widthOffset << 16
+                                | m.heightOffset);
         if (!Props.replay(key)) {
             draw(m.width, m.height, m.widthOffset, m.heightOffset);
             Props.done();
@@ -65,13 +74,29 @@ public abstract class PaintingRendererMixin extends EntityRenderer<PaintingEntit
     }
 
     private static void draw(int w, int h, int k, int l) {
-        final float f = -w / 2.0F, g = -h / 2.0F, hh = 0.5F, m = 0.75F, n = 0.8125F, o = 0.0F, p = 0.0625F, q = 0.75F,
-                r = 0.8125F, s = 0.001953125F, t = 0.001953125F, u = 0.7519531F, v = 0.7519531F, wv = 0.0F, x = 0.0625F;
+        final float f = -w / 2.0F,
+                g = -h / 2.0F,
+                hh = 0.5F,
+                m = 0.75F,
+                n = 0.8125F,
+                o = 0.0F,
+                p = 0.0625F,
+                q = 0.75F,
+                r = 0.8125F,
+                s = 0.001953125F,
+                t = 0.001953125F,
+                u = 0.7519531F,
+                v = 0.7519531F,
+                wv = 0.0F,
+                x = 0.0625F;
         final Tessellator tess = Tessellator.getInstance();
         final BufferBuilder b = tess.getBuilder();
         for (int y = 0; y < w / 16; y++) {
             for (int z = 0; z < h / 16; z++) {
-                final float aa = f + (y + 1) * 16, ab = f + y * 16, ac = g + (z + 1) * 16, ad = g + z * 16;
+                final float aa = f + (y + 1) * 16,
+                        ab = f + y * 16,
+                        ac = g + (z + 1) * 16,
+                        ad = g + z * 16;
                 final float ae = (k + w - y * 16) / 256.0F, af = (k + w - (y + 1) * 16) / 256.0F;
                 final float ag = (l + h - z * 16) / 256.0F, ah = (l + h - (z + 1) * 16) / 256.0F;
                 b.begin(7, DefaultVertexFormat.POSITION_TEX_NORMAL);
@@ -116,7 +141,9 @@ public abstract class PaintingRendererMixin extends EntityRenderer<PaintingEntit
         for (int y = 0; y < m.width / 16 && common != -1; y++) {
             for (int z = 0; z < m.height / 16; z++) {
                 final float cx = -m.width / 2.0F + y * 16 + 8, cy = -m.height / 2.0F + z * 16 + 8;
-                int i = MathHelper.floor(p.x), j = MathHelper.floor(p.y + cy / 16.0F), k = MathHelper.floor(p.z);
+                int i = MathHelper.floor(p.x),
+                        j = MathHelper.floor(p.y + cy / 16.0F),
+                        k = MathHelper.floor(p.z);
                 if (dir == Direction.NORTH) {
                     i = MathHelper.floor(p.x + cx / 16.0F);
                 } else if (dir == Direction.WEST) {

@@ -1,14 +1,13 @@
 package dev.apex.misc;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public final class ParticleEngine {
     private ParticleEngine() {}
@@ -22,12 +21,13 @@ public final class ParticleEngine {
     }
 
     private static final Scratch MAIN = new Scratch();
-    private static final ThreadLocal<Scratch> OTHER = new ThreadLocal<Scratch>() {
-        @Override
-        protected Scratch initialValue() {
-            return new Scratch();
-        }
-    };
+    private static final ThreadLocal<Scratch> OTHER =
+            new ThreadLocal<Scratch>() {
+                @Override
+                protected Scratch initialValue() {
+                    return new Scratch();
+                }
+            };
 
     private static Scratch scratch() {
         return Thread.currentThread() == dev.apex.Apex.clientThread ? MAIN : OTHER.get();
@@ -95,8 +95,13 @@ public final class ParticleEngine {
             p.velocityZ = 0.0;
         }
         if (oe != e) {
-            w.getBlockState(sc.pos.set(MathHelper.floor(p.x), MathHelper.floor(p.y - 0.2F),
-                    MathHelper.floor(p.z))).getBlock().beforeCollision(w, p);
+            w.getBlockState(
+                            sc.pos.set(
+                                    MathHelper.floor(p.x),
+                                    MathHelper.floor(p.y - 0.2F),
+                                    MathHelper.floor(p.z)))
+                    .getBlock()
+                    .beforeCollision(w, p);
         }
         list.clear();
     }

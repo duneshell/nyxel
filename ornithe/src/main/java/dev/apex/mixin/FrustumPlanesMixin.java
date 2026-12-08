@@ -11,8 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Frustum.class)
 public abstract class FrustumPlanesMixin extends FrustumData implements Planes.Holder {
-    @Unique
-    private final Planes apex$planes = new Planes();
+    @Unique private final Planes apex$planes = new Planes();
 
     @Inject(method = "compute", at = @At("RETURN"))
     private void apex$planes(CallbackInfo ci) {

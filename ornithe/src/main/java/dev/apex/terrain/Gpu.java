@@ -1,21 +1,26 @@
 package dev.apex.terrain;
 
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL20;
-
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL20;
 
 public final class Gpu {
     private Gpu() {}
 
-    public static final int ARRAY = 34962, TEXTURE_BUFFER = 35882, SSBO = 37074, INDIRECT = 36671, STATIC = 35044, DYNAMIC = 35048;
+    public static final int ARRAY = 34962,
+            TEXTURE_BUFFER = 35882,
+            SSBO = 37074,
+            INDIRECT = 36671,
+            STATIC = 35044,
+            DYNAMIC = 35048;
 
     /**
-     * A vertex array whose attribute 0 is enabled on a small buffer (divisor at its maximum, so it always reads element 0). Draws that
-     * build their vertices from gl_VertexID still need attribute 0 enabled on compatibility-profile drivers (P0.8). The buffer stays attached.
+     * A vertex array whose attribute 0 is enabled on a small buffer (divisor at its maximum, so it
+     * always reads element 0). Draws that build their vertices from gl_VertexID still need
+     * attribute 0 enabled on compatibility-profile drivers (P0.8). The buffer stays attached.
      */
     public static int emptyVao() {
         final int prevVao = GL11.glGetInteger(34229), prevBuf = GL11.glGetInteger(34964);
@@ -58,7 +63,13 @@ public final class Gpu {
     }
 
     private static String key(String name, String v, String f, String c) {
-        return name + '|' + (v == null ? 0 : v.hashCode()) + '|' + (f == null ? 0 : f.hashCode()) + '|' + (c == null ? 0 : c.hashCode());
+        return name
+                + '|'
+                + (v == null ? 0 : v.hashCode())
+                + '|'
+                + (f == null ? 0 : f.hashCode())
+                + '|'
+                + (c == null ? 0 : c.hashCode());
     }
 
     private static void pre(String name, String v, String f, String c) {
@@ -73,19 +84,64 @@ public final class Gpu {
     public static void prelinkStep() {
         final boolean gl43 = org.lwjgl.opengl.GLContext.getCapabilities().OpenGL43;
         switch (preAt++) {
-            case 0: pre("terrain", Shaders.VERTEX, Shaders.FRAGMENT, null); break;
-            case 1: pre("terrain-solid", Shaders.VERTEX, Shaders.FRAGMENT_SOLID, null); break;
-            case 2: case 3: case 4: break;
-            case 5: if (gl43) { pre("terrain cull", null, null, Shaders.cull(true, true)); } break;
-            case 6: if (gl43) { pre("terrain cull", null, null, Shaders.cull(false, true)); } break;
-            case 7: if (gl43) { pre("terrain cull", null, null, Shaders.cull(true, false)); } break;
-            case 8: if (gl43) { pre("terrain cull", null, null, Shaders.cull(false, false)); } break;
-            case 9: if (gl43) { pre("terrain hiz", null, null, Shaders.REDUCE); } break;
-            case 10: if (gl43) { pre("terrain translucent sort", null, null, Shaders.TSORT); } break;
-            case 11: if (gl43) { pre("terrain occlusion test", Shaders.OCC_VERTEX, Shaders.OCC_FRAGMENT, null); } break;
-            case 12: if (gl43) { pre("buffer copy", null, null, Shaders.ARENA_COPY); } break;
-            case 13: if (gl43) { pre("gpu-mesher", null, null, GpuMesher.SOURCE); } break;
-            default: preAt = 99; break;
+            case 0:
+                pre("terrain", Shaders.VERTEX, Shaders.FRAGMENT, null);
+                break;
+            case 1:
+                pre("terrain-solid", Shaders.VERTEX, Shaders.FRAGMENT_SOLID, null);
+                break;
+            case 2:
+            case 3:
+            case 4:
+                break;
+            case 5:
+                if (gl43) {
+                    pre("terrain cull", null, null, Shaders.cull(true, true));
+                }
+                break;
+            case 6:
+                if (gl43) {
+                    pre("terrain cull", null, null, Shaders.cull(false, true));
+                }
+                break;
+            case 7:
+                if (gl43) {
+                    pre("terrain cull", null, null, Shaders.cull(true, false));
+                }
+                break;
+            case 8:
+                if (gl43) {
+                    pre("terrain cull", null, null, Shaders.cull(false, false));
+                }
+                break;
+            case 9:
+                if (gl43) {
+                    pre("terrain hiz", null, null, Shaders.REDUCE);
+                }
+                break;
+            case 10:
+                if (gl43) {
+                    pre("terrain translucent sort", null, null, Shaders.TSORT);
+                }
+                break;
+            case 11:
+                if (gl43) {
+                    pre("terrain occlusion test", Shaders.OCC_VERTEX, Shaders.OCC_FRAGMENT, null);
+                }
+                break;
+            case 12:
+                if (gl43) {
+                    pre("buffer copy", null, null, Shaders.ARENA_COPY);
+                }
+                break;
+            case 13:
+                if (gl43) {
+                    pre("gpu-mesher", null, null, GpuMesher.SOURCE);
+                }
+                break;
+            default:
+                preAt = 99;
+                break;
         }
     }
 
@@ -132,7 +188,8 @@ public final class Gpu {
     public static boolean error(String where) {
         final int e = GL11.glGetError();
         if (e != 0) {
-            dev.apex.Apex.LOG.warn("terrain: GL error 0x{} after {}", Integer.toHexString(e), where);
+            dev.apex.Apex.LOG.warn(
+                    "terrain: GL error 0x{} after {}", Integer.toHexString(e), where);
             return true;
         }
         return false;

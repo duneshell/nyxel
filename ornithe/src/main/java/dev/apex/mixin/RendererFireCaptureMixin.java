@@ -9,7 +9,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(EntityRenderer.class)
 public abstract class RendererFireCaptureMixin {
     @Inject(method = "renderOnFire", at = @At("HEAD"), cancellable = true)
-    private void apex$noFireInCapture(net.minecraft.entity.Entity e, double x, double y, double z, float pt, CallbackInfo ci) {
+    private void apex$noFireInCapture(
+            net.minecraft.entity.Entity e,
+            double x,
+            double y,
+            double z,
+            float pt,
+            CallbackInfo ci) {
         if (dev.apex.misc.Tableau.capturing) {
             ci.cancel();
         }

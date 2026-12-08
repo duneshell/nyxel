@@ -7,8 +7,7 @@ import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(PlayerEntity.class)
 public abstract class PlayerHolderMixin implements Tableau.Holder {
-    @Unique
-    private Object apex$tableauRec;
+    @Unique private Object apex$tableauRec;
 
     @Override
     public Object apex$tableau() {

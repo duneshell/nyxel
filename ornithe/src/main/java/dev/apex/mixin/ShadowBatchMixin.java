@@ -17,7 +17,8 @@ public abstract class ShadowBatchMixin {
     @Shadow protected float shadowSize;
 
     @Inject(method = "renderShadow", at = @At("HEAD"), cancellable = true, require = 0)
-    private void nyxel$shadow(Entity entity, double d, double e, double f, float g, float h, CallbackInfo ci) {
+    private void nyxel$shadow(
+            Entity entity, double d, double e, double f, float g, float h, CallbackInfo ci) {
         if (ShadowBatch.add(this.dispatcher, entity, this.shadowSize, d, e, f, g, h)) {
             ci.cancel();
         }

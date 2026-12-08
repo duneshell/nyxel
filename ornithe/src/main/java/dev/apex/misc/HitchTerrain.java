@@ -1,30 +1,36 @@
 package dev.apex.misc;
 
+import dev.apex.terrain.Fog;
+import dev.apex.terrain.Shaders;
+import dev.apex.terrain.Terrain;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL13C;
 import org.lwjgl.opengl.GL14C;
 import org.lwjgl.opengl.GL20C;
 import org.lwjgl.opengl.GL30C;
-import dev.apex.terrain.Fog;
-import dev.apex.terrain.Shaders;
-import dev.apex.terrain.Terrain;
-
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 
 final class HitchTerrain {
-    private HitchTerrain() {
-    }
+    private HitchTerrain() {}
 
     static final int HOLE_MAX = 16;
-    private static final int TRIANGLES = 4, DEPTH_TEST = 2929, CULL_FACE = 2884, BLEND = 3042, LEQUAL = 515;
+    private static final int TRIANGLES = 4,
+            DEPTH_TEST = 2929,
+            CULL_FACE = 2884,
+            BLEND = 3042,
+            LEQUAL = 515;
     private static final int TEXTURE0 = 33984, TEXTURE_BUFFER = 35882;
-
     private static boolean linked, broken;
 
-    private static MethodHandle h(String cls, String name, Class<?> ret, Class<?>... args) throws Exception {
-        return MethodHandles.publicLookup().findStatic(Class.forName("org.lwjgl.opengl." + cls), name, MethodType.methodType(ret, args));
+    private static MethodHandle h(String cls, String name, Class<?> ret, Class<?>... args)
+            throws Exception {
+        return MethodHandles.publicLookup()
+                .findStatic(
+                        Class.forName("org.lwjgl.opengl." + cls),
+                        name,
+                        MethodType.methodType(ret, args));
     }
 
     private static void link() throws Exception {
@@ -32,13 +38,22 @@ final class HitchTerrain {
     }
 
     private static String vertexSource() {
-        return Shaders.VERTEX.replace("out float vDist;\n", "out float vDist;\nout vec3 vRel;\n")
-                .replace("  vDist = length(eye.xyz);\n", "  vDist = length(eye.xyz);\n  vRel = pos;\n");
+        return Shaders.VERTEX
+                .replace("out float vDist;\n", "out float vDist;\nout vec3 vRel;\n")
+                .replace(
+                        "  vDist = length(eye.xyz);\n",
+                        "  vDist = length(eye.xyz);\n  vRel = pos;\n");
     }
 
     private static String fragmentSource() {
-        return Shaders.FRAGMENT.replace("in float vDist;\n", "in float vDist;\nin vec3 vRel;\nuniform vec3 uHoles[" + HOLE_MAX + "];\nuniform int uHoleCount;\n")
-                .replace("  if (c.a < uCutoff) discard;\n",
+        return Shaders.FRAGMENT
+                .replace(
+                        "in float vDist;\n",
+                        "in float vDist;\nin vec3 vRel;\nuniform vec3 uHoles["
+                                + HOLE_MAX
+                                + "];\nuniform int uHoleCount;\n")
+                .replace(
+                        "  if (c.a < uCutoff) discard;\n",
                         "  for (int i = 0; i < uHoleCount; i++) {\n"
                                 + "    vec3 d = abs(vRel - uHoles[i]);\n"
                                 + "    if (d.x < 0.501 && d.y < 0.501 && d.z < 0.501) discard;\n"
@@ -47,7 +62,17 @@ final class HitchTerrain {
     }
 
     private static int program, vao;
-    private static int uMV, uProj, uCamInt, uCamFrac, uCutoff, uFogMode, uFogColor, uFog, uOpaque, uHoleCount, uHoles;
+    private static int uMV,
+            uProj,
+            uCamInt,
+            uCamFrac,
+            uCutoff,
+            uFogMode,
+            uFogColor,
+            uFog,
+            uOpaque,
+            uHoleCount,
+            uHoles;
 
     private static int compile(int type, String src) throws Throwable {
         final int s = (int) GL20C.glCreateShader(type);
@@ -70,7 +95,8 @@ final class HitchTerrain {
         GL20C.glDeleteShader(vs);
         GL20C.glDeleteShader(fs);
         if ((int) GL20C.glGetProgrami(program, 35714) == 0) {
-            throw new IllegalStateException("hitch terrain link: " + GL20C.glGetProgramInfoLog(program));
+            throw new IllegalStateException(
+                    "hitch terrain link: " + GL20C.glGetProgramInfoLog(program));
         }
         GL20C.glUseProgram(program);
         GL20C.glUniform1i((int) GL20C.glGetUniformLocation(program, (CharSequence) "uAtlas"), 0);
@@ -151,7 +177,8 @@ final class HitchTerrain {
                 p[o + 1] = m[7] + sg * m[4 + i];
                 p[o + 2] = m[11] + sg * m[8 + i];
                 p[o + 3] = m[15] + sg * m[12 + i];
-                final float len = (float) Math.sqrt(p[o] * p[o] + p[o + 1] * p[o + 1] + p[o + 2] * p[o + 2]);
+                final float len =
+                        (float) Math.sqrt(p[o] * p[o] + p[o + 1] * p[o + 1] + p[o + 2] * p[o + 2]);
                 if (len > 0) {
                     p[o] /= len;
                     p[o + 1] /= len;
@@ -167,7 +194,9 @@ final class HitchTerrain {
         for (int i = 0; i < 6; i++) {
             final int o = i * 4;
             final float nx = p[o], ny = p[o + 1], nz = p[o + 2];
-            final float px = nx >= 0 ? x + 16 : x, py = ny >= 0 ? y + 16 : y, pz = nz >= 0 ? z + 16 : z;
+            final float px = nx >= 0 ? x + 16 : x,
+                    py = ny >= 0 ? y + 16 : y,
+                    pz = nz >= 0 ? z + 16 : z;
             if (nx * px + ny * py + nz * pz + p[o + 3] < 0) {
                 return false;
             }
@@ -177,7 +206,15 @@ final class HitchTerrain {
 
     private static int[] firsts = new int[4096], counts = new int[4096];
 
-    static boolean draw(Terrain.Snap snap, float[] mv, float[] pj, double cx, double cy, double cz, boolean sorted, long hitch) {
+    static boolean draw(
+            Terrain.Snap snap,
+            float[] mv,
+            float[] pj,
+            double cx,
+            double cy,
+            double cz,
+            boolean sorted,
+            long hitch) {
         if (snap == null || snap.n == 0 || broken) {
             return false;
         }
@@ -189,7 +226,9 @@ final class HitchTerrain {
                 build();
             }
             final float[] pl = planes(mv, pj);
-            final int ix = (int) Math.floor(cx), iy = (int) Math.floor(cy), iz = (int) Math.floor(cz);
+            final int ix = (int) Math.floor(cx),
+                    iy = (int) Math.floor(cy),
+                    iz = (int) Math.floor(cz);
             GL11C.glEnable(DEPTH_TEST);
             GL11C.glDepthFunc(LEQUAL);
             GL11C.glEnable(CULL_FACE);
@@ -254,12 +293,18 @@ final class HitchTerrain {
         }
     }
 
-    private static boolean drawLayer(Terrain.Snap snap, float[] pl, double cx, double cy, double cz, int layer) throws Throwable {
+    private static boolean drawLayer(
+            Terrain.Snap snap, float[] pl, double cx, double cy, double cz, int layer)
+            throws Throwable {
         final int[] d = snap.data;
         int n = 0;
         for (int k = 0; k < snap.n; k++) {
             final int o = k * Terrain.Snap.STRIDE;
-            if (!inside(pl, (float) (d[o] * 16 - cx), (float) (d[o + 1] * 16 - cy), (float) (d[o + 2] * 16 - cz))) {
+            if (!inside(
+                    pl,
+                    (float) (d[o] * 16 - cx),
+                    (float) (d[o + 1] * 16 - cy),
+                    (float) (d[o + 2] * 16 - cz))) {
                 continue;
             }
             final int base = d[o + 3] * 32;
@@ -278,11 +323,13 @@ final class HitchTerrain {
         if (n == 0) {
             return false;
         }
-        GL14C.glMultiDrawArrays(TRIANGLES, java.util.Arrays.copyOf(firsts, n), java.util.Arrays.copyOf(counts, n));
+        GL14C.glMultiDrawArrays(
+                TRIANGLES, java.util.Arrays.copyOf(firsts, n), java.util.Arrays.copyOf(counts, n));
         return true;
     }
 
-    private static boolean drawSorted(Terrain.Snap snap, float[] pl, double cx, double cy, double cz) throws Throwable {
+    private static boolean drawSorted(
+            Terrain.Snap snap, float[] pl, double cx, double cy, double cz) throws Throwable {
         final int[] d = snap.data;
         final long[] key = new long[snap.n];
         int m = 0;
@@ -291,7 +338,9 @@ final class HitchTerrain {
             if (d[o + 5] == 0) {
                 continue;
             }
-            final float x = (float) (d[o] * 16 - cx), y = (float) (d[o + 1] * 16 - cy), z = (float) (d[o + 2] * 16 - cz);
+            final float x = (float) (d[o] * 16 - cx),
+                    y = (float) (d[o + 1] * 16 - cy),
+                    z = (float) (d[o + 2] * 16 - cz);
             if (!inside(pl, x, y, z)) {
                 continue;
             }

@@ -14,7 +14,8 @@ public final class ThreadNice {
     private static MethodHandle setpriority;
 
     public static void start() {
-        if (started || !System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("linux")) {
+        if (started
+                || !System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("linux")) {
             return;
         }
         started = true;
@@ -25,12 +26,20 @@ public final class ThreadNice {
     }
 
     private static int niceFor(String comm) {
-        if (comm.startsWith("FastProf-TraceW") || comm.startsWith("FastProf-JfrSum") || comm.startsWith("JFR ")
-                || comm.startsWith("Nyxel-JitWarm") || comm.startsWith("Nyxel-JoinProb") || comm.startsWith("Nyxel-Nice") || comm.startsWith("Apex-CompactRep")) {
+        if (comm.startsWith("FastProf-TraceW")
+                || comm.startsWith("FastProf-JfrSum")
+                || comm.startsWith("JFR ")
+                || comm.startsWith("Nyxel-JitWarm")
+                || comm.startsWith("Nyxel-JoinProb")
+                || comm.startsWith("Nyxel-Nice")
+                || comm.startsWith("Apex-CompactRep")) {
             return 19;
         }
-        if (comm.startsWith("Apex-ClassPrelo") || comm.startsWith("OneConfig Class") || comm.startsWith("Apex-Predecode")
-                || comm.startsWith("Apex-Warmup") || comm.startsWith("DefaultDispatcher")) {
+        if (comm.startsWith("Apex-ClassPrelo")
+                || comm.startsWith("OneConfig Class")
+                || comm.startsWith("Apex-Predecode")
+                || comm.startsWith("Apex-Warmup")
+                || comm.startsWith("DefaultDispatcher")) {
             return 15;
         }
         if (comm.startsWith("Nyxel-Voxel")) {
@@ -50,7 +59,9 @@ public final class ThreadNice {
             final Class<?> optC = Class.forName("java.lang.foreign.Linker$Option");
             final Object linker = linkerC.getMethod("nativeLinker").invoke(null);
             final Object lookup = linkerC.getMethod("defaultLookup").invoke(linker);
-            final java.util.Optional<?> sym = (java.util.Optional<?>) lookupC.getMethod("find", String.class).invoke(lookup, "setpriority");
+            final java.util.Optional<?> sym =
+                    (java.util.Optional<?>)
+                            lookupC.getMethod("find", String.class).invoke(lookup, "setpriority");
             if (!sym.isPresent()) {
                 return false;
             }
@@ -59,9 +70,13 @@ public final class ThreadNice {
             for (int i = 0; i < 3; i++) {
                 java.lang.reflect.Array.set(layouts, i, jInt);
             }
-            final Object desc = descC.getMethod("of", layoutC, layouts.getClass()).invoke(null, jInt, layouts);
+            final Object desc =
+                    descC.getMethod("of", layoutC, layouts.getClass()).invoke(null, jInt, layouts);
             final Object noOpts = java.lang.reflect.Array.newInstance(optC, 0);
-            setpriority = (MethodHandle) linkerC.getMethod("downcallHandle", segC, descC, noOpts.getClass()).invoke(linker, sym.get(), desc, noOpts);
+            setpriority =
+                    (MethodHandle)
+                            linkerC.getMethod("downcallHandle", segC, descC, noOpts.getClass())
+                                    .invoke(linker, sym.get(), desc, noOpts);
             return true;
         } catch (Throwable t) {
             return false;
@@ -96,7 +111,11 @@ public final class ThreadNice {
             }
             final String comm;
             try {
-                comm = new String(Files.readAllBytes(new File(d, "comm").toPath()), StandardCharsets.UTF_8).trim();
+                comm =
+                        new String(
+                                        Files.readAllBytes(new File(d, "comm").toPath()),
+                                        StandardCharsets.UTF_8)
+                                .trim();
             } catch (Throwable gone) {
                 continue;
             }

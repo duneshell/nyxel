@@ -1,6 +1,5 @@
 package dev.apex.mixin;
 
-import dev.apex.ApexConfig;
 import dev.apex.misc.SoundAsync;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -14,15 +13,34 @@ public abstract class SoundListenerAsyncMixin {
     public abstract void setListenerPosition(float x, float y, float z);
 
     @Shadow
-    public abstract void setListenerOrientation(float lx, float ly, float lz, float ux, float uy, float uz);
+    public abstract void setListenerOrientation(
+            float lx, float ly, float lz, float ux, float uy, float uz);
 
     @Shadow
-    public abstract void newSource(boolean priority, String name, java.net.URL url, String id, boolean loop, float x,
-                                   float y, float z, int att, float rolloff);
+    public abstract void newSource(
+            boolean priority,
+            String name,
+            java.net.URL url,
+            String id,
+            boolean loop,
+            float x,
+            float y,
+            float z,
+            int att,
+            float rolloff);
 
     @Shadow
-    public abstract void newStreamingSource(boolean priority, String name, java.net.URL url, String id, boolean loop,
-                                            float x, float y, float z, int att, float rolloff);
+    public abstract void newStreamingSource(
+            boolean priority,
+            String name,
+            java.net.URL url,
+            String id,
+            boolean loop,
+            float x,
+            float y,
+            float z,
+            int att,
+            float rolloff);
 
     @Shadow
     public abstract void setPitch(String name, float v);
@@ -45,27 +63,61 @@ public abstract class SoundListenerAsyncMixin {
     @Shadow
     public abstract void removeSource(String name);
 
-    @Inject(method = "newSource(ZLjava/lang/String;Ljava/net/URL;Ljava/lang/String;ZFFFIF)V", at = @At("HEAD"),
-            cancellable = true, remap = false, require = 0)
-    private void apex$newSource(boolean p, String n, java.net.URL u, String i, boolean l, float x, float y, float z,
-                                int a, float r, CallbackInfo ci) {
+    @Inject(
+            method = "newSource(ZLjava/lang/String;Ljava/net/URL;Ljava/lang/String;ZFFFIF)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            remap = false,
+            require = 0)
+    private void apex$newSource(
+            boolean p,
+            String n,
+            java.net.URL u,
+            String i,
+            boolean l,
+            float x,
+            float y,
+            float z,
+            int a,
+            float r,
+            CallbackInfo ci) {
         if (!SoundAsync.isWorker()) {
             SoundAsync.command(() -> this.newSource(p, n, u, i, l, x, y, z, a, r));
             ci.cancel();
         }
     }
 
-    @Inject(method = "newStreamingSource(ZLjava/lang/String;Ljava/net/URL;Ljava/lang/String;ZFFFIF)V", at = @At("HEAD"),
-            cancellable = true, remap = false, require = 0)
-    private void apex$newStream(boolean p, String n, java.net.URL u, String i, boolean l, float x, float y, float z,
-                                int a, float r, CallbackInfo ci) {
+    @Inject(
+            method =
+                    "newStreamingSource(ZLjava/lang/String;Ljava/net/URL;Ljava/lang/String;ZFFFIF)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            remap = false,
+            require = 0)
+    private void apex$newStream(
+            boolean p,
+            String n,
+            java.net.URL u,
+            String i,
+            boolean l,
+            float x,
+            float y,
+            float z,
+            int a,
+            float r,
+            CallbackInfo ci) {
         if (!SoundAsync.isWorker()) {
             SoundAsync.command(() -> this.newStreamingSource(p, n, u, i, l, x, y, z, a, r));
             ci.cancel();
         }
     }
 
-    @Inject(method = "setPitch(Ljava/lang/String;F)V", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
+    @Inject(
+            method = "setPitch(Ljava/lang/String;F)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            remap = false,
+            require = 0)
     private void apex$pitch(String n, float v, CallbackInfo ci) {
         if (!SoundAsync.isWorker()) {
             SoundAsync.command(() -> this.setPitch(n, v));
@@ -73,7 +125,12 @@ public abstract class SoundListenerAsyncMixin {
         }
     }
 
-    @Inject(method = "setVolume(Ljava/lang/String;F)V", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
+    @Inject(
+            method = "setVolume(Ljava/lang/String;F)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            remap = false,
+            require = 0)
     private void apex$volume(String n, float v, CallbackInfo ci) {
         if (!SoundAsync.isWorker()) {
             SoundAsync.command(() -> this.setVolume(n, v));
@@ -81,7 +138,11 @@ public abstract class SoundListenerAsyncMixin {
         }
     }
 
-    @Inject(method = "setPosition(Ljava/lang/String;FFF)V", at = @At("HEAD"), cancellable = true, remap = false,
+    @Inject(
+            method = "setPosition(Ljava/lang/String;FFF)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            remap = false,
             require = 0)
     private void apex$position(String n, float x, float y, float z, CallbackInfo ci) {
         if (!SoundAsync.isWorker()) {
@@ -90,7 +151,12 @@ public abstract class SoundListenerAsyncMixin {
         }
     }
 
-    @Inject(method = "play(Ljava/lang/String;)V", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
+    @Inject(
+            method = "play(Ljava/lang/String;)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            remap = false,
+            require = 0)
     private void apex$play(String n, CallbackInfo ci) {
         if (!SoundAsync.isWorker()) {
             SoundAsync.command(() -> this.play(n));
@@ -98,7 +164,12 @@ public abstract class SoundListenerAsyncMixin {
         }
     }
 
-    @Inject(method = "pause(Ljava/lang/String;)V", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
+    @Inject(
+            method = "pause(Ljava/lang/String;)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            remap = false,
+            require = 0)
     private void apex$pause(String n, CallbackInfo ci) {
         if (!SoundAsync.isWorker()) {
             SoundAsync.command(() -> this.pause(n));
@@ -106,7 +177,12 @@ public abstract class SoundListenerAsyncMixin {
         }
     }
 
-    @Inject(method = "stop(Ljava/lang/String;)V", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
+    @Inject(
+            method = "stop(Ljava/lang/String;)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            remap = false,
+            require = 0)
     private void apex$stop(String n, CallbackInfo ci) {
         if (!SoundAsync.isWorker()) {
             SoundAsync.command(() -> this.stop(n));
@@ -114,7 +190,11 @@ public abstract class SoundListenerAsyncMixin {
         }
     }
 
-    @Inject(method = "removeSource(Ljava/lang/String;)V", at = @At("HEAD"), cancellable = true, remap = false,
+    @Inject(
+            method = "removeSource(Ljava/lang/String;)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            remap = false,
             require = 0)
     private void apex$remove(String n, CallbackInfo ci) {
         if (!SoundAsync.isWorker()) {
@@ -123,7 +203,12 @@ public abstract class SoundListenerAsyncMixin {
         }
     }
 
-    @Inject(method = "setListenerPosition(FFF)V", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
+    @Inject(
+            method = "setListenerPosition(FFF)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            remap = false,
+            require = 0)
     private void apex$pos(float x, float y, float z, CallbackInfo ci) {
         if (SoundAsync.isWorker()) {
             return;
@@ -132,8 +217,14 @@ public abstract class SoundListenerAsyncMixin {
         ci.cancel();
     }
 
-    @Inject(method = "setListenerOrientation(FFFFFF)V", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
-    private void apex$ori(float lx, float ly, float lz, float ux, float uy, float uz, CallbackInfo ci) {
+    @Inject(
+            method = "setListenerOrientation(FFFFFF)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            remap = false,
+            require = 0)
+    private void apex$ori(
+            float lx, float ly, float lz, float ux, float uy, float uz, CallbackInfo ci) {
         if (SoundAsync.isWorker()) {
             return;
         }

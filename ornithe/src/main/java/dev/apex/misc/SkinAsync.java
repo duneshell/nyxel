@@ -7,31 +7,39 @@ import java.util.concurrent.Executors;
 public final class SkinAsync {
     private SkinAsync() {}
 
-    private static final ExecutorService WORK = Executors.newSingleThreadExecutor(r -> {
-        final Thread t = new Thread(r, "Nyxel-SkinDecode");
-        t.setDaemon(true);
-        t.setPriority(Thread.NORM_PRIORITY - 1);
-        return t;
-    });
-    private static final ConcurrentLinkedQueue<Runnable> DONE = new ConcurrentLinkedQueue<Runnable>();
-
-    public static <T> void submit(final java.util.concurrent.Callable<T> job, final java.util.function.Consumer<T> apply, final Runnable onFail) {
-        WORK.execute(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    final T v = job.call();
-                    DONE.add(new Runnable() {
-                        @Override
-                        public void run() {
-                            apply.accept(v);
-                        }
+    private static final ExecutorService WORK =
+            Executors.newSingleThreadExecutor(
+                    r -> {
+                        final Thread t = new Thread(r, "Nyxel-SkinDecode");
+                        t.setDaemon(true);
+                        t.setPriority(Thread.NORM_PRIORITY - 1);
+                        return t;
                     });
-                } catch (Throwable t) {
-                    DONE.add(onFail);
-                }
-            }
-        });
+    private static final ConcurrentLinkedQueue<Runnable> DONE =
+            new ConcurrentLinkedQueue<Runnable>();
+
+    public static <T> void submit(
+            final java.util.concurrent.Callable<T> job,
+            final java.util.function.Consumer<T> apply,
+            final Runnable onFail) {
+        WORK.execute(
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            final T v = job.call();
+                            DONE.add(
+                                    new Runnable() {
+                                        @Override
+                                        public void run() {
+                                            apply.accept(v);
+                                        }
+                                    });
+                        } catch (Throwable t) {
+                            DONE.add(onFail);
+                        }
+                    }
+                });
     }
 
     public static void drain() {

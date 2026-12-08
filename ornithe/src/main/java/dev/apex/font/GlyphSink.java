@@ -10,7 +10,20 @@ public final class GlyphSink {
     public int rn;
     public boolean obf;
 
-    public void glyph(Identifier t, float x, float y, float skew, float w, float u0, float v0, float u1, float v1, float r, float g, float b, float a) {
+    public void glyph(
+            Identifier t,
+            float x,
+            float y,
+            float skew,
+            float w,
+            float u0,
+            float v0,
+            float u1,
+            float v1,
+            float r,
+            float g,
+            float b,
+            float a) {
         if (n * 12 + 12 > data.length) {
             data = java.util.Arrays.copyOf(data, data.length * 2);
             tex = java.util.Arrays.copyOf(tex, tex.length * 2);

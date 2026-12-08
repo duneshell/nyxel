@@ -1,17 +1,16 @@
 package dev.apex.misc;
 
-import org.lwjgl.opengl.GL11C;
-import org.lwjgl.opengl.GL20C;
-import org.lwjgl.opengl.GL30C;
-import org.lwjgl.opengl.GL43C;
 import dev.apex.Apex;
-
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.locks.LockSupport;
+import org.lwjgl.opengl.GL11C;
+import org.lwjgl.opengl.GL20C;
+import org.lwjgl.opengl.GL30C;
+import org.lwjgl.opengl.GL43C;
 
 public final class GpuClock {
     private GpuClock() {}
@@ -19,13 +18,19 @@ public final class GpuClock {
     private static volatile boolean stop;
     private static volatile Thread thread;
 
-    private static final String CS = "#version 430\nlayout(local_size_x=64) in;\nlayout(std430,binding=0) buffer B { float o[]; };\nuniform int n;\n"
-            + "void main(){ float a=float(gl_GlobalInvocationID.x)*0.001; for(int i=0;i<n;i++){ a=fract(a*1.0001+0.37); }\n"
-            + "o[gl_GlobalInvocationID.x]=a; }\n";
+    private static final String CS =
+            "#version 430\nlayout(local_size_x=64) in;\nlayout(std430,binding=0) buffer B { float o[]; };\nuniform int n;\n"
+                    + "void main(){ float a=float(gl_GlobalInvocationID.x)*0.001; for(int i=0;i<n;i++){ a=fract(a*1.0001+0.37); }\n"
+                    + "o[gl_GlobalInvocationID.x]=a; }\n";
     private static final int GROUPS = 2048;
 
-    private static MethodHandle h(String cls, String name, Class<?> ret, Class<?>... args) throws Exception {
-        return MethodHandles.publicLookup().findStatic(Class.forName("org.lwjgl.opengl." + cls), name, MethodType.methodType(ret, args));
+    private static MethodHandle h(String cls, String name, Class<?> ret, Class<?>... args)
+            throws Exception {
+        return MethodHandles.publicLookup()
+                .findStatic(
+                        Class.forName("org.lwjgl.opengl." + cls),
+                        name,
+                        MethodType.methodType(ret, args));
     }
 
     public static void start(Runnable[] ctx) {
@@ -68,13 +73,16 @@ public final class GpuClock {
                 }
                 final Path d = p.resolve("device");
                 try {
-                    if (!Files.readString(d.resolve("vendor")).trim().equals("0x1002") || !Files.isReadable(d.resolve("gpu_busy_percent"))) {
+                    if (!Files.readString(d.resolve("vendor")).trim().equals("0x1002")
+                            || !Files.isReadable(d.resolve("gpu_busy_percent"))) {
                         continue;
                     }
                     Long.parseLong(Files.readString(d.resolve("gpu_busy_percent")).trim());
                     long mem = 0;
                     try {
-                        mem = Long.parseLong(Files.readString(d.resolve("mem_info_vram_total")).trim());
+                        mem =
+                                Long.parseLong(
+                                        Files.readString(d.resolve("mem_info_vram_total")).trim());
                     } catch (Exception ignored) {
                     }
                     if (mem > bestMem) {
@@ -127,20 +135,37 @@ public final class GpuClock {
             final int sh = (int) h("GL20C", "glCreateShader", int.class, int.class).invoke(0x91B9);
             h("GL20C", "glShaderSource", void.class, int.class, CharSequence.class).invoke(sh, CS);
             h("GL20C", "glCompileShader", void.class, int.class).invoke(sh);
-            if ((int) h("GL20C", "glGetShaderi", int.class, int.class, int.class).invoke(sh, 0x8B81) == 0) {
-                Apex.LOG.warn("GpuClock: shader failed: {}", (String) h("GL20C", "glGetShaderInfoLog", String.class, int.class).invoke(sh));
+            if ((int) h("GL20C", "glGetShaderi", int.class, int.class, int.class).invoke(sh, 0x8B81)
+                    == 0) {
+                Apex.LOG.warn(
+                        "GpuClock: shader failed: {}",
+                        (String)
+                                h("GL20C", "glGetShaderInfoLog", String.class, int.class)
+                                        .invoke(sh));
                 return;
             }
             final int prog = (int) h("GL20C", "glCreateProgram", int.class).invoke();
             h("GL20C", "glAttachShader", void.class, int.class, int.class).invoke(prog, sh);
             h("GL20C", "glLinkProgram", void.class, int.class).invoke(prog);
-            if ((int) h("GL20C", "glGetProgrami", int.class, int.class, int.class).invoke(prog, 0x8B82) == 0) {
+            if ((int)
+                            h("GL20C", "glGetProgrami", int.class, int.class, int.class)
+                                    .invoke(prog, 0x8B82)
+                    == 0) {
                 Apex.LOG.warn("GpuClock: program failed");
                 return;
             }
             final int buf = (int) h("GL45C", "glCreateBuffers", int.class).invoke();
-            h("GL45C", "glNamedBufferStorage", void.class, int.class, long.class, int.class).invoke(buf, (long) GROUPS * 64 * 4, 0);
-            final int loc = (int) h("GL20C", "glGetUniformLocation", int.class, int.class, CharSequence.class).invoke(prog, "n");
+            h("GL45C", "glNamedBufferStorage", void.class, int.class, long.class, int.class)
+                    .invoke(buf, (long) GROUPS * 64 * 4, 0);
+            final int loc =
+                    (int)
+                            h(
+                                            "GL20C",
+                                            "glGetUniformLocation",
+                                            int.class,
+                                            int.class,
+                                            CharSequence.class)
+                                    .invoke(prog, "n");
             GL20C.glUseProgram(prog);
             GL30C.glBindBufferBase(0x90D2, 0, buf);
 
@@ -167,7 +192,10 @@ public final class GpuClock {
                             coolUntil = now + 4_000_000_000L;
                         }
                         final int target = boost ? 95 : 30;
-                        duty = b < target ? Math.min(1.0, duty + 0.05 + (target - b) / 400.0) : Math.max(0.0, duty - 0.03);
+                        duty =
+                                b < target
+                                        ? Math.min(1.0, duty + 0.05 + (target - b) / 400.0)
+                                        : Math.max(0.0, duty - 0.03);
                     }
                 }
                 if (duty < 0.02) {
@@ -180,7 +208,13 @@ public final class GpuClock {
                 GL11C.glFinish();
                 final long took = System.nanoTime() - t0;
                 final double ratio = 100_000.0 / Math.max(20_000L, took);
-                iters = (int) Math.max(8, Math.min(2_000_000, iters * Math.max(0.5, Math.min(2.0, ratio))));
+                iters =
+                        (int)
+                                Math.max(
+                                        8,
+                                        Math.min(
+                                                2_000_000,
+                                                iters * Math.max(0.5, Math.min(2.0, ratio))));
                 if (duty < 1.0) {
                     LockSupport.parkNanos((long) (took * (1.0 - duty) / duty));
                 }

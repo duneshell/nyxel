@@ -11,16 +11,25 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public abstract class BobberQuadMixin {
     private static int[] apex$mesh;
 
-    @Redirect(method = "render(Lnet/minecraft/entity/FishingBobberEntity;DDDFF)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/vertex/Tessellator;end()V", ordinal = 0), require = 0)
+    @Redirect(
+            method = "render(Lnet/minecraft/entity/FishingBobberEntity;DDDFF)V",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Lcom/mojang/blaze3d/vertex/Tessellator;end()V",
+                            ordinal = 0),
+            require = 0)
     private void apex$legion(Tessellator t) {
         if (Legion.on()) {
             if (apex$mesh == null) {
-                apex$mesh = Legion.quadMesh(new float[] {
-                    -0.5F, -0.5F, 0, 0.0625F, 0.1875F, 0, 1, 0,
-                    0.5F, -0.5F, 0, 0.125F, 0.1875F, 0, 1, 0,
-                    0.5F, 0.5F, 0, 0.125F, 0.125F, 0, 1, 0,
-                    -0.5F, 0.5F, 0, 0.0625F, 0.125F, 0, 1, 0});
+                apex$mesh =
+                        Legion.quadMesh(
+                                new float[] {
+                                    -0.5F, -0.5F, 0, 0.0625F, 0.1875F, 0, 1, 0,
+                                    0.5F, -0.5F, 0, 0.125F, 0.1875F, 0, 1, 0,
+                                    0.5F, 0.5F, 0, 0.125F, 0.125F, 0, 1, 0,
+                                    -0.5F, 0.5F, 0, 0.0625F, 0.125F, 0, 1, 0
+                                });
             }
             if (Legion.meshQueue(apex$mesh, -1)) {
                 t.getBuilder().end();
@@ -30,8 +39,14 @@ public abstract class BobberQuadMixin {
         t.end();
     }
 
-    @Redirect(method = "render(Lnet/minecraft/entity/FishingBobberEntity;DDDFF)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/vertex/Tessellator;end()V", ordinal = 1), require = 0)
+    @Redirect(
+            method = "render(Lnet/minecraft/entity/FishingBobberEntity;DDDFF)V",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Lcom/mojang/blaze3d/vertex/Tessellator;end()V",
+                            ordinal = 1),
+            require = 0)
     private void apex$line(Tessellator t) {
         if (Legion.on() && Legion.dynamicLines(t.getBuilder())) {
             t.getBuilder().end();

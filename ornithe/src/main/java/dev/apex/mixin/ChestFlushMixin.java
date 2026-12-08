@@ -17,8 +17,14 @@ public abstract class ChestFlushMixin {
         dev.apex.misc.Legion.begin();
     }
 
-    @Inject(method = "renderEntities", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/render/world/WorldRenderer;setupMiningProgressState()V"), require = 0)
+    @Inject(
+            method = "renderEntities",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/client/render/world/WorldRenderer;setupMiningProgressState()V"),
+            require = 0)
     private void apex$chestFlush(CallbackInfo ci) {
         ChestBatch.flush();
         dev.apex.misc.BeBatch.flush();

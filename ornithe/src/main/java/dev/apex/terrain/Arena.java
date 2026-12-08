@@ -1,20 +1,21 @@
 package dev.apex.terrain;
 
+import dev.apex.gl.FrameFence;
+import java.nio.ByteBuffer;
+import java.nio.IntBuffer;
+import java.util.ArrayList;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL31;
 
-import dev.apex.gl.FrameFence;
-
-import java.nio.ByteBuffer;
-import java.nio.IntBuffer;
-import java.util.ArrayList;
-
 final class Arena {
     static final int PAGE_QUADS = 32, QUAD_BYTES = 64, PAGE_BYTES = PAGE_QUADS * QUAD_BYTES;
     static final int LIMBO_FRAMES = 4;
-    private static final int RGBA32UI = 36208, RGBA32I = 36226, COPY_READ = 36662, COPY_WRITE = 36663;
+    private static final int RGBA32UI = 36208,
+            RGBA32I = 36226,
+            COPY_READ = 36662,
+            COPY_WRITE = 36663;
 
     int quads;
     int vertBuf, vertTex, pageBuf, pageTex;
@@ -27,7 +28,8 @@ final class Arena {
     private boolean exhausted;
     private final Staging staging = Staging.supported() ? new Staging() : null;
     private final ArrayList<long[]> retired = new ArrayList<>();
-    private final java.util.concurrent.atomic.AtomicInteger pins = new java.util.concurrent.atomic.AtomicInteger();
+    private final java.util.concurrent.atomic.AtomicInteger pins =
+            new java.util.concurrent.atomic.AtomicInteger();
 
     void pin() {
         pins.incrementAndGet();
@@ -36,6 +38,7 @@ final class Arena {
     void unpin() {
         pins.decrementAndGet();
     }
+
     private int frameNo;
 
     Arena(long initialBytes, long maxBytes) {
@@ -107,16 +110,28 @@ final class Arena {
     }
 
     void release(int page, int count) {
-        pool.hold(page, (count + PAGE_QUADS - 1) / PAGE_QUADS, frameNo, FrameFence.on() ? FrameFence.mark() : 0L);
+        pool.hold(
+                page,
+                (count + PAGE_QUADS - 1) / PAGE_QUADS,
+                frameNo,
+                FrameFence.on() ? FrameFence.mark() : 0L);
     }
 
     void discard(int page, int count) {
         pool.drop(page, (count + PAGE_QUADS - 1) / PAGE_QUADS);
     }
 
-    /** Gives back a page whose {@link #write} succeeded: its copy may still be queued, so it is held, not freed. */
+    /**
+     * Gives back a page whose {@link #write} succeeded: its copy may still be queued, so it is
+     * held, not freed.
+     */
     void abandonWritten(int page, int count) {
-        pool.abandon(page, (count + PAGE_QUADS - 1) / PAGE_QUADS, true, frameNo, FrameFence.on() ? FrameFence.mark() : 0L);
+        pool.abandon(
+                page,
+                (count + PAGE_QUADS - 1) / PAGE_QUADS,
+                true,
+                frameNo,
+                FrameFence.on() ? FrameFence.mark() : 0L);
     }
 
     int[] fragmentation(int[] out) {
@@ -143,16 +158,27 @@ final class Arena {
         }
         if (GpuCopy.available()) {
             flushCopies();
-            queue(0, vertBuf, page * (PAGE_BYTES / 4), at * (PAGE_BYTES / 4), need * (PAGE_BYTES / 4));
+            queue(
+                    0,
+                    vertBuf,
+                    page * (PAGE_BYTES / 4),
+                    at * (PAGE_BYTES / 4),
+                    need * (PAGE_BYTES / 4));
             queue(1, pageBuf, page * 4, at * 4, need * 4);
             flushCopies();
         } else {
             GL15.glBindBuffer(COPY_READ, vertBuf);
             GL15.glBindBuffer(COPY_WRITE, vertBuf);
-            dev.apex.gl.Brk.copyBuffer(COPY_READ, COPY_WRITE, (long) page * PAGE_BYTES, (long) at * PAGE_BYTES, (long) need * PAGE_BYTES);
+            dev.apex.gl.Brk.copyBuffer(
+                    COPY_READ,
+                    COPY_WRITE,
+                    (long) page * PAGE_BYTES,
+                    (long) at * PAGE_BYTES,
+                    (long) need * PAGE_BYTES);
             GL15.glBindBuffer(COPY_READ, pageBuf);
             GL15.glBindBuffer(COPY_WRITE, pageBuf);
-            dev.apex.gl.Brk.copyBuffer(COPY_READ, COPY_WRITE, (long) page * 16, (long) at * 16, (long) need * 16);
+            dev.apex.gl.Brk.copyBuffer(
+                    COPY_READ, COPY_WRITE, (long) page * 16, (long) at * 16, (long) need * 16);
             GL15.glBindBuffer(COPY_READ, 0);
             GL15.glBindBuffer(COPY_WRITE, 0);
         }
@@ -170,7 +196,9 @@ final class Arena {
         if (target <= bytes()) {
             if (!exhausted) {
                 exhausted = true;
-                dev.apex.Apex.LOG.warn("terrain: mesh buffer is full at {} MB; some sections will not be drawn", bytes() >> 20);
+                dev.apex.Apex.LOG.warn(
+                        "terrain: mesh buffer is full at {} MB; some sections will not be drawn",
+                        bytes() >> 20);
             }
             return false;
         }
@@ -190,7 +218,15 @@ final class Arena {
         dev.apex.gl.Brk.copyBuffer(36662, 36663, 0L, 0L, (long) pages * 16L);
         GL15.glBindBuffer(36662, 0);
         GL15.glBindBuffer(36663, 0);
-        retired.add(new long[] {vertBuf, pageBuf, vertTex, pageTex, frameNo, FrameFence.on() ? FrameFence.mark() : 0L});
+        retired.add(
+                new long[] {
+                    vertBuf,
+                    pageBuf,
+                    vertTex,
+                    pageTex,
+                    frameNo,
+                    FrameFence.on() ? FrameFence.mark() : 0L
+                });
         vertBuf = nv;
         pageBuf = np;
         vertTex = GL11.glGenTextures();
@@ -216,7 +252,10 @@ final class Arena {
             }
             r = Staging.OFF;
         } else {
-            r = staging == null ? Staging.OFF : staging.put(vertBuf, (long) page * PAGE_BYTES, words, 0, n);
+            r =
+                    staging == null
+                            ? Staging.OFF
+                            : staging.put(vertBuf, (long) page * PAGE_BYTES, words, 0, n);
         }
         if (r == Staging.FULL) {
             return false;
@@ -289,7 +328,7 @@ final class Arena {
         jobsN = 0;
         try {
             for (int kind = 0; kind < 2; kind++) {
-                for (;;) {
+                for (; ; ) {
                     int src = 0;
                     for (int i = 0; i < n; i++) {
                         if (jobs[i * 5] == kind && jobs[i * 5 + 4] > 0) {
@@ -317,7 +356,9 @@ final class Arena {
             dev.apex.gl.Brk.barrier(0x1 | 0x8 | 0x20 | 0x200 | 0x2000);
         } catch (Throwable t) {
             GpuCopy.off();
-            dev.apex.Apex.LOG.warn("terrain: arena copy by compute failed ({}); buffer copies from now on", t.toString());
+            dev.apex.Apex.LOG.warn(
+                    "terrain: arena copy by compute failed ({}); buffer copies from now on",
+                    t.toString());
         }
     }
 

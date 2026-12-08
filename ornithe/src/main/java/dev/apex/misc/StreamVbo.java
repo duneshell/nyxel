@@ -1,9 +1,8 @@
 package dev.apex.misc;
 
-import org.lwjgl.opengl.GL15;
-
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
+import org.lwjgl.opengl.GL15;
 
 public final class StreamVbo {
     private StreamVbo() {}

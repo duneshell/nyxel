@@ -40,9 +40,14 @@ class SafeDrawTest {
     @Test
     void clearRunsEvenIfEndThrows() {
         final boolean[] cleared = {false};
-        assertThrows(IllegalStateException.class, () -> SafeDraw.abort(() -> {
-            throw new IllegalStateException();
-        }, () -> cleared[0] = true));
+        assertThrows(
+                IllegalStateException.class,
+                () ->
+                        SafeDraw.abort(
+                                () -> {
+                                    throw new IllegalStateException();
+                                },
+                                () -> cleared[0] = true));
         assertFalse(!cleared[0]);
     }
 }

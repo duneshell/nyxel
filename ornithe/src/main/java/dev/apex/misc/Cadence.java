@@ -125,7 +125,10 @@ public final class Cadence {
         double target = refBase * (1.0 + POOL_FRAC * scale);
         final double predicted = refBase + Math.max(0.0, baseMs - refBase) * 0.7;
         deadlineNs = (long) (Math.max(target, ref) * 1.0e6 * 1.1) + 300_000L;
-        poolNs = Math.max(150_000L, Math.min(6_000_000L, (long) ((target - predicted) * 1.0e6) - debtNs));
+        poolNs =
+                Math.max(
+                        150_000L,
+                        Math.min(6_000_000L, (long) ((target - predicted) * 1.0e6) - debtNs));
         usedNs = 0L;
         frameStart = now;
         lateThis = false;

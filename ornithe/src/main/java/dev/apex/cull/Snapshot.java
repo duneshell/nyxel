@@ -1,7 +1,7 @@
 package dev.apex.cull;
 
-import net.minecraft.entity.Entity;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.entity.Entity;
 
 final class Snapshot {
     Entity[] ents = new Entity[256];

@@ -19,7 +19,8 @@ public final class Quiet {
         flags = 0;
         final net.minecraft.client.entity.particle.ParticleManager pm = mc.particleManager;
         if (pm != null) {
-            final dev.apex.mixin.ParticleListAccessor a = (dev.apex.mixin.ParticleListAccessor) (Object) pm;
+            final dev.apex.mixin.ParticleListAccessor a =
+                    (dev.apex.mixin.ParticleListAccessor) (Object) pm;
             boolean any = !a.apex$emitters().isEmpty();
             for (int i = 0; !any && i < 4; i++) {
                 final java.util.List<?>[] r = a.apex$particles()[i];
@@ -33,7 +34,12 @@ public final class Quiet {
         }
         final net.minecraft.client.entity.living.player.ClientPlayerEntity p = mc.player;
         if (p != null) {
-            if (p.handSwinging || p.handSwingProgress != 0.0F || p.lastHandSwingProgress != 0.0F || p.isUsingItem() || p.hurtTime != 0 || p.fishingBobber != null) {
+            if (p.handSwinging
+                    || p.handSwingProgress != 0.0F
+                    || p.lastHandSwingProgress != 0.0F
+                    || p.isUsingItem()
+                    || p.hurtTime != 0
+                    || p.fishingBobber != null) {
                 f |= 1 << 6;
             }
             final int slot = p.inventory.selectedSlot;

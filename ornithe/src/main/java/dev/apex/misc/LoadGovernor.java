@@ -1,6 +1,5 @@
 package dev.apex.misc;
 
-import dev.apex.Apex;
 import dev.apex.ApexConfig;
 
 public final class LoadGovernor {
@@ -27,7 +26,8 @@ public final class LoadGovernor {
             return;
         }
         ema += (ms - ema) * 0.06;
-        final int want = ema >= ApexConfig.loadLevel2Ms ? 2 : ema >= ApexConfig.loadLevel1Ms ? 1 : 0;
+        final int want =
+                ema >= ApexConfig.loadLevel2Ms ? 2 : ema >= ApexConfig.loadLevel1Ms ? 1 : 0;
         if (want == level) {
             return;
         }
@@ -39,6 +39,8 @@ public final class LoadGovernor {
     }
 
     public static int particleDistance(int configured) {
-        return level == 0 ? configured : level == 1 ? Math.min(configured, 36) : Math.min(configured, 24);
+        return level == 0
+                ? configured
+                : level == 1 ? Math.min(configured, 36) : Math.min(configured, 24);
     }
 }

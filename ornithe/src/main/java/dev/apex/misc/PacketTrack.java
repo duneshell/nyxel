@@ -42,7 +42,8 @@ public final class PacketTrack {
         }
         for (Object o : entries) {
             if (o instanceof net.minecraft.entity.data.DataTracker.Entry) {
-                final net.minecraft.entity.data.DataTracker.Entry e = (net.minecraft.entity.data.DataTracker.Entry) o;
+                final net.minecraft.entity.data.DataTracker.Entry e =
+                        (net.minecraft.entity.data.DataTracker.Entry) o;
                 if (e.getAttribute() == 0 && e.getValue() instanceof Byte) {
                     final Track t = TRACKS.computeIfAbsent(id, k -> new Track());
                     if (onNetwork()) {
@@ -111,7 +112,8 @@ public final class PacketTrack {
         }
     }
 
-    static final java.util.concurrent.ConcurrentLinkedQueue<Object[]> CHAT = new java.util.concurrent.ConcurrentLinkedQueue<>();
+    static final java.util.concurrent.ConcurrentLinkedQueue<Object[]> CHAT =
+            new java.util.concurrent.ConcurrentLinkedQueue<>();
     static volatile String actionBar;
     static volatile long actionBarAt;
     static volatile String title, subtitle;

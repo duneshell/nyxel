@@ -1,20 +1,36 @@
 package dev.apex.misc;
 
 import dev.apex.Apex;
-import net.minecraft.client.Minecraft;
-
 import java.util.ArrayDeque;
 import java.util.Random;
+import net.minecraft.client.Minecraft;
 
 /**
- * {@code /nyxelscene crowd [n] | particles | clear}: builds the same test scene every time (fixed seed) by sending {@code /summon} and
- * {@code /particle} commands a few per frame; needs cheats. Nothing is queued while idle: one emptiness test per frame.
+ * {@code /nyxelscene crowd [n] | particles | clear}: builds the same test scene every time (fixed
+ * seed) by sending {@code /summon} and {@code /particle} commands a few per frame; needs cheats.
+ * Nothing is queued while idle: one emptiness test per frame.
  */
 public final class Scene {
     private Scene() {}
 
-    private static final String[] MOBS = {"Villager", "Sheep", "Cow", "Pig", "Chicken", "Creeper", "Spider", "Enderman", "Wolf", "Rabbit", "Zombie",
-            "Skeleton", "ArmorStand", "Squid", "Bat", "LavaSlime"};
+    private static final String[] MOBS = {
+        "Villager",
+        "Sheep",
+        "Cow",
+        "Pig",
+        "Chicken",
+        "Creeper",
+        "Spider",
+        "Enderman",
+        "Wolf",
+        "Rabbit",
+        "Zombie",
+        "Skeleton",
+        "ArmorStand",
+        "Squid",
+        "Bat",
+        "LavaSlime"
+    };
     private static final ArrayDeque<String> queue = new ArrayDeque<>();
     private static boolean particles;
     private static int tick;
@@ -34,8 +50,14 @@ public final class Scene {
                 Apex.LOG.info("scene: crowd needs a number");
             }
             for (int i = 0; i < n; i++) {
-                final double ang = rnd.nextDouble() * Math.PI * 2.0, r = 3.0 + rnd.nextDouble() * 37.0;
-                queue.add(String.format("/summon %s ~%d ~1 ~%d {NoAI:1}", MOBS[rnd.nextInt(MOBS.length)], (int) (Math.cos(ang) * r), (int) (Math.sin(ang) * r)));
+                final double ang = rnd.nextDouble() * Math.PI * 2.0,
+                        r = 3.0 + rnd.nextDouble() * 37.0;
+                queue.add(
+                        String.format(
+                                "/summon %s ~%d ~1 ~%d {NoAI:1}",
+                                MOBS[rnd.nextInt(MOBS.length)],
+                                (int) (Math.cos(ang) * r),
+                                (int) (Math.sin(ang) * r)));
             }
         } else if (what.equals("particles")) {
             particles = !particles;

@@ -10,10 +10,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(RenderChunk.class)
 public abstract class RenderChunkMixin implements RcStamp {
-    @Unique
-    private long apex$last;
-    @Unique
-    private boolean apex$deferred;
+    @Unique private long apex$last;
+    @Unique private boolean apex$deferred;
 
     @Override
     public long apex$last() {

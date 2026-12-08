@@ -1,5 +1,7 @@
 package dev.apex.mc;
 
+import java.util.Arrays;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
@@ -14,9 +16,6 @@ import net.minecraft.world.chunk.ChunkNibbleStorage;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.WorldChunkSection;
 import net.minecraft.world.gen.WorldGeneratorType;
-
-import java.util.Arrays;
-import java.util.concurrent.ConcurrentLinkedQueue;
 
 public final class WorldSnapshot implements WorldView {
     static final int N = 20, B = 2, CELLS = N * N * N;
@@ -33,8 +32,7 @@ public final class WorldSnapshot implements WorldView {
     private final PosList<BlockEntity> bes = new PosList<>();
     int beBlocks;
 
-    private WorldSnapshot() {
-    }
+    private WorldSnapshot() {}
 
     static WorldSnapshot acquire() {
         final WorldSnapshot s = POOL.poll();
@@ -73,8 +71,11 @@ public final class WorldSnapshot implements WorldView {
                 final int row = (rowY + dz + B) * N;
                 for (int part = 0; part < 3; part++) {
                     final WorldChunk c = chunks[czo * 3 + part];
-                    final int x0 = part == 0 ? 0 : part == 1 ? B : B + 16, len = part == 1 ? 16 : B, lx = part == 0 ? 14 : 0;
-                    final WorldChunkSection sec = c == null || si >= c.getSections().length ? null : c.getSections()[si];
+                    final int x0 = part == 0 ? 0 : part == 1 ? B : B + 16,
+                            len = part == 1 ? 16 : B,
+                            lx = part == 0 ? 14 : 0;
+                    final WorldChunkSection sec =
+                            c == null || si >= c.getSections().length ? null : c.getSections()[si];
                     final int at = row + x0;
                     if (sec == null) {
                         Arrays.fill(this.blocks, at, at + len, (char) 0);
@@ -84,14 +85,22 @@ public final class WorldSnapshot implements WorldView {
                         } else {
                             final int[] hm = c.getHeightMap();
                             for (int k = 0; k < len; k++) {
-                                setNibble(this.sky, at + k, !this.dark && yy >= hm[lz << 4 | (lx + k)] ? 15 : 0);
+                                setNibble(
+                                        this.sky,
+                                        at + k,
+                                        !this.dark && yy >= hm[lz << 4 | (lx + k)] ? 15 : 0);
                             }
                         }
                         continue;
                     }
                     final int src = ly << 8 | lz << 4 | lx;
                     System.arraycopy(sec.getBlockStates(), src, this.blocks, at, len);
-                    System.arraycopy(sec.getBlockLightStorage().getData(), src >> 1, this.blockLight, at >> 1, len >> 1);
+                    System.arraycopy(
+                            sec.getBlockLightStorage().getData(),
+                            src >> 1,
+                            this.blockLight,
+                            at >> 1,
+                            len >> 1);
                     final ChunkNibbleStorage sl = sec.getSkyLightStorage();
                     if (sl == null) {
                         Arrays.fill(this.sky, at >> 1, (at >> 1) + (len >> 1), (byte) 0);
@@ -105,10 +114,19 @@ public final class WorldSnapshot implements WorldView {
             final int czo = dz < 0 ? 0 : dz >= 16 ? 2 : 1, lz = dz & 15, row = (dz + B) * N;
             for (int part = 0; part < 3; part++) {
                 final WorldChunk c = chunks[czo * 3 + part];
-                final int x0 = part == 0 ? 0 : part == 1 ? B : B + 16, len = part == 1 ? 16 : B, lx = part == 0 ? 14 : 0;
+                final int x0 = part == 0 ? 0 : part == 1 ? B : B + 16,
+                        len = part == 1 ? 16 : B,
+                        lx = part == 0 ? 14 : 0;
                 if (c == null) {
                     for (int k = 0; k < len; k++) {
-                        this.biome[row + x0 + k] = (byte) world.getBiome(new BlockPos(this.ox - B + x0 + k, 0, this.oz + dz)).id;
+                        this.biome[row + x0 + k] =
+                                (byte)
+                                        world.getBiome(
+                                                        new BlockPos(
+                                                                this.ox - B + x0 + k,
+                                                                0,
+                                                                this.oz + dz))
+                                                .id;
                     }
                 } else {
                     System.arraycopy(c.getBiomes(), lz << 4 | lx, this.biome, row + x0, len);
@@ -117,7 +135,14 @@ public final class WorldSnapshot implements WorldView {
         }
         for (int i = 0; i < this.biome.length; i++) {
             if (this.biome[i] == -1) {
-                this.biome[i] = (byte) world.getBiome(new BlockPos(this.ox - B + i % N, 0, this.oz - B + i / N)).id;
+                this.biome[i] =
+                        (byte)
+                                world.getBiome(
+                                                new BlockPos(
+                                                        this.ox - B + i % N,
+                                                        0,
+                                                        this.oz - B + i / N))
+                                        .id;
             }
         }
         this.bes.clear();
@@ -131,8 +156,10 @@ public final class WorldSnapshot implements WorldView {
                         final char id = this.blocks[row + x];
                         if (id != 0 && hasBlockEntity(id)) {
                             this.beBlocks++;
-                            final BlockEntity be = centre.getBlockEntity(new BlockPos(this.ox + x, this.oy + y, this.oz + z),
-                                    WorldChunk.BlockEntityCreationType.IMMEDIATE);
+                            final BlockEntity be =
+                                    centre.getBlockEntity(
+                                            new BlockPos(this.ox + x, this.oy + y, this.oz + z),
+                                            WorldChunk.BlockEntityCreationType.IMMEDIATE);
                             if (be != null) {
                                 this.bes.add(row + x, be);
                             }
@@ -171,7 +198,9 @@ public final class WorldSnapshot implements WorldView {
     }
 
     private int index(BlockPos pos) {
-        final int x = pos.getX() - this.ox + B, y = pos.getY() - this.oy + B, z = pos.getZ() - this.oz + B;
+        final int x = pos.getX() - this.ox + B,
+                y = pos.getY() - this.oy + B,
+                z = pos.getZ() - this.oz + B;
         if ((x | y | z) < 0 || x >= N || y >= N || z >= N) {
             return -1;
         }
@@ -227,7 +256,8 @@ public final class WorldSnapshot implements WorldView {
         if (y < 0 || y >= 256) {
             return skyLight ? 15 : 0;
         }
-        final int x = Math.max(0, Math.min(N - 1, pos.getX() - this.ox + B)), z = Math.max(0, Math.min(N - 1, pos.getZ() - this.oz + B));
+        final int x = Math.max(0, Math.min(N - 1, pos.getX() - this.ox + B)),
+                z = Math.max(0, Math.min(N - 1, pos.getZ() - this.oz + B));
         final int yy = Math.max(0, Math.min(N - 1, y - this.oy + B));
         return nibble(skyLight ? this.sky : this.blockLight, (yy * N + z) * N + x);
     }

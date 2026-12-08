@@ -6,5 +6,6 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(LivingEntity.class)
 public interface SwingAccessor {
-    @Invoker("getMiningSpeedMultiplier") int nyxel$swingTicks();
+    @Invoker("getMiningSpeedMultiplier")
+    int nyxel$swingTicks();
 }

@@ -7,15 +7,11 @@ import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(BlockEntity.class)
 public abstract class BlockEntityMixin implements Cullable, dev.apex.cull.BeLight {
-    @Unique
-    private volatile boolean apex$culled;
-    @Unique
-    private int apex$hidden;
+    @Unique private volatile boolean apex$culled;
+    @Unique private int apex$hidden;
 
-    @Unique
-    private double apex$tx, apex$ty, apex$tz;
-    @Unique
-    private int apex$tt = -1;
+    @Unique private double apex$tx, apex$ty, apex$tz;
+    @Unique private int apex$tt = -1;
 
     @Override
     public void apex$tested(double camX, double camY, double camZ, int tick) {
@@ -28,8 +24,17 @@ public abstract class BlockEntityMixin implements Cullable, dev.apex.cull.BeLigh
     @Override
     public boolean apex$isCulled() {
         final dev.apex.cull.CullEngine c = dev.apex.cull.CullEngine.I;
-        return this.apex$culled && dev.apex.cull.CullTrust.within(this.apex$tx, this.apex$ty, this.apex$tz, this.apex$tt,
-                c.camX(), c.camY(), c.camZ(), dev.apex.Apex.tick, 0.0);
+        return this.apex$culled
+                && dev.apex.cull.CullTrust.within(
+                        this.apex$tx,
+                        this.apex$ty,
+                        this.apex$tz,
+                        this.apex$tt,
+                        c.camX(),
+                        c.camY(),
+                        c.camZ(),
+                        dev.apex.Apex.tick,
+                        0.0);
     }
 
     @Override
@@ -47,10 +52,8 @@ public abstract class BlockEntityMixin implements Cullable, dev.apex.cull.BeLigh
         this.apex$hidden = n;
     }
 
-    @Unique
-    private int apex$lightStamp = -1;
-    @Unique
-    private int apex$lightValue;
+    @Unique private int apex$lightStamp = -1;
+    @Unique private int apex$lightValue;
 
     @Override
     public int apex$lightStamp() {

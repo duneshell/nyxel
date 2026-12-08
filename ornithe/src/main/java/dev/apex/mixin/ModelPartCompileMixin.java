@@ -9,8 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ModelPart.class)
 public abstract class ModelPartCompileMixin implements dev.apex.model.PartState {
-    @org.spongepowered.asm.mixin.Shadow
-    private boolean compiled;
+    @org.spongepowered.asm.mixin.Shadow private boolean compiled;
 
     @org.spongepowered.asm.mixin.Shadow
     protected abstract void compile(float scale);

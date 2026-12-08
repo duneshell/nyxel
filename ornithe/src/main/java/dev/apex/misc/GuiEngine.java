@@ -2,17 +2,15 @@ package dev.apex.misc;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import dev.apex.Apex;
-import dev.apex.ApexConfig;
 import dev.apex.font.FontBatch;
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL15;
-import org.lwjgl.opengl.GL20;
-import org.lwjgl.opengl.GL30;
-
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL15;
+import org.lwjgl.opengl.GL20;
+import org.lwjgl.opengl.GL30;
 
 public final class GuiEngine {
     private GuiEngine() {}
@@ -26,10 +24,8 @@ public final class GuiEngine {
     private static boolean tried, ok, failed;
     private static int depth;
     private static boolean on, busy;
-
     private static int prog, vao, vbo, uMode, uMV, rvao;
     private static int savedProg, savedVao, savedBuf;
-
     private static boolean vBlend, vAlpha, vTexOn;
     private static int vTex, vS = 770, vD = 771, vSA = 1, vDA;
     private static int unit, mode = MODELVIEW;
@@ -45,34 +41,48 @@ public final class GuiEngine {
         auditAt = now;
         return true;
     }
+
     private static boolean mirrorTrust = true, audited = true;
     private static int distrust;
     private static final float[] mv = new float[16];
-    private static final FloatBuffer fb = ByteBuffer.allocateDirect(64).order(ByteOrder.nativeOrder()).asFloatBuffer();
+    private static final FloatBuffer fb =
+            ByteBuffer.allocateDirect(64).order(ByteOrder.nativeOrder()).asFloatBuffer();
 
-    private static ByteBuffer data = ByteBuffer.allocateDirect(1 << 20).order(ByteOrder.nativeOrder());
+    private static ByteBuffer data =
+            ByteBuffer.allocateDirect(1 << 20).order(ByteOrder.nativeOrder());
     private static int vn;
     private static int runs;
-    private static int[] rFirst = new int[64], rCount = new int[64], rTex = new int[64], rFlags = new int[64];
+    private static int[] rFirst = new int[64],
+            rCount = new int[64],
+            rTex = new int[64],
+            rFlags = new int[64];
     private static int[] rS = new int[64], rD = new int[64], rSA = new int[64], rDA = new int[64];
     private static int[] rVbo = new int[64];
     private static float[] rMv = new float[64 * 16];
-    private static final java.util.concurrent.ConcurrentLinkedQueue<int[]> DELETE = new java.util.concurrent.ConcurrentLinkedQueue<>();
-    private static final FloatBuffer IDENT = (FloatBuffer) ByteBuffer.allocateDirect(64).order(ByteOrder.nativeOrder())
-            .asFloatBuffer().put(new float[]{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}).flip();
+    private static final java.util.concurrent.ConcurrentLinkedQueue<int[]> DELETE =
+            new java.util.concurrent.ConcurrentLinkedQueue<>();
+    private static final FloatBuffer IDENT =
+            (FloatBuffer)
+                    ByteBuffer.allocateDirect(64)
+                            .order(ByteOrder.nativeOrder())
+                            .asFloatBuffer()
+                            .put(new float[] {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1})
+                            .flip();
 
-    private static final String VS = "#version 330 compatibility\n"
-            + "layout(location=0) in vec3 aPos;\n"
-            + "layout(location=1) in vec2 aUv;\n"
-            + "layout(location=2) in vec4 aCol;\n"
-            + "out vec2 vUv; out vec4 vCol;\n"
-            + "uniform mat4 uMV;\n"
-            + "void main() { gl_Position = gl_ProjectionMatrix * (uMV * vec4(aPos, 1.0)); vUv = aUv; vCol = aCol; }\n";
+    private static final String VS =
+            "#version 330 compatibility\n"
+                    + "layout(location=0) in vec3 aPos;\n"
+                    + "layout(location=1) in vec2 aUv;\n"
+                    + "layout(location=2) in vec4 aCol;\n"
+                    + "out vec2 vUv; out vec4 vCol;\n"
+                    + "uniform mat4 uMV;\n"
+                    + "void main() { gl_Position = gl_ProjectionMatrix * (uMV * vec4(aPos, 1.0)); vUv = aUv; vCol = aCol; }\n";
 
-    private static final String FS = "#version 330 compatibility\n"
-            + "uniform sampler2D uTex; uniform int uMode;\n"
-            + "in vec2 vUv; in vec4 vCol;\n"
-            + "void main() { gl_FragColor = uMode == 1 ? vCol * texture(uTex, vUv) : vCol; }\n";
+    private static final String FS =
+            "#version 330 compatibility\n"
+                    + "uniform sampler2D uTex; uniform int uMode;\n"
+                    + "in vec2 vUv; in vec4 vCol;\n"
+                    + "void main() { gl_FragColor = uMode == 1 ? vCol * texture(uTex, vUv) : vCol; }\n";
 
     public static boolean active() {
         return on;
@@ -86,7 +96,8 @@ public final class GuiEngine {
                 ok = true;
             } catch (Throwable t) {
                 ok = false;
-                Apex.LOG.warn("GUI engine unavailable, vanilla GUI drawing stays: {}", t.toString());
+                Apex.LOG.warn(
+                        "GUI engine unavailable, vanilla GUI drawing stays: {}", t.toString());
             }
         }
         return ok && !failed;
@@ -97,7 +108,8 @@ public final class GuiEngine {
         GL20.glShaderSource(s, src);
         GL20.glCompileShader(s);
         if (GL20.glGetShaderi(s, 35713) == 0) {
-            throw new IllegalStateException("gui shader: " + org.lwjgl.opengl.GL20.glGetShaderInfoLog(s, 4096));
+            throw new IllegalStateException(
+                    "gui shader: " + org.lwjgl.opengl.GL20.glGetShaderInfoLog(s, 4096));
         }
         return s;
     }
@@ -116,7 +128,9 @@ public final class GuiEngine {
         uMode = GL20.glGetUniformLocation(prog, "uMode");
         uMV = GL20.glGetUniformLocation(prog, "uMV");
         final int uTex = GL20.glGetUniformLocation(prog, "uTex");
-        final int pv = GL11.glGetInteger(34229), pb = GL11.glGetInteger(34964), pp = GL11.glGetInteger(35725);
+        final int pv = GL11.glGetInteger(34229),
+                pb = GL11.glGetInteger(34964),
+                pp = GL11.glGetInteger(35725);
         try {
             vao = GL30.glGenVertexArrays();
             rvao = GL30.glGenVertexArrays();
@@ -189,15 +203,27 @@ public final class GuiEngine {
                 savedProg = GL11.glGetInteger(35725);
                 savedVao = GL11.glGetInteger(34229);
                 savedBuf = GL11.glGetInteger(34964);
-                final boolean mirrored = vBlend == LegionState.blend && vAlpha == LegionState.alpha
-                        && unit == LegionState.unit && mode == MatrixMirror.mode()
-                        && vS == LegionState.blendSrc && vD == LegionState.blendDst && vSA == LegionState.blendSrcA && vDA == LegionState.blendDstA
-                        && (unit != 0 || (vTexOn == LegionState.tex0On && vTex == LegionState.tex0));
+                final boolean mirrored =
+                        vBlend == LegionState.blend
+                                && vAlpha == LegionState.alpha
+                                && unit == LegionState.unit
+                                && mode == MatrixMirror.mode()
+                                && vS == LegionState.blendSrc
+                                && vD == LegionState.blendDst
+                                && vSA == LegionState.blendSrcA
+                                && vDA == LegionState.blendDstA
+                                && (unit != 0
+                                        || (vTexOn == LegionState.tex0On
+                                                && vTex == LegionState.tex0));
                 final boolean same = mirrored && savedProg == 0 && savedVao == 0 && savedBuf == 0;
                 if (!same) {
                     final boolean mBlend = LegionState.blend, mAlpha = LegionState.alpha;
-                    final int mUnit = LegionState.unit, mTex = LegionState.tex0, mS = LegionState.blendSrc,
-                            mD = LegionState.blendDst, mSA = LegionState.blendSrcA, mDA = LegionState.blendDstA;
+                    final int mUnit = LegionState.unit,
+                            mTex = LegionState.tex0,
+                            mS = LegionState.blendSrc,
+                            mD = LegionState.blendDst,
+                            mSA = LegionState.blendSrcA,
+                            mDA = LegionState.blendDstA;
                     LegionState.blend = vBlend;
                     LegionState.alpha = vAlpha;
                     LegionState.blendSrc = vS;
@@ -210,9 +236,29 @@ public final class GuiEngine {
                     }
                     if (!mirrored && begins > 8 && mirrorTrust && ++mirrorStrikes >= 3) {
                         mirrorTrust = false;
-                        Apex.LOG.warn("GUI engine: the state mirror differed from the driver three times; it asks the driver again. Last difference: blend {}/{} alpha {}/{} unit {}/{} matrix mode {}/{} texture {}/{} blend func {},{},{},{} / {},{},{},{} program {} vao {} buffer {}",
-                                vBlend, mBlend, vAlpha, mAlpha, unit, mUnit, mode, MatrixMirror.mode(), vTex, mTex,
-                                vS, vD, vSA, vDA, mS, mD, mSA, mDA, savedProg, savedVao, savedBuf);
+                        Apex.LOG.warn(
+                                "GUI engine: the state mirror differed from the driver three times; it asks the driver again. Last difference: blend {}/{} alpha {}/{} unit {}/{} matrix mode {}/{} texture {}/{} blend func {},{},{},{} / {},{},{},{} program {} vao {} buffer {}",
+                                vBlend,
+                                mBlend,
+                                vAlpha,
+                                mAlpha,
+                                unit,
+                                mUnit,
+                                mode,
+                                MatrixMirror.mode(),
+                                vTex,
+                                mTex,
+                                vS,
+                                vD,
+                                vSA,
+                                vDA,
+                                mS,
+                                mD,
+                                mSA,
+                                mDA,
+                                savedProg,
+                                savedVao,
+                                savedBuf);
                     }
                 }
             }
@@ -260,14 +306,18 @@ public final class GuiEngine {
         } else if ((verifyCount++ & 63) == 0) {
             fb.clear();
             GL11.glGetFloat(2816, fb);
-            if (Math.abs(fb.get(0) - FontBatch.r) > 0.01F || Math.abs(fb.get(1) - FontBatch.g) > 0.01F
-                    || Math.abs(fb.get(2) - FontBatch.b) > 0.01F || Math.abs(fb.get(3) - FontBatch.a) > 0.01F) {
+            if (Math.abs(fb.get(0) - FontBatch.r) > 0.01F
+                    || Math.abs(fb.get(1) - FontBatch.g) > 0.01F
+                    || Math.abs(fb.get(2) - FontBatch.b) > 0.01F
+                    || Math.abs(fb.get(3) - FontBatch.a) > 0.01F) {
                 bad = "colour";
             }
         }
         if (bad != null) {
             failed = true;
-            Apex.LOG.warn("GUI engine switched off: GL {} state differs from the mirror (raw GL calls outside GlStateManager)", bad);
+            Apex.LOG.warn(
+                    "GUI engine switched off: GL {} state differs from the mirror (raw GL calls outside GlStateManager)",
+                    bad);
         }
     }
 
@@ -324,7 +374,13 @@ public final class GuiEngine {
     }
 
     private static boolean canRecord() {
-        if (!on || busy || failed || unit != 0 || mode != MODELVIEW || StreamVbo.compileDepth > 0 || StreamVbo.suspended) {
+        if (!on
+                || busy
+                || failed
+                || unit != 0
+                || mode != MODELVIEW
+                || StreamVbo.compileDepth > 0
+                || StreamVbo.suspended) {
             return false;
         }
         if (mvDirty) {
@@ -341,7 +397,8 @@ public final class GuiEngine {
         return true;
     }
 
-    private static void run(boolean textured, boolean blend, boolean alpha, int s, int d, int sa, int da) {
+    private static void run(
+            boolean textured, boolean blend, boolean alpha, int s, int d, int sa, int da) {
         final int tex = textured && vTexOn ? vTex : 0;
         final int flags = (blend ? 1 : 0) | (alpha ? 2 : 0);
         if (!blend) {
@@ -349,8 +406,14 @@ public final class GuiEngine {
         }
         ensure((vn + 4) * VSIZE);
         final int last = runs - 1;
-        if (last >= 0 && rVbo[last] == 0 && rTex[last] == tex && rFlags[last] == flags && rS[last] == s && rD[last] == d
-                && rSA[last] == sa && rDA[last] == da) {
+        if (last >= 0
+                && rVbo[last] == 0
+                && rTex[last] == tex
+                && rFlags[last] == flags
+                && rS[last] == s
+                && rD[last] == d
+                && rSA[last] == sa
+                && rDA[last] == da) {
             rCount[last] += 4;
             return;
         }
@@ -371,7 +434,8 @@ public final class GuiEngine {
 
     private static void ensure(int need) {
         while (data.capacity() < need) {
-            final ByteBuffer n = ByteBuffer.allocateDirect(data.capacity() * 2).order(ByteOrder.nativeOrder());
+            final ByteBuffer n =
+                    ByteBuffer.allocateDirect(data.capacity() * 2).order(ByteOrder.nativeOrder());
             final Buffer o = data;
             o.clear();
             n.put(data);
@@ -475,8 +539,16 @@ public final class GuiEngine {
         return true;
     }
 
-    public static boolean quad(float x0, float y0, float x1, float y1, float z,
-                               float u0, float v0, float u1, float v1) {
+    public static boolean quad(
+            float x0,
+            float y0,
+            float x1,
+            float y1,
+            float z,
+            float u0,
+            float v0,
+            float u1,
+            float v1) {
         if (!canRecord()) {
             return false;
         }
@@ -498,7 +570,13 @@ public final class GuiEngine {
                 run(true, vBlend, vAlpha, vS, vD, vSA, vDA);
                 for (int k = 0; k < 4 && i + k < vertices; k++) {
                     final int p = (i + k) * 20;
-                    vertex(src.getFloat(p), src.getFloat(p + 4), 0, src.getFloat(p + 8), src.getFloat(p + 12), src.getInt(p + 16));
+                    vertex(
+                            src.getFloat(p),
+                            src.getFloat(p + 4),
+                            0,
+                            src.getFloat(p + 8),
+                            src.getFloat(p + 12),
+                            src.getInt(p + 16));
                 }
             }
             return true;
@@ -508,7 +586,15 @@ public final class GuiEngine {
         rCount[runs - 1] += vertices - 4;
         final float[] m = mv;
         final ByteBuffer b = data;
-        final float m0 = m[0], m1 = m[1], m2 = m[2], m4 = m[4], m5 = m[5], m6 = m[6], m12 = m[12], m13 = m[13], m14 = m[14];
+        final float m0 = m[0],
+                m1 = m[1],
+                m2 = m[2],
+                m4 = m[4],
+                m5 = m[5],
+                m6 = m[6],
+                m12 = m[12],
+                m13 = m[13],
+                m14 = m[14];
         int p = vn * VSIZE;
         for (int i = 0, q = 0; i < vertices; i++, q += 20, p += VSIZE) {
             final float x = src.getFloat(q), y = src.getFloat(q + 4);
@@ -532,25 +618,38 @@ public final class GuiEngine {
         rCount[runs - 1] += vertices - 4;
         final float[] m = mv;
         final ByteBuffer b = data;
-        final float m0 = m[0], m1 = m[1], m2 = m[2], m4 = m[4], m5 = m[5], m6 = m[6], m8 = m[8], m9 = m[9], m10 = m[10],
-                m12 = m[12], m13 = m[13], m14 = m[14];
+        final float m0 = m[0],
+                m1 = m[1],
+                m2 = m[2],
+                m4 = m[4],
+                m5 = m[5],
+                m6 = m[6],
+                m8 = m[8],
+                m9 = m[9],
+                m10 = m[10],
+                m12 = m[12],
+                m13 = m[13],
+                m14 = m[14];
         final int base = vn * VSIZE;
-        Par.range(vertices, Par.MIN, new Fork.Part() {
-            @Override
-            public void run(int part, int from, int to) {
-                int p = base + from * VSIZE;
-                for (int i = from, k = from * 4; i < to; i++, k += 4) {
-                    final float x = f[k], y = f[k + 1];
-                    b.putFloat(p, m0 * x + m4 * y + m12);
-                    b.putFloat(p + 4, m1 * x + m5 * y + m13);
-                    b.putFloat(p + 8, m2 * x + m6 * y + m14);
-                    b.putFloat(p + 12, f[k + 2]);
-                    b.putFloat(p + 16, f[k + 3]);
-                    b.putInt(p + 20, c[i]);
-                    p += VSIZE;
-                }
-            }
-        });
+        Par.range(
+                vertices,
+                Par.MIN,
+                new Fork.Part() {
+                    @Override
+                    public void run(int part, int from, int to) {
+                        int p = base + from * VSIZE;
+                        for (int i = from, k = from * 4; i < to; i++, k += 4) {
+                            final float x = f[k], y = f[k + 1];
+                            b.putFloat(p, m0 * x + m4 * y + m12);
+                            b.putFloat(p + 4, m1 * x + m5 * y + m13);
+                            b.putFloat(p + 8, m2 * x + m6 * y + m14);
+                            b.putFloat(p + 12, f[k + 2]);
+                            b.putFloat(p + 16, f[k + 3]);
+                            b.putInt(p + 20, c[i]);
+                            p += VSIZE;
+                        }
+                    }
+                });
         vn += vertices;
         return true;
     }
@@ -565,25 +664,30 @@ public final class GuiEngine {
         }
         try {
             if (upBuf == null || upBuf.capacity() < vertices * VSIZE) {
-                upBuf = ByteBuffer.allocateDirect(Math.max(vertices * VSIZE, 65536)).order(ByteOrder.nativeOrder());
+                upBuf =
+                        ByteBuffer.allocateDirect(Math.max(vertices * VSIZE, 65536))
+                                .order(ByteOrder.nativeOrder());
             }
             final ByteBuffer b = upBuf;
             b.clear();
-            Par.range(vertices, Par.MIN, new Fork.Part() {
-                @Override
-                public void run(int part, int from, int to) {
-                    int p = from * VSIZE;
-                    for (int i = from, k = from * 4; i < to; i++, k += 4) {
-                        b.putFloat(p, f[k]);
-                        b.putFloat(p + 4, f[k + 1]);
-                        b.putFloat(p + 8, 0.0F);
-                        b.putFloat(p + 12, f[k + 2]);
-                        b.putFloat(p + 16, f[k + 3]);
-                        b.putInt(p + 20, c[i]);
-                        p += VSIZE;
-                    }
-                }
-            });
+            Par.range(
+                    vertices,
+                    Par.MIN,
+                    new Fork.Part() {
+                        @Override
+                        public void run(int part, int from, int to) {
+                            int p = from * VSIZE;
+                            for (int i = from, k = from * 4; i < to; i++, k += 4) {
+                                b.putFloat(p, f[k]);
+                                b.putFloat(p + 4, f[k + 1]);
+                                b.putFloat(p + 8, 0.0F);
+                                b.putFloat(p + 12, f[k + 2]);
+                                b.putFloat(p + 16, f[k + 3]);
+                                b.putInt(p + 20, c[i]);
+                                p += VSIZE;
+                            }
+                        }
+                    });
             b.position(0);
             b.limit(vertices * VSIZE);
             final int known = dev.apex.gl.LazyState.arrayBuffer();
@@ -632,7 +736,13 @@ public final class GuiEngine {
             run(false, vBlend, vAlpha, vS, vD, vSA, vDA);
             final int c = rgba(c255(rc[o + 4]), c255(rc[o + 5]), c255(rc[o + 6]), c255(rc[o + 7]));
             for (int k = 0; k < 4; k++) {
-                vertex(k == 0 || k == 3 ? rc[o] : rc[o + 2], k < 2 ? rc[o + 1] : rc[o + 3], 0, 0, 0, c);
+                vertex(
+                        k == 0 || k == 3 ? rc[o] : rc[o + 2],
+                        k < 2 ? rc[o + 1] : rc[o + 3],
+                        0,
+                        0,
+                        0,
+                        c);
             }
         }
         return true;

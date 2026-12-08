@@ -2,7 +2,10 @@ package dev.apex.terrain;
 
 import dev.apex.Apex;
 
-/** {@code /nyxelstats}: counts what the terrain submits and logs a line every 10 s, to tell a vertex-bound GPU from a fill-bound one. Off: one boolean test per draw. */
+/**
+ * {@code /nyxelstats}: counts what the terrain submits and logs a line every 10 s, to tell a
+ * vertex-bound GPU from a fill-bound one. Off: one boolean test per draw.
+ */
 public final class TerrainStats {
     private TerrainStats() {}
 
@@ -40,8 +43,14 @@ public final class TerrainStats {
             return;
         }
         final double f = frames;
-        Apex.LOG.info(String.format("terrain per frame: %.1f draws, %.0f commands, %.0f k triangles before culling (%.0f fps over %.1f s)",
-                draws / f, commands / f, indices / 3.0 / f / 1000.0, f * 1e9 / (now - lastNs), (now - lastNs) / 1e9));
+        Apex.LOG.info(
+                String.format(
+                        "terrain per frame: %.1f draws, %.0f commands, %.0f k triangles before culling (%.0f fps over %.1f s)",
+                        draws / f,
+                        commands / f,
+                        indices / 3.0 / f / 1000.0,
+                        f * 1e9 / (now - lastNs),
+                        (now - lastNs) / 1e9));
         draws = commands = indices = frames = 0L;
         lastNs = now;
     }

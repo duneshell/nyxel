@@ -16,12 +16,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = SoundEngine.class, priority = 1500)
 public abstract class SoundCoreMixin {
-    @Shadow
-    @org.spongepowered.asm.mixin.Final
-    private SoundManager manager;
-    @Shadow
-    @org.spongepowered.asm.mixin.Final
-    private GameOptions options;
+    @Shadow @org.spongepowered.asm.mixin.Final private SoundManager manager;
+    @Shadow @org.spongepowered.asm.mixin.Final private GameOptions options;
 
     @Shadow
     public abstract void reload();
@@ -62,8 +58,11 @@ public abstract class SoundCoreMixin {
         }
     }
 
-    @Inject(method = "stop(Lnet/minecraft/client/sound/instance/SoundInstance;)V", at = @At("HEAD"),
-            cancellable = true, require = 0)
+    @Inject(
+            method = "stop(Lnet/minecraft/client/sound/instance/SoundInstance;)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
     private void apex$stopOne(SoundInstance s, CallbackInfo ci) {
         if (Audio.active() && Audio.running()) {
             Audio.stop(s);
@@ -71,8 +70,11 @@ public abstract class SoundCoreMixin {
         }
     }
 
-    @Inject(method = "play(Lnet/minecraft/client/sound/instance/SoundInstance;)V", at = @At("HEAD"),
-            cancellable = true, require = 0)
+    @Inject(
+            method = "play(Lnet/minecraft/client/sound/instance/SoundInstance;)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
     private void apex$play(SoundInstance s, CallbackInfo ci) {
         if (Audio.active() && Audio.running()) {
             Audio.play(s);
@@ -80,8 +82,11 @@ public abstract class SoundCoreMixin {
         }
     }
 
-    @Inject(method = "play(Lnet/minecraft/client/sound/instance/SoundInstance;I)V", at = @At("HEAD"),
-            cancellable = true, require = 0)
+    @Inject(
+            method = "play(Lnet/minecraft/client/sound/instance/SoundInstance;I)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
     private void apex$playLater(SoundInstance s, int delay, CallbackInfo ci) {
         if (Audio.active() && Audio.running()) {
             Audio.play(s, delay);
@@ -89,8 +94,11 @@ public abstract class SoundCoreMixin {
         }
     }
 
-    @Inject(method = "isPlaying(Lnet/minecraft/client/sound/instance/SoundInstance;)Z", at = @At("HEAD"),
-            cancellable = true, require = 0)
+    @Inject(
+            method = "isPlaying(Lnet/minecraft/client/sound/instance/SoundInstance;)Z",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
     private void apex$isPlaying(SoundInstance s, CallbackInfoReturnable<Boolean> cir) {
         if (Audio.active() && Audio.running()) {
             cir.setReturnValue(Audio.isPlaying(s));
@@ -113,8 +121,11 @@ public abstract class SoundCoreMixin {
         }
     }
 
-    @Inject(method = "setVolume(Lnet/minecraft/client/sound/SoundCategory;F)V", at = @At("HEAD"),
-            cancellable = true, require = 0)
+    @Inject(
+            method = "setVolume(Lnet/minecraft/client/sound/SoundCategory;F)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
     private void apex$volume(SoundCategory c, float f, CallbackInfo ci) {
         if (Audio.active() && Audio.running()) {
             Audio.setVolume(c, f);
@@ -122,8 +133,11 @@ public abstract class SoundCoreMixin {
         }
     }
 
-    @Inject(method = "updateListener(Lnet/minecraft/entity/living/player/PlayerEntity;F)V", at = @At("HEAD"),
-            cancellable = true, require = 0)
+    @Inject(
+            method = "updateListener(Lnet/minecraft/entity/living/player/PlayerEntity;F)V",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
     private void apex$listener(PlayerEntity p, float f, CallbackInfo ci) {
         if (Audio.active() && Audio.running()) {
             Audio.updateListener(p, f);

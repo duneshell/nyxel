@@ -1,6 +1,7 @@
 package dev.apex.mixin;
 
-import dev.apex.ApexConfig;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
@@ -20,17 +21,15 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @Mixin(value = World.class, priority = 900)
 public abstract class CollisionMixin {
-    @Unique
-    private boolean apex$collidables;
+    @Unique private boolean apex$collidables;
 
     @Unique
     private static boolean apex$mayCollide(Entity e) {
-        return e instanceof BoatEntity || e instanceof MinecartEntity || !e.getClass().getName().startsWith("net.minecraft.");
+        return e instanceof BoatEntity
+                || e instanceof MinecartEntity
+                || !e.getClass().getName().startsWith("net.minecraft.");
     }
 
     @Inject(method = "onEntityAdded(Lnet/minecraft/entity/Entity;)V", at = @At("HEAD"), require = 0)
@@ -40,8 +39,12 @@ public abstract class CollisionMixin {
         }
     }
 
-    @Inject(method = "getCollisions(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/math/Box;)Ljava/util/List;", at = @At("HEAD"),
-            cancellable = true, require = 0)
+    @Inject(
+            method =
+                    "getCollisions(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/math/Box;)Ljava/util/List;",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0)
     private void apex$collisions(Entity entity, Box box, CallbackInfoReturnable<List<Box>> cir) {
         final World world = (World) (Object) this;
         if (!world.isClient) {
@@ -61,7 +64,9 @@ public abstract class CollisionMixin {
 
         boolean testBorder = true;
         if (inside && x0 < x1 && z0 < z1) {
-            testBorder = !(border.contains(pos.set(x0, 64, z0)) && border.contains(pos.set(x1 - 1, 64, z1 - 1)));
+            testBorder =
+                    !(border.contains(pos.set(x0, 64, z0))
+                            && border.contains(pos.set(x1 - 1, 64, z1 - 1)));
         }
 
         boolean scanned = false;
@@ -84,11 +89,13 @@ public abstract class CollisionMixin {
                     continue;
                 }
                 scanned = true;
-                final boolean outsideBorder = testBorder && inside && !border.contains(pos.set(x, 64, z));
+                final boolean outsideBorder =
+                        testBorder && inside && !border.contains(pos.set(x, 64, z));
                 for (int y = y0 - 1; y < y1; y++) {
                     pos.set(x, y, z);
                     if (outsideBorder) {
-                        Blocks.STONE.addCollisions(world, pos, Blocks.STONE.defaultState(), box, list, entity);
+                        Blocks.STONE.addCollisions(
+                                world, pos, Blocks.STONE.defaultState(), box, list, entity);
                         continue;
                     }
                     if (y < 0 || y > 255) {
@@ -112,7 +119,8 @@ public abstract class CollisionMixin {
             }
         }
 
-        if ((this.apex$collidables || apex$mayCollide(entity)) && !(entity instanceof net.minecraft.entity.FallingBlockEntity)) {
+        if ((this.apex$collidables || apex$mayCollide(entity))
+                && !(entity instanceof net.minecraft.entity.FallingBlockEntity)) {
             final double d = 0.25;
             final List<Entity> others = world.getEntities(entity, box.expand(d, d, d));
             for (int i = 0; i < others.size(); i++) {

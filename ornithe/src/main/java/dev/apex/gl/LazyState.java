@@ -1,16 +1,5 @@
 package dev.apex.gl;
 
-import org.lwjgl.opengl.ARBMultitexture;
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL13;
-import org.lwjgl.opengl.GL14;
-import org.lwjgl.opengl.GL15;
-import org.lwjgl.opengl.GL20;
-import org.lwjgl.opengl.GL30;
-import org.lwjgl.opengl.ARBShaderObjects;
-import org.lwjgl.opengl.ARBVertexBufferObject;
-import org.lwjgl.opengl.EXTBlendFuncSeparate;
-
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.DoubleBuffer;
@@ -19,6 +8,16 @@ import java.nio.IntBuffer;
 import java.nio.ShortBuffer;
 import java.util.Arrays;
 import java.util.BitSet;
+import org.lwjgl.opengl.ARBMultitexture;
+import org.lwjgl.opengl.ARBShaderObjects;
+import org.lwjgl.opengl.ARBVertexBufferObject;
+import org.lwjgl.opengl.EXTBlendFuncSeparate;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL13;
+import org.lwjgl.opengl.GL14;
+import org.lwjgl.opengl.GL15;
+import org.lwjgl.opengl.GL20;
+import org.lwjgl.opengl.GL30;
 
 public final class LazyState {
     private LazyState() {}
@@ -127,16 +126,26 @@ public final class LazyState {
 
     private static int ucIdx(int cap) {
         switch (cap) {
-            case 3552: return 0;
-            case 3553: return 1;
-            case 32879: return 2;
-            case 34067: return 3;
-            case 3168: return 4;
-            case 3169: return 5;
-            case 3170: return 6;
-            case 3171: return 7;
-            case 34037: return 8;
-            default: return -1;
+            case 3552:
+                return 0;
+            case 3553:
+                return 1;
+            case 32879:
+                return 2;
+            case 34067:
+                return 3;
+            case 3168:
+                return 4;
+            case 3169:
+                return 5;
+            case 3170:
+                return 6;
+            case 3171:
+                return 7;
+            case 34037:
+                return 8;
+            default:
+                return -1;
         }
     }
 
@@ -394,12 +403,26 @@ public final class LazyState {
     private static final double[] opD = new double[CAP * 16];
     private static final int[] markI = new int[64], markM = new int[64];
     private static int n, nm, desiredMode = MV, appliedMode = MV;
-    private static final ByteBuffer bb = ByteBuffer.allocateDirect(128).order(ByteOrder.nativeOrder());
+    private static final ByteBuffer bb =
+            ByteBuffer.allocateDirect(128).order(ByteOrder.nativeOrder());
     private static final FloatBuffer fb = bb.asFloatBuffer();
     private static final DoubleBuffer db = bb.asDoubleBuffer();
 
-    private static final byte MODE = 1, PUSH = 2, POP = 3, LOADID = 4, TRF = 5, TRD = 6, ROF = 7, ROD = 8, SCF = 9, SCD = 10, ORTHO = 11,
-            MULTF = 12, MULTD = 13, LOADF = 14, LOADD = 15;
+    private static final byte MODE = 1,
+            PUSH = 2,
+            POP = 3,
+            LOADID = 4,
+            TRF = 5,
+            TRD = 6,
+            ROF = 7,
+            ROD = 8,
+            SCF = 9,
+            SCD = 10,
+            ORTHO = 11,
+            MULTF = 12,
+            MULTD = 13,
+            LOADF = 14,
+            LOADD = 15;
 
     private static int add(int t) {
         if (n + 1 >= CAP) {
@@ -659,38 +682,48 @@ public final class LazyState {
                 m[10] = opD[b + 2];
                 break;
             case ROF:
-            case ROD: {
-                ident(m);
-                double x = opD[b + 1], y = opD[b + 2], z = opD[b + 3];
-                final double len = Math.sqrt(x * x + y * y + z * z);
-                if (len > 0.0) {
-                    x /= len;
-                    y /= len;
-                    z /= len;
-                    final double r = Math.toRadians(opD[b]), c = Math.cos(r), s = Math.sin(r), q = 1.0 - c;
-                    m[0] = q * x * x + c;
-                    m[4] = q * x * y - s * z;
-                    m[8] = q * x * z + s * y;
-                    m[1] = q * x * y + s * z;
-                    m[5] = q * y * y + c;
-                    m[9] = q * y * z - s * x;
-                    m[2] = q * x * z - s * y;
-                    m[6] = q * y * z + s * x;
-                    m[10] = q * z * z + c;
+            case ROD:
+                {
+                    ident(m);
+                    double x = opD[b + 1], y = opD[b + 2], z = opD[b + 3];
+                    final double len = Math.sqrt(x * x + y * y + z * z);
+                    if (len > 0.0) {
+                        x /= len;
+                        y /= len;
+                        z /= len;
+                        final double r = Math.toRadians(opD[b]),
+                                c = Math.cos(r),
+                                s = Math.sin(r),
+                                q = 1.0 - c;
+                        m[0] = q * x * x + c;
+                        m[4] = q * x * y - s * z;
+                        m[8] = q * x * z + s * y;
+                        m[1] = q * x * y + s * z;
+                        m[5] = q * y * y + c;
+                        m[9] = q * y * z - s * x;
+                        m[2] = q * x * z - s * y;
+                        m[6] = q * y * z + s * x;
+                        m[10] = q * z * z + c;
+                    }
+                    break;
                 }
-                break;
-            }
-            case ORTHO: {
-                ident(m);
-                final double l = opD[b], r = opD[b + 1], bo = opD[b + 2], t = opD[b + 3], zn = opD[b + 4], zf = opD[b + 5];
-                m[0] = 2.0 / (r - l);
-                m[5] = 2.0 / (t - bo);
-                m[10] = -2.0 / (zf - zn);
-                m[12] = -(r + l) / (r - l);
-                m[13] = -(t + bo) / (t - bo);
-                m[14] = -(zf + zn) / (zf - zn);
-                break;
-            }
+            case ORTHO:
+                {
+                    ident(m);
+                    final double l = opD[b],
+                            r = opD[b + 1],
+                            bo = opD[b + 2],
+                            t = opD[b + 3],
+                            zn = opD[b + 4],
+                            zf = opD[b + 5];
+                    m[0] = 2.0 / (r - l);
+                    m[5] = 2.0 / (t - bo);
+                    m[10] = -2.0 / (zf - zn);
+                    m[12] = -(r + l) / (r - l);
+                    m[13] = -(t + bo) / (t - bo);
+                    m[14] = -(zf + zn) / (zf - zn);
+                    break;
+                }
             default:
                 System.arraycopy(opD, b, m, 0, 16);
         }
@@ -699,7 +732,11 @@ public final class LazyState {
     private static void times(double[] a, double[] m) {
         for (int c = 0; c < 4; c++) {
             for (int r = 0; r < 4; r++) {
-                ct[c * 4 + r] = a[r] * m[c * 4] + a[4 + r] * m[c * 4 + 1] + a[8 + r] * m[c * 4 + 2] + a[12 + r] * m[c * 4 + 3];
+                ct[c * 4 + r] =
+                        a[r] * m[c * 4]
+                                + a[4 + r] * m[c * 4 + 1]
+                                + a[8 + r] * m[c * 4 + 2]
+                                + a[12 + r] * m[c * 4 + 3];
             }
         }
         System.arraycopy(ct, 0, a, 0, 16);
@@ -903,50 +940,74 @@ public final class LazyState {
     private static void replay(int i) {
         final int b = i * 16;
         switch (opT[i]) {
-            case MODE: {
-                final int m = (int) opD[b];
-                if (m != appliedMode) {
-                    GL11.glMatrixMode(m);
-                    appliedMode = m;
+            case MODE:
+                {
+                    final int m = (int) opD[b];
+                    if (m != appliedMode) {
+                        GL11.glMatrixMode(m);
+                        appliedMode = m;
+                    }
+                    break;
                 }
+            case PUSH:
+                GL11.glPushMatrix();
                 break;
-            }
-            case PUSH: GL11.glPushMatrix(); break;
-            case POP: GL11.glPopMatrix(); break;
-            case LOADID: GL11.glLoadIdentity(); break;
-            case TRF: GL11.glTranslatef((float) opD[b], (float) opD[b + 1], (float) opD[b + 2]); break;
-            case TRD: GL11.glTranslated(opD[b], opD[b + 1], opD[b + 2]); break;
-            case ROF: GL11.glRotatef((float) opD[b], (float) opD[b + 1], (float) opD[b + 2], (float) opD[b + 3]); break;
-            case ROD: GL11.glRotated(opD[b], opD[b + 1], opD[b + 2], opD[b + 3]); break;
-            case SCF: GL11.glScalef((float) opD[b], (float) opD[b + 1], (float) opD[b + 2]); break;
-            case SCD: GL11.glScaled(opD[b], opD[b + 1], opD[b + 2]); break;
-            case ORTHO: GL11.glOrtho(opD[b], opD[b + 1], opD[b + 2], opD[b + 3], opD[b + 4], opD[b + 5]); break;
+            case POP:
+                GL11.glPopMatrix();
+                break;
+            case LOADID:
+                GL11.glLoadIdentity();
+                break;
+            case TRF:
+                GL11.glTranslatef((float) opD[b], (float) opD[b + 1], (float) opD[b + 2]);
+                break;
+            case TRD:
+                GL11.glTranslated(opD[b], opD[b + 1], opD[b + 2]);
+                break;
+            case ROF:
+                GL11.glRotatef(
+                        (float) opD[b], (float) opD[b + 1], (float) opD[b + 2], (float) opD[b + 3]);
+                break;
+            case ROD:
+                GL11.glRotated(opD[b], opD[b + 1], opD[b + 2], opD[b + 3]);
+                break;
+            case SCF:
+                GL11.glScalef((float) opD[b], (float) opD[b + 1], (float) opD[b + 2]);
+                break;
+            case SCD:
+                GL11.glScaled(opD[b], opD[b + 1], opD[b + 2]);
+                break;
+            case ORTHO:
+                GL11.glOrtho(opD[b], opD[b + 1], opD[b + 2], opD[b + 3], opD[b + 4], opD[b + 5]);
+                break;
             case MULTF:
-            case LOADF: {
-                fb.clear();
-                for (int k = 0; k < 16; k++) {
-                    fb.put(k, (float) opD[b + k]);
+            case LOADF:
+                {
+                    fb.clear();
+                    for (int k = 0; k < 16; k++) {
+                        fb.put(k, (float) opD[b + k]);
+                    }
+                    fb.limit(16);
+                    if (opT[i] == MULTF) {
+                        GL11.glMultMatrix(fb);
+                    } else {
+                        GL11.glLoadMatrix(fb);
+                    }
+                    break;
                 }
-                fb.limit(16);
-                if (opT[i] == MULTF) {
-                    GL11.glMultMatrix(fb);
-                } else {
-                    GL11.glLoadMatrix(fb);
+            default:
+                {
+                    db.clear();
+                    for (int k = 0; k < 16; k++) {
+                        db.put(k, opD[b + k]);
+                    }
+                    db.limit(16);
+                    if (opT[i] == MULTD) {
+                        GL11.glMultMatrix(db);
+                    } else {
+                        GL11.glLoadMatrix(db);
+                    }
                 }
-                break;
-            }
-            default: {
-                db.clear();
-                for (int k = 0; k < 16; k++) {
-                    db.put(k, opD[b + k]);
-                }
-                db.limit(16);
-                if (opT[i] == MULTD) {
-                    GL11.glMultMatrix(db);
-                } else {
-                    GL11.glLoadMatrix(db);
-                }
-            }
         }
     }
 
@@ -1049,7 +1110,20 @@ public final class LazyState {
         afterCall(ml, stateCount > 0);
     }
 
-    private static int bS = -1, bD, bSA, bDA, aF = -1, dM = -1, dF = -1, cF = -1, sM = -1, cMask = -1, cmF = -1, cmM, prog = -1, abuf = -1;
+    private static int bS = -1,
+            bD,
+            bSA,
+            bDA,
+            aF = -1,
+            dM = -1,
+            dF = -1,
+            cF = -1,
+            sM = -1,
+            cMask = -1,
+            cmF = -1,
+            cmM,
+            prog = -1,
+            abuf = -1;
     private static float aR, poF = Float.NaN, poU, lw = Float.NaN;
     private static final float[] fog = new float[6];
 
