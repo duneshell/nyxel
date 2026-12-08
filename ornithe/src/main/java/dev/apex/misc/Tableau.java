@@ -1231,6 +1231,7 @@ public final class Tableau {
         }
         h = mix(h, parts);
         h = equipment(e, r, h);
+        h = extras(e, h);
         return h == 0L ? 1L : h;
     }
 
@@ -1293,6 +1294,7 @@ public final class Tableau {
         h = mix(h, e.getClass().hashCode());
         h = mix(h, e.isBaby() ? 1L : 2L);
         h = equipment(e, r, h);
+        h = extras(e, h);
         if (e instanceof net.minecraft.entity.living.mob.passive.animal.RabbitEntity) {
             final net.minecraft.entity.living.mob.passive.animal.RabbitEntity rb = (net.minecraft.entity.living.mob.passive.animal.RabbitEntity) e;
             h = mix(h, rb.getSkin());
@@ -1318,6 +1320,16 @@ public final class Tableau {
             h = mix(h, sh.isSheared() ? 0x51L : 0x52L);
             h = mix(h, sh.getColor().getId());
         }
+        if (e instanceof net.minecraft.entity.living.mob.passive.animal.PigEntity) {
+            h = mix(h, ((net.minecraft.entity.living.mob.passive.animal.PigEntity) e).isSaddled() ? 0x41L : 0x42L);
+        }
+        if (e instanceof net.minecraft.entity.living.mob.passive.VillagerEntity) {
+            h = mix(h, 0x2000L + ((net.minecraft.entity.living.mob.passive.VillagerEntity) e).getProfession());
+        }
+        if (e instanceof net.minecraft.entity.living.mob.hostile.ZombieEntity) {
+            final net.minecraft.entity.living.mob.hostile.ZombieEntity zb = (net.minecraft.entity.living.mob.hostile.ZombieEntity) e;
+            h = mix(h, (zb.isVillager() ? 0x21L : 0x22L) ^ (zb.isConverting() ? 0x100L : 0L));
+        }
         if (e instanceof net.minecraft.entity.living.mob.hostile.GuardianEntity) {
             h = mix(h, ((net.minecraft.entity.living.mob.hostile.GuardianEntity) e).isElder() ? 0x91L : 0x92L);
         }
@@ -1330,6 +1342,17 @@ public final class Tableau {
             h = mix(h, hs.getArmor());
         }
         return h == 0L ? 1L : h;
+    }
+
+    /** Inputs read by vanilla's render of any living entity: arrows stuck in it and the upside-down flip of a "Dinnerbone"/"Grumm" name. */
+    static long extras(net.minecraft.entity.living.LivingEntity e, long h) {
+        h = mix(h, e.getStuckArrows());
+        final String n = e.getName();
+        if (n != null && n.length() >= 5) {
+            final String t = net.minecraft.text.Formatting.strip(n);
+            h = mix(h, "Dinnerbone".equals(t) || "Grumm".equals(t) ? 0x44L : 0x45L);
+        }
+        return h;
     }
 
     public static int beginMob(net.minecraft.entity.living.LivingEntity e, Object model, double x, double y, double z, float pt) {
