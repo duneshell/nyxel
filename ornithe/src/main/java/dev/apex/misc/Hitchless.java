@@ -1405,11 +1405,11 @@ public final class Hitchless {
     private static long dueAge;
 
     public static boolean skipFrame() {
-        final long wait = lastSkipNs + 400_000L - System.nanoTime();
+        final long wait = FramePacing.waitNs(active, dead, lastSkipNs, System.nanoTime());
         if (wait > 60_000L) {
             LockSupport.parkNanos(wait - 40_000L);
         }
-        while (System.nanoTime() < lastSkipNs + 400_000L) {
+        while (wait > 0L && System.nanoTime() < lastSkipNs + FramePacing.MIN_GAP_NS) {
             Thread.onSpinWait();
         }
         final long now = System.nanoTime();
