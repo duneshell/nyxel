@@ -42,3 +42,4 @@ bin/
 
 /versions-local.json
 .jqwik-database
+ornithe/versions/
