@@ -2,7 +2,6 @@ package dev.apex.mc;
 
 import dev.apex.misc.Legion;
 import dev.apex.misc.MatrixMirror;
-import dev.apex.misc.SectionLod;
 import dev.apex.terrain.Fog;
 import dev.apex.terrain.Terrain;
 import net.minecraft.client.Minecraft;
@@ -30,6 +29,10 @@ public final class Renderer {
 
     public static Terrain terrain() {
         return terrain;
+    }
+
+    public static boolean nyxelOwnsLayer() {
+        return LayerGate.nyxelOwns(terrainFailed());
     }
 
     public static boolean terrainFailed() {
@@ -110,9 +113,6 @@ public final class Renderer {
         if (t == null) {
             return;
         }
-        if (layer == BlockLayer.SOLID) {
-            SectionLod.frame(t, x, y, z, Minecraft.getInstance().options.viewDistance, Legion.frameNo());
-        }
         if (!(matricesKept && (layer == BlockLayer.CUTOUT_MIPPED || layer == BlockLayer.CUTOUT))) {
             MatrixMirror.projection(PROJ);
             MatrixMirror.modelview(MV);
@@ -144,9 +144,10 @@ public final class Renderer {
             return true;
         }
         final net.minecraft.util.math.Box b = e.getShape();
-        return b == null || b.isInvalid()
+        final boolean seen = b == null || b.isInvalid()
                 ? t.visible(e.x - 1, e.y, e.z - 1, e.x + 1, e.y + 2, e.z + 1)
                 : t.visible(b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ);
+        return !dev.apex.cull.EntityMask.hidden(dev.apex.cull.NameTag.drawn(e), seen);
     }
 
     private static Entity root(Entity e) {

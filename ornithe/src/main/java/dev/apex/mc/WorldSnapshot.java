@@ -30,9 +30,7 @@ public final class WorldSnapshot implements WorldView {
     private int ox, oy, oz;
     private boolean dark;
     private WorldGeneratorType generator;
-    private final BlockEntity[] bes = new BlockEntity[64];
-    private final int[] besAt = new int[64];
-    private int beCount;
+    private final PosList<BlockEntity> bes = new PosList<>();
     int beBlocks;
 
     private WorldSnapshot() {
@@ -44,8 +42,7 @@ public final class WorldSnapshot implements WorldView {
     }
 
     public void release() {
-        Arrays.fill(this.bes, 0, this.beCount, null);
-        this.beCount = 0;
+        this.bes.clear();
         this.generator = null;
         if (POOL.size() < POOL_MAX) {
             POOL.add(this);
@@ -123,7 +120,7 @@ public final class WorldSnapshot implements WorldView {
                 this.biome[i] = (byte) world.getBiome(new BlockPos(this.ox - B + i % N, 0, this.oz - B + i / N)).id;
             }
         }
-        this.beCount = 0;
+        this.bes.clear();
         this.beBlocks = 0;
         if (scanBlockEntities) {
             final WorldChunk centre = chunks[4];
@@ -136,9 +133,8 @@ public final class WorldSnapshot implements WorldView {
                             this.beBlocks++;
                             final BlockEntity be = centre.getBlockEntity(new BlockPos(this.ox + x, this.oy + y, this.oz + z),
                                     WorldChunk.BlockEntityCreationType.IMMEDIATE);
-                            if (be != null && this.beCount < this.bes.length) {
-                                this.bes[this.beCount] = be;
-                                this.besAt[this.beCount++] = row + x;
+                            if (be != null) {
+                                this.bes.add(row + x, be);
                             }
                         }
                     }
@@ -167,11 +163,11 @@ public final class WorldSnapshot implements WorldView {
     }
 
     int blockEntityCount() {
-        return this.beCount;
+        return this.bes.size();
     }
 
     BlockEntity blockEntityAt(int i) {
-        return this.bes[i];
+        return this.bes.get(i);
     }
 
     private int index(BlockPos pos) {
@@ -210,9 +206,9 @@ public final class WorldSnapshot implements WorldView {
     @Override
     public BlockEntity getBlockEntity(BlockPos pos) {
         final int i = index(pos);
-        for (int k = 0; i >= 0 && k < this.beCount; k++) {
-            if (this.besAt[k] == i) {
-                return this.bes[k];
+        for (int k = 0; i >= 0 && k < this.bes.size(); k++) {
+            if (this.bes.cell(k) == i) {
+                return this.bes.get(k);
             }
         }
         return null;

@@ -69,6 +69,9 @@ public abstract class TerrainMixin {
     @Inject(method = "render(Lnet/minecraft/client/render/block/BlockLayer;DILnet/minecraft/entity/Entity;)I",
             at = @At("HEAD"), cancellable = true)
     private void apex$render(BlockLayer layer, double ticks, int anaglyphRenderPass, Entity view, CallbackInfoReturnable<Integer> cir) {
+        if (!Renderer.nyxelOwnsLayer()) {
+            return;
+        }
         Lighting.turnOff();
         final double x = view.prevTickX + (view.x - view.prevTickX) * ticks;
         final double y = view.prevTickY + (view.y - view.prevTickY) * ticks;
@@ -80,7 +83,7 @@ public abstract class TerrainMixin {
         }
         this.minecraft.gameRenderer.disableLightMap();
         dev.apex.misc.FrameHold.layerEnd(layer);
-        if (!Renderer.terrainFailed()) {
+        if (Renderer.nyxelOwnsLayer()) {
             cir.setReturnValue(1);
         }
     }

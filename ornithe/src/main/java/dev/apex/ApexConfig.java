@@ -21,7 +21,6 @@ public final class ApexConfig {
     public static final int gateDepth = 3;
     public static boolean shadowBatch = true;
     public static final double packetBudgetMs = 3.0;
-    public static final int sectionLodBlocks = 112;
     public static final int legionLodBlocks = 40;
     public static final int fireworkBudgetMicros = 6000;
     public static final int playerOverlayLodDistance = 14;
