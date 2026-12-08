@@ -63,7 +63,8 @@ import java.util.Set;
 public final class EntityEngine {
     private EntityEngine() {}
 
-    private static final float DEG = (float) (180.0F / Math.PI);
+    /** Vanilla divides by the float constant 180F / (float) Math.PI = 57.295776f, one ulp from (float) (180.0 / Math.PI). */
+    private static final float DEG = 180.0F / (float) Math.PI;
     private static final int STRIDE = 8;
 
     private static final class Skel {
