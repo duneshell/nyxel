@@ -92,7 +92,7 @@ public final class BeamGame {
         uPix = loc("pixA");
         uAo = loc("aoOn");
         useProgram.invoke(0);
-        vao = (int) genVao.invoke();
+        vao = HitchVao.create();
         linked = true;
     }
 

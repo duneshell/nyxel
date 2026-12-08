@@ -1521,7 +1521,7 @@ public final class Terrain {
                     oFrame = GL20.glGetUniformLocation(occProg, "uFrame");
                     oNear2 = GL20.glGetUniformLocation(occProg, "uNear2");
                     occBuf = GL15.glGenBuffers();
-                    occVao = GL30.glGenVertexArrays();
+                    occVao = Gpu.emptyVao();
                 } catch (Throwable t) {
                     occProg = 0;
                     dev.apex.Apex.LOG.warn("terrain: the occlusion test is unavailable ({})", t.toString());

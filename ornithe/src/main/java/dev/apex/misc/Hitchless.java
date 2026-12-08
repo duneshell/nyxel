@@ -1822,7 +1822,7 @@ public final class Hitchless {
             } catch (Throwable t) {
                 useProgram.invoke(0);
             }
-            vao = (int) genVao.invoke();
+            vao = HitchVao.create();
             initGui();
             return true;
         } catch (Throwable t) {

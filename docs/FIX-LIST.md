@@ -36,6 +36,7 @@ Source audited: nyxel-source-322.252-min22. Paths are relative to `ornithe/src/m
 | P0.6 | terrain/Shaders.java:26,31 (`const int CORNER[6]`), :358 (`const int IDX[36]`) | `const` arrays in shaders failed to link on Intel in Celeritas. With P0.4 unfixed this means a blank world. | Replace with vector constants or arithmetic on `gl_VertexID`. | 6.33, 6.23 |
 | P0.7 | misc/Legion.java:2107-2110 | Entity vertex attributes at unaligned offsets (offset 25) and a packed 2_10_10_10 attribute (also misc/HitchShadow.java:1174). Some drivers, possibly Zink, misread unaligned attributes. | Align every attribute offset to 4 bytes; pack small fields into one 32-bit attribute; use byte/short/float types. | 6.31, 6.18 |
 | P0.8 | terrain/Oit.java:48,253, terrain/Terrain.java:1496,2059, misc/Hitchless.java:1829 | Draws with an empty VAO (no attribute 0 enabled). Undefined on compatibility-profile drivers. | Enable attribute 0 with a small placeholder buffer, as the main terrain VAO already does (Terrain.java:1412-1414). | 6.35 |
+| P0.6.1 | terrain/GpuMesher.java:25-28 | `const` arrays (`DIR`, `FACING`, `CORN`, `REMAP`) in the compute mesher, the same pattern as P0.6. **Open** (not part of the P0.6 row; whether it fails on Intel is unknown). | Replace with packed integer constants as in `Shaders`, with a decode test. | 6.33 |
 
 ## P1: the picture differs from vanilla (breaks docs/RULES.md)
 

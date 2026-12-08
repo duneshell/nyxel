@@ -6,13 +6,12 @@ Your job is not new features or new optimisations. It is to make the codebase **
 
 ## Order of work (overrides the stage numbers)
 
-Done: Stage 0b (gates, #2), Stage 0c (tests, #3), fix-list P0 (#4), ratchet baseline (#5), P1.1–P1.6 (#6; P1.1/P1.2 not reproduced), GPL-3.0-or-later relicense (#7). Then, in this order:
-1. Fix-list P1.22, P1.23, P1.25, P1.26 (new repo PR #2; P1.24 deferred, see Rule 2), then P1.27 and P1.28.
-2. **Proof tools before anything else that touches rendering: the vanilla oracle (the oracle part of Stage 5) and the picture parity harness (the parity part of Stage 4b).**
-   - Oracle: a test source set that loads vanilla 1.8.9 classes from the game jar headless (`Bootstrap.init`, no window or GL), runs vanilla's code and Nyxel's on the same inputs, and compares outputs exactly; jqwik generates the inputs. First targets: entity posing (bone matrices) for `Tableau`/Legion vs vanilla's model code, block meshing (vertices, colours, light), face culling, collision (`CollisionMixin`). Wire it into `tools/gate.sh full` as check `oracle` (owner commit for the gate line).
-   - Parity harness: a test mod / dev launch that loads a fixed scenario with and without Nyxel, captures frames and fails on any real pixel difference (noise-floor rule below). Start with terrain, entities (incl. name tags behind walls), text and GUI. Wire it into `tools/gate.sh full` as a check as soon as it runs in CI on llvmpipe (owner commit for the gate line).
-3. Performance regression items PR.1–PR.10, measured with the restored bench.
-4. Stages 1, 1b, 2, 2c, 2d, then 3 onward as numbered. The rest of Stage 4b (mp, bench) stays in its place.
+Done: Stage 0b (gates, #2), Stage 0c (tests, #3), fix-list P0 (#4), ratchet baseline (#5), P1.3–P1.6 (#6; P1.1/P1.2 not reproduced), GPL-3.0-or-later relicense (#7), P1.22–P1.26, the proof tools (oracle; P1.24 replay and kind oracles) and P1.27. Then, in this order:
+1. P0.6–P0.8 (shader `const` arrays, unaligned entity vertex attributes, empty-VAO draws: blank world or garbled entities on real drivers).
+2. Stages 1, 1b, 2, 2c, 2d, 3 as numbered; one PR per stage, each branched from the previous stage's branch, `gate full` green, nothing visible changes.
+3. PR.5–PR.10 (need the in-game bench).
+4. Remaining P1 items.
+5. P1.24 rest (open rows P1.24.1–P1.24.6, P1.27.1) and the picture parity harness.
 
 ## Principle: vanilla is the reference
 
