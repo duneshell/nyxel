@@ -94,7 +94,8 @@ public final class EntityEngine {
         return failed;
     }
 
-    private static Skel build(Model m) {
+    /** The part list and baby constants of a model, without its meshes (those need the mixin accessors). Null for tree models and unknown ones. */
+    private static Skel skeleton(Model m) {
         final Skel s = new Skel();
         final Class<?> c = m.getClass();
         if (c == QuadrupedModel.class || c == PigModel.class || c == CowModel.class) {
@@ -135,10 +136,25 @@ public final class EntityEngine {
             s.babyHeadY = 8.0F;
             s.babyHeadZ = 4.0F;
             s.headParts = 1;
-        } else if (isTreeModel(c)) {
-            return buildTree(m);
         } else {
             return null;
+        }
+        return s;
+    }
+
+    /** For the oracle tests, which cannot build meshes: registers the model's skeleton so the pose code runs on it. */
+    static boolean plant(Model m) {
+        final Skel s = skeleton(m);
+        if (s != null) {
+            SKELS.put(m, s);
+        }
+        return s != null;
+    }
+
+    private static Skel build(Model m) {
+        final Skel s = skeleton(m);
+        if (s == null) {
+            return isTreeModel(m.getClass()) ? buildTree(m) : null;
         }
         s.verts = new float[s.parts.length][];
         for (int p = 0; p < s.parts.length; p++) {
