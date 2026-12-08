@@ -17,7 +17,7 @@ public final class Tableau {
         void apex$setTableau(Object o);
     }
 
-    private static final class Rec {
+    static final class Rec {
         final StillCache.E entry = StillCache.newWhole();
         final Object[] tag = new Object[5];
         final int[] tagHash = new int[5];
@@ -1286,6 +1286,52 @@ public final class Tableau {
         return r;
     }
 
+    /** Everything vanilla's mob render reads from the entity that the record does not already encode. */
+    static long mobLook(net.minecraft.entity.living.LivingEntity e, Rec r) {
+        r.ench = false;
+        long h = 0x30B5L;
+        h = mix(h, e.getClass().hashCode());
+        h = mix(h, e.isBaby() ? 1L : 2L);
+        h = equipment(e, r, h);
+        if (e instanceof net.minecraft.entity.living.mob.passive.animal.RabbitEntity) {
+            final net.minecraft.entity.living.mob.passive.animal.RabbitEntity rb = (net.minecraft.entity.living.mob.passive.animal.RabbitEntity) e;
+            h = mix(h, rb.getSkin());
+            h = mix(h, String.valueOf(rb.getName()).hashCode());
+        }
+        if (e instanceof net.minecraft.entity.living.mob.hostile.SkeletonEntity) {
+            h = mix(h, ((net.minecraft.entity.living.mob.hostile.SkeletonEntity) e).getType() == 1 ? 0x71L : 0x72L);
+        }
+        if (e instanceof net.minecraft.entity.living.mob.passive.animal.tamable.WolfEntity) {
+            final net.minecraft.entity.living.mob.passive.animal.tamable.WolfEntity wf = (net.minecraft.entity.living.mob.passive.animal.tamable.WolfEntity) e;
+            h = mix(h, (wf.isTamed() ? 0x81L : 0x82L) ^ (wf.isAngry() ? 0x100L : 0L));
+            h = mix(h, wf.getCollarColor().getId());
+        }
+        if (e instanceof net.minecraft.entity.living.mob.passive.animal.tamable.OcelotEntity) {
+            final net.minecraft.entity.living.mob.passive.animal.tamable.OcelotEntity oc = (net.minecraft.entity.living.mob.passive.animal.tamable.OcelotEntity) e;
+            h = mix(h, (long) oc.getVariant() << 4 | (oc.isTamed() ? 1L : 2L));
+        }
+        if (e instanceof net.minecraft.entity.living.mob.GhastEntity) {
+            h = mix(h, ((net.minecraft.entity.living.mob.GhastEntity) e).isCharging() ? 0x61L : 0x62L);
+        }
+        if (e instanceof net.minecraft.entity.living.mob.passive.animal.SheepEntity) {
+            final net.minecraft.entity.living.mob.passive.animal.SheepEntity sh = (net.minecraft.entity.living.mob.passive.animal.SheepEntity) e;
+            h = mix(h, sh.isSheared() ? 0x51L : 0x52L);
+            h = mix(h, sh.getColor().getId());
+        }
+        if (e instanceof net.minecraft.entity.living.mob.hostile.GuardianEntity) {
+            h = mix(h, ((net.minecraft.entity.living.mob.hostile.GuardianEntity) e).isElder() ? 0x91L : 0x92L);
+        }
+        if (e instanceof net.minecraft.entity.living.mob.SlimeEntity) {
+            h = mix(h, ((net.minecraft.entity.living.mob.SlimeEntity) e).getSize());
+        }
+        if (e instanceof net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity) {
+            final net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity hs = (net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity) e;
+            h = mix(h, (long) hs.getType() << 24 | (long) hs.getVariant() << 8 | (hs.isSaddled() ? 1L : 0L) | (hs.hasChest() ? 2L : 0L));
+            h = mix(h, hs.getArmor());
+        }
+        return h == 0L ? 1L : h;
+    }
+
     public static int beginMob(net.minecraft.entity.living.LivingEntity e, Object model, double x, double y, double z, float pt) {
         if (inside || capturing) {
             return NONE;
@@ -1341,52 +1387,12 @@ public final class Tableau {
             return NONE;
         }
         final boolean hurt = e.hurtTime != 0;
-        r.ench = false;
-        long h = 0x30B5L;
-        h = mix(h, e.getClass().hashCode());
-        h = mix(h, e.isBaby() ? 1L : 2L);
-        h = equipment(e, r, h);
-        if (e instanceof net.minecraft.entity.living.mob.passive.animal.RabbitEntity) {
-            final net.minecraft.entity.living.mob.passive.animal.RabbitEntity rb = (net.minecraft.entity.living.mob.passive.animal.RabbitEntity) e;
-            h = mix(h, rb.getSkin());
-            h = mix(h, String.valueOf(rb.getName()).hashCode());
+        if (e instanceof net.minecraft.entity.living.mob.passive.animal.SheepEntity && ((net.minecraft.entity.living.mob.passive.animal.SheepEntity) e).hasCustomName()
+                && "jeb_".equals(((net.minecraft.entity.living.mob.passive.animal.SheepEntity) e).getCustomName())) {
+            forget(r);
+            return NONE;
         }
-        if (e instanceof net.minecraft.entity.living.mob.hostile.SkeletonEntity) {
-            h = mix(h, ((net.minecraft.entity.living.mob.hostile.SkeletonEntity) e).getType() == 1 ? 0x71L : 0x72L);
-        }
-        if (e instanceof net.minecraft.entity.living.mob.passive.animal.tamable.WolfEntity) {
-            final net.minecraft.entity.living.mob.passive.animal.tamable.WolfEntity wf = (net.minecraft.entity.living.mob.passive.animal.tamable.WolfEntity) e;
-            h = mix(h, (wf.isTamed() ? 0x81L : 0x82L) ^ (wf.isAngry() ? 0x100L : 0L));
-            h = mix(h, wf.getCollarColor().getId());
-        }
-        if (e instanceof net.minecraft.entity.living.mob.passive.animal.tamable.OcelotEntity) {
-            final net.minecraft.entity.living.mob.passive.animal.tamable.OcelotEntity oc = (net.minecraft.entity.living.mob.passive.animal.tamable.OcelotEntity) e;
-            h = mix(h, (long) oc.getVariant() << 4 | (oc.isTamed() ? 1L : 2L));
-        }
-        if (e instanceof net.minecraft.entity.living.mob.GhastEntity) {
-            h = mix(h, ((net.minecraft.entity.living.mob.GhastEntity) e).isCharging() ? 0x61L : 0x62L);
-        }
-        if (e instanceof net.minecraft.entity.living.mob.passive.animal.SheepEntity) {
-            final net.minecraft.entity.living.mob.passive.animal.SheepEntity sh = (net.minecraft.entity.living.mob.passive.animal.SheepEntity) e;
-            if (sh.hasCustomName() && "jeb_".equals(sh.getCustomName())) {
-                forget(r);
-                return NONE;
-            }
-            h = mix(h, sh.isSheared() ? 0x51L : 0x52L);
-            h = mix(h, sh.getColor().getId());
-        }
-        if (e instanceof net.minecraft.entity.living.mob.hostile.GuardianEntity) {
-            h = mix(h, ((net.minecraft.entity.living.mob.hostile.GuardianEntity) e).isElder() ? 0x91L : 0x92L);
-        }
-        if (e instanceof net.minecraft.entity.living.mob.SlimeEntity) {
-            h = mix(h, ((net.minecraft.entity.living.mob.SlimeEntity) e).getSize());
-        }
-        if (e instanceof net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity) {
-            final net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity hs = (net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity) e;
-            h = mix(h, (long) hs.getType() << 24 | (long) hs.getVariant() << 8 | (hs.isSaddled() ? 1L : 0L) | (hs.hasChest() ? 2L : 0L));
-            h = mix(h, hs.getArmor());
-        }
-        final long look = h == 0L ? 1L : h;
+        final long look = mobLook(e, r);
         final Legion.Pose pose = livingPose(e, r, pt, 0, swingOf(e, pt), e.isBaby() ? 3.0F : 1.0F);
         if (e instanceof net.minecraft.entity.living.mob.hostile.SkeletonEntity) {
             pose.aim = ((net.minecraft.entity.living.mob.hostile.SkeletonEntity) e).getType() == 1;
