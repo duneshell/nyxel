@@ -13,6 +13,25 @@ public final class Gpu {
 
     public static final int ARRAY = 34962, TEXTURE_BUFFER = 35882, SSBO = 37074, INDIRECT = 36671, STATIC = 35044, DYNAMIC = 35048;
 
+    /**
+     * A vertex array whose attribute 0 is enabled on a small buffer (divisor at its maximum, so it always reads element 0). Draws that
+     * build their vertices from gl_VertexID still need attribute 0 enabled on compatibility-profile drivers (P0.8). The buffer stays attached.
+     */
+    public static int emptyVao() {
+        final int prevVao = GL11.glGetInteger(34229), prevBuf = GL11.glGetInteger(34964);
+        final int vao = org.lwjgl.opengl.GL30.glGenVertexArrays();
+        org.lwjgl.opengl.GL30.glBindVertexArray(vao);
+        final int buf = org.lwjgl.opengl.GL15.glGenBuffers();
+        org.lwjgl.opengl.GL15.glBindBuffer(ARRAY, buf);
+        org.lwjgl.opengl.GL15.glBufferData(ARRAY, 16L, STATIC);
+        GL20.glVertexAttribPointer(0, 1, GL11.GL_FLOAT, false, 0, 0L);
+        org.lwjgl.opengl.GL33.glVertexAttribDivisor(0, Integer.MAX_VALUE);
+        GL20.glEnableVertexAttribArray(0);
+        org.lwjgl.opengl.GL15.glBindBuffer(ARRAY, prevBuf);
+        org.lwjgl.opengl.GL30.glBindVertexArray(prevVao);
+        return vao;
+    }
+
     public static ByteBuffer bytes(int n) {
         return ByteBuffer.allocateDirect(n).order(ByteOrder.nativeOrder());
     }

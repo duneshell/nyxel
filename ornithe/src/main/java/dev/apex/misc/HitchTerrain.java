@@ -118,7 +118,7 @@ final class HitchTerrain {
         uOpaque = loc("uOpaque");
         uHoleCount = loc("uHoleCount");
         uHoles = loc("uHoles");
-        vao = (int) genVao.invoke();
+        vao = HitchVao.create();
     }
 
     private static int loc(String n) throws Throwable {
