@@ -84,5 +84,6 @@ public abstract class PylonDisplayMixin {
     @Inject(method = "destroy()V", at = @At("HEAD"), remap = false, require = 0)
     private void apex$glStop(CallbackInfo ci) {
         dev.apex.misc.Hitchless.shutdown();
+        dev.apex.SessionLock.endIfClean();
     }
 }

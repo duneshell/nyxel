@@ -17,6 +17,11 @@ public abstract class MinecraftMixin {
         dev.apex.misc.HitchLog.tickBegin();
     }
 
+    @Inject(method = "printCrashReport", at = @At("HEAD"))
+    private void apex$crashed(net.minecraft.util.crash.CrashReport report, CallbackInfo ci) {
+        dev.apex.SessionLock.crashed();
+    }
+
     @Inject(method = "tick", at = @At("TAIL"))
     private void apex$tick(CallbackInfo ci) {
         dev.apex.misc.HitchLog.tickEnd();
