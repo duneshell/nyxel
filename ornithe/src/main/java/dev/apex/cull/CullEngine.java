@@ -44,6 +44,18 @@ public final class CullEngine {
         this.thread.start();
     }
 
+    public double camX() {
+        return this.camX;
+    }
+
+    public double camY() {
+        return this.camY;
+    }
+
+    public double camZ() {
+        return this.camZ;
+    }
+
     public boolean isActive() {
         return this.active;
     }
@@ -155,6 +167,7 @@ public final class CullEngine {
 
         this.world = w;
         s.stamp++;
+        s.tick = Apex.tick;
         this.published = idx;
         LockSupport.unpark(this.thread);
     }
@@ -240,7 +253,7 @@ public final class CullEngine {
                 int o = i * 6;
                 boolean vis = this.visible(cx, cy, cz, s.entBox[o], s.entBox[o + 1], s.entBox[o + 2],
                         s.entBox[o + 3], s.entBox[o + 4], s.entBox[o + 5]);
-                this.apply((Cullable) (Object) e, vis, need);
+                this.apply((Cullable) (Object) e, vis, need, cx, cy, cz, s.tick);
             } else {
                 int j = i - ne;
                 BlockEntity t = s.tiles[j];
@@ -250,14 +263,14 @@ public final class CullEngine {
                 int o = j * 6;
                 boolean vis = this.visible(cx, cy, cz, s.tileBox[o], s.tileBox[o + 1], s.tileBox[o + 2],
                         s.tileBox[o + 3], s.tileBox[o + 4], s.tileBox[o + 5]);
-                this.apply((Cullable) (Object) t, vis, need);
+                this.apply((Cullable) (Object) t, vis, need, cx, cy, cz, s.tick);
             }
         }
         this.cursor = (start + done) % total;
         this.incomplete = done < total;
     }
 
-    private void apply(Cullable c, boolean visible, int need) {
+    private void apply(Cullable c, boolean visible, int need, double cx, double cy, double cz, int tick) {
         if (visible) {
             c.apex$setHiddenPasses(0);
             if (c.apex$isCulled()) {
@@ -268,6 +281,7 @@ public final class CullEngine {
         int n = c.apex$hiddenPasses() + 1;
         c.apex$setHiddenPasses(n);
         if (n >= need) {
+            c.apex$tested(cx, cy, cz, tick);
             c.apex$setCulled(true);
         }
     }
