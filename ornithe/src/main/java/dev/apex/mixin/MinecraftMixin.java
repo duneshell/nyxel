@@ -81,6 +81,7 @@ public abstract class MinecraftMixin {
 
     @Inject(method = "updateDisplay", at = @At("HEAD"), require = 0)
     private void nyxel$beforeSwap(CallbackInfo ci) {
+        dev.apex.ui.Bench.beforeSwap();
         dev.apex.gl.FrameFence.frameEnd();
         dev.apex.misc.SiteMemo.frameEnd();
         dev.apex.misc.Hitchless.flushAndPublish();

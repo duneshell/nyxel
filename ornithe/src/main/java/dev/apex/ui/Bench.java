@@ -44,7 +44,7 @@ public final class Bench {
             }
             return true;
         }
-        return dev.apex.terrain.TerrainStats.command(s) || dev.apex.misc.HitchLog.command(s)
+        return Shot.command(s) || dev.apex.terrain.TerrainStats.command(s) || dev.apex.misc.HitchLog.command(s)
                 || dev.apex.misc.JoinProbe.command(s);
     }
 
@@ -55,8 +55,8 @@ public final class Bench {
     private static void start() {
         final Minecraft mc = Minecraft.getInstance();
         final Terrain t = Renderer.terrain();
-        if (mc.world == null || mc.player == null || t == null) {
-            Apex.LOG.info("bench: needs a loaded world with the terrain engine");
+        if (mc.world == null || mc.player == null || t == null || Shot.busy()) {
+            Apex.LOG.info("bench: needs a loaded world with the terrain engine and no screenshot run");
             return;
         }
         final Entity p = mc.player;
@@ -94,6 +94,11 @@ public final class Bench {
         c.z = c.prevZ = c.prevTickZ = z;
         c.yaw = c.prevYaw = (float) yaw;
         c.pitch = c.prevPitch = (float) pitch0;
+    }
+
+    /** Before the buffer swap, where the picture of the frame is still readable. */
+    public static void beforeSwap() {
+        Shot.frame();
     }
 
     /** Once per presented frame. */
