@@ -115,7 +115,7 @@ public final class CullEngine {
                 }
                 Cullable c = (Cullable) (Object) e;
                 if (e.removed || e == view || e.vehicle != null || e.rider != null
-                        || (e instanceof PlayerEntity) || NameTag.drawn(e)) {
+                        || (e instanceof PlayerEntity)) {
                     c.apex$setCulled(false);
                     continue;
                 }

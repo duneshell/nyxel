@@ -144,6 +144,11 @@ public abstract class TerrainMixin {
                     && entity.rider != this.minecraft.player) {
                 if (entity instanceof WitherSkullEntity) {
                     this.minecraft.getEntityRenderDispatcher().renderNameTag(entity, tickDelta);
+                } else if (dev.apex.misc.Visibility.tagOnly == entity) {
+                    ((EntityRendererBind) (Object) this.entityRenderDispatcher.getRenderer(entity)).apex$renderNameTag(entity,
+                            entity.prevTickX + (entity.x - entity.prevTickX) * tickDelta - ox,
+                            entity.prevTickY + (entity.y - entity.prevTickY) * tickDelta - oy,
+                            entity.prevTickZ + (entity.z - entity.prevTickZ) * tickDelta - oz);
                 }
                 continue;
             }

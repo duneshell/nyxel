@@ -147,7 +147,7 @@ public final class Renderer {
         final boolean seen = b == null || b.isInvalid()
                 ? t.visible(e.x - 1, e.y, e.z - 1, e.x + 1, e.y + 2, e.z + 1)
                 : t.visible(b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ);
-        return !dev.apex.cull.EntityMask.hidden(dev.apex.cull.NameTag.drawn(e), seen);
+        return !dev.apex.cull.EntityMask.modelHidden(seen);
     }
 
     private static Entity root(Entity e) {
