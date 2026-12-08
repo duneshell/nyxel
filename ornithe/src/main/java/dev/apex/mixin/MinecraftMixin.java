@@ -92,6 +92,7 @@ public abstract class MinecraftMixin {
         dev.apex.ui.Bench.frame();
         dev.apex.terrain.TerrainStats.frame();
         dev.apex.misc.HitchLog.frame();
+        dev.apex.misc.JoinProbe.frame();
         dev.apex.misc.QueryMirror.tick();
         if (dev.apex.gl.FrameFence.on()) {
             dev.apex.gl.FrameFence.limitQueue(100_000_000L, 128, 50_000_000L);

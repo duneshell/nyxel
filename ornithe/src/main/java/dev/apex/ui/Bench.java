@@ -44,7 +44,8 @@ public final class Bench {
             }
             return true;
         }
-        return dev.apex.terrain.TerrainStats.command(s) || dev.apex.misc.HitchLog.command(s);
+        return dev.apex.terrain.TerrainStats.command(s) || dev.apex.misc.HitchLog.command(s)
+                || dev.apex.misc.JoinProbe.command(s);
     }
 
     public static boolean active() {
