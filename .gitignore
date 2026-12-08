@@ -41,3 +41,4 @@ bin/
 **/run/
 
 /versions-local.json
+.jqwik-database
