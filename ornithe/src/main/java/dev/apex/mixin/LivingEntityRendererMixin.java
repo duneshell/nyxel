@@ -140,35 +140,8 @@ public abstract class LivingEntityRendererMixin {
     @Inject(method = "renderLayers", at = @At("HEAD"), cancellable = true)
     private void apex$lod(LivingEntity e, float f1, float f2, float f3, float f4, float f5, float f6, float f7,
                           CallbackInfo ci) {
-        if (e instanceof PlayerEntity) {
-            final int tier = dev.apex.misc.PlayerLod.tier(e);
-            if (tier == 2) {
-                ci.cancel();
-                return;
-            }
-            if (tier == 3) {
-                for (net.minecraft.client.render.entity.layer.EntityRenderLayer<LivingEntity> layer : this.layers) {
-                    if (layer instanceof net.minecraft.client.render.entity.layer.AbstractArmorLayer) {
-                        layer.render(e, f1, f2, f3, f4, f5, f6, f7);
-                    }
-                }
-                ci.cancel();
-                return;
-            }
-        }
-        if (e instanceof PlayerEntity) {
-            Entity view = Minecraft.getInstance().getCamera();
-            if (view != null && view != e) {
-                double dx = e.x - view.x, dy = e.y - view.y, dz = e.z - view.z;
-                double lim = ApexConfig.playerLayerLodDistance;
-                if (dx * dx + dy * dy + dz * dz > lim * lim) {
-                    ci.cancel();
-                    return;
-                }
-            }
-        }
         if (e instanceof PlayerEntity && e != Minecraft.getInstance().getCamera()) {
-            if (dev.apex.misc.StillCache.layers(e, dev.apex.misc.PlayerLod.tier(e), f1, f2, f4, f5)) {
+            if (dev.apex.misc.StillCache.layers(e, f1, f2, f4, f5)) {
                 ci.cancel();
             }
         }
@@ -193,25 +166,14 @@ public abstract class LivingEntityRendererMixin {
                 ) {
             return;
         }
-        final int tier = dev.apex.misc.PlayerLod.tier(e);
-        if (tier == 0) {
-            if (e instanceof PlayerEntity && dev.apex.misc.NpcCheck.isStill(e)) {
-                if (!((EntityRendererBind) (Object) this).apex$bindTexture(e)) {
-                    ci.cancel();
-                    return;
-                }
-                if (dev.apex.misc.NpcPose.draw((net.minecraft.client.render.model.entity.PlayerModel) this.model, e, f, g, i, j, k)) {
-                    ci.cancel();
-                }
+        if (dev.apex.misc.NpcCheck.isStill(e)) {
+            if (!((EntityRendererBind) (Object) this).apex$bindTexture(e)) {
+                ci.cancel();
+                return;
             }
-            return;
-        }
-        if (!((EntityRendererBind) (Object) this).apex$bindTexture(e)) {
-            ci.cancel();
-            return;
-        }
-        if (dev.apex.model.RestPose.draw((net.minecraft.client.render.model.entity.PlayerModel) this.model, e)) {
-            ci.cancel();
+            if (dev.apex.misc.NpcPose.draw((net.minecraft.client.render.model.entity.PlayerModel) this.model, e, f, g, i, j, k)) {
+                ci.cancel();
+            }
         }
     }
 

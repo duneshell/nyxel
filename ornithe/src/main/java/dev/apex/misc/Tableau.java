@@ -1218,7 +1218,6 @@ public final class Tableau {
             h = mix(h, Float.floatToRawIntBits(e.pitch));
             h = mix(h, e.time >> 1);
         }
-        h = mix(h, PlayerLod.tier(e));
         if (e instanceof net.minecraft.client.entity.living.player.ClientPlayerEntity) {
             final net.minecraft.client.entity.living.player.ClientPlayerEntity cp = (net.minecraft.client.entity.living.player.ClientPlayerEntity) e;
             h = mix(h, System.identityHashCode(cp.getSkinTextureLocation()));
