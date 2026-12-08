@@ -50,6 +50,7 @@ public abstract class TerrainMixin {
     @Inject(method = "setWorld", at = @At("HEAD"))
     private void apex$beginSetWorld(@Coerce World w, CallbackInfo ci) {
         this.apex$inSetWorld = true;
+        dev.apex.cull.ChunkIndex.LOADED.clear();
     }
 
     @Inject(method = "setWorld", at = @At("RETURN"))
@@ -79,12 +80,17 @@ public abstract class TerrainMixin {
         }
         this.minecraft.gameRenderer.disableLightMap();
         dev.apex.misc.FrameHold.layerEnd(layer);
-        cir.setReturnValue(1);
+        if (!Renderer.terrainFailed()) {
+            cir.setReturnValue(1);
+        }
     }
 
     @Inject(method = "setupRender(Lnet/minecraft/entity/Entity;DLnet/minecraft/client/render/Culler;IZ)V",
             at = @At("HEAD"), cancellable = true)
     private void apex$setupRender(Entity camera, double tickDelta, Culler culler, int frame, boolean loadChunks, CallbackInfo ci) {
+        if (Renderer.terrainFailed()) {
+            return;
+        }
         this.apex$inSetWorld = false;
         if (this.minecraft.options.viewDistance != this.viewDistance) {
             this.reload();
@@ -98,12 +104,16 @@ public abstract class TerrainMixin {
     @Inject(method = "markDirty(IIIIII)V", at = @At("HEAD"), cancellable = true)
     private void apex$markDirty(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, CallbackInfo ci) {
         Renderer.markDirty(minX, minY, minZ, maxX, maxY, maxZ);
-        ci.cancel();
+        if (!Renderer.terrainFailed()) {
+            ci.cancel();
+        }
     }
 
     @Inject(method = "compileChunksUntil(J)V", at = @At("HEAD"), cancellable = true)
     private void apex$compileChunksUntil(long time, CallbackInfo ci) {
-        ci.cancel();
+        if (!Renderer.terrainFailed()) {
+            ci.cancel();
+        }
     }
 
     @Inject(method = "renderEntities", at = @At(value = "FIELD",

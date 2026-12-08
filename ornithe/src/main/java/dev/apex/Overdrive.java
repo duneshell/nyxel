@@ -147,7 +147,7 @@ public final class Overdrive implements PreLaunchEntrypoint {
         if (own != null) {
             return what + " left alone: " + name + "=" + own + " was set by you";
         }
-        final String how = putenvFfm(name + (name.startsWith("mesa") ? "=true" : "=1"));
+        final String how = putenvFfm(name + "=" + EnvDefaults.value(name));
         return how == null ? what + ": could not reach libc putenv on this Java, nothing changed"
                 : what + " requested (" + name + " set before the GL context, via " + how + ")";
     }

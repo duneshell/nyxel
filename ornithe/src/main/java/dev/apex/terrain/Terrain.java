@@ -139,7 +139,13 @@ public final class Terrain {
     private final ArrayList<Object> scratchBes = new ArrayList<>();
     private final Thread[] workers;
     private volatile boolean running = true;
-    private boolean shadersFailed;
+    private final InitOnce shaderInit = new InitOnce();
+    private boolean failLogged;
+
+    /** True once the terrain shaders failed: the caller must let vanilla's chunk renderer run. */
+    public boolean failed() {
+        return shaderInit.failed();
+    }
     private volatile double camX, camY, camZ;
     private double planeX, planeY, planeZ;
     private Arena arena;
@@ -990,13 +996,13 @@ public final class Terrain {
             final int code = addTwin(s, b);
             if (code == TWIN_FULL) {
                 if (page >= 0) {
-                    arena.discard(page, b.quads);
+                    arena.abandonWritten(page, b.quads);
                 }
                 return false;
             }
             if (code != TWIN_OK) {
                 if (page >= 0) {
-                    arena.discard(page, b.quads);
+                    arena.abandonWritten(page, b.quads);
                 }
                 s.noGpu = true;
                 requeue(s);
@@ -1203,17 +1209,12 @@ public final class Terrain {
         if (live.isEmpty()) {
             return;
         }
-        if (program == 0) {
-            if (shadersFailed) {
-                return;
+        if (program == 0 && !shaderInit.tryRun(this::init)) {
+            if (shaderInit.failed() && !failLogged) {
+                failLogged = true;
+                dev.apex.Apex.LOG.error("terrain: shaders failed, vanilla chunk renderer takes over", shaderInit.cause());
             }
-            try {
-                init();
-            } catch (Throwable t) {
-                shadersFailed = true;
-                dev.apex.Apex.LOG.error("terrain: shaders failed, nothing can be drawn: {}", t.toString());
-                return;
-            }
+            return;
         }
         multiply(proj, mv, vp);
         extractPlanes(vp);
