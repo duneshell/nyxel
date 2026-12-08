@@ -44,7 +44,7 @@ public final class Bench {
             }
             return true;
         }
-        return Shot.command(s) || Diff.command(s) || Parity.command(s) || dev.apex.terrain.TerrainStats.command(s) || dev.apex.misc.HitchLog.command(s)
+        return Shot.command(s) || Diff.command(s) || Parity.command(s) || dev.apex.misc.Scene.command(s) || dev.apex.terrain.TerrainStats.command(s) || dev.apex.misc.HitchLog.command(s)
                 || dev.apex.misc.JoinProbe.command(s);
     }
 
@@ -104,6 +104,7 @@ public final class Bench {
 
     /** Once per presented frame. */
     public static void frame() {
+        dev.apex.misc.Scene.frame();
         if (!active) {
             return;
         }
