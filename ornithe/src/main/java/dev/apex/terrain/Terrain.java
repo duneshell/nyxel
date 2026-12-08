@@ -783,6 +783,7 @@ public final class Terrain {
         final long at = System.nanoTime();
         frameNs = at - frameAt;
         frameAt = at;
+        timerFrame();
         pathTune();
         if (arena == null) {
             final long cap = Math.min(1L << 30, Math.max(64L << 20, (long) radius * radius * 3L << 20));
@@ -1189,6 +1190,17 @@ public final class Terrain {
     }
 
     public void draw(int layer, double x, double y, double z, FloatBuffer mv, FloatBuffer proj) {
+        final GpuTimer t = timing ? timer : null;
+        if (t != null) {
+            t.mark();
+        }
+        draw0(layer, x, y, z, mv, proj);
+        if (t != null) {
+            t.mark();
+        }
+    }
+
+    private void draw0(int layer, double x, double y, double z, FloatBuffer mv, FloatBuffer proj) {
         if (arena == null) {
             return;
         }
@@ -3103,5 +3115,51 @@ public final class Terrain {
             dev.apex.gl.Del.texture(hzTex);
         }
         epoch++;
+    }
+
+    // ---- measuring (/nyxelbench): terrain GPU time from timestamp queries, read three frames late; nothing exists while idle
+
+    private GpuTimer timer;
+    private boolean timing, timerFailed;
+    private int timeStart;
+    private float gpuMsLast = Float.NaN;
+
+    /** Starts or stops timing the terrain draws on the GPU. */
+    public void timing(boolean on) {
+        if (on && timer == null && !timerFailed && GpuTimer.supported()) {
+            try {
+                timer = new GpuTimer();
+            } catch (RuntimeException t) {
+                timerFailed = true;
+                dev.apex.Apex.LOG.info("terrain: GPU timing is not available ({})", t.toString());
+            }
+        }
+        timing = on && timer != null;
+        timeStart = frame;
+        gpuMsLast = Float.NaN;
+    }
+
+    public boolean gpuTimingAvailable() {
+        return timing;
+    }
+
+    private void timerFrame() {
+        if (!timing) {
+            return;
+        }
+        final int n = frame - timeStart;
+        if (n > 0 && n - 1 < GpuTimer.FRAMES) {
+            gpuMsLast = timer.finish(n - 1);
+        }
+        if (n < GpuTimer.FRAMES) {
+            timer.begin(n);
+        } else {
+            timing = false;
+        }
+    }
+
+    /** Terrain GPU time of a recent frame in ms (about three frames old), NaN when not known. */
+    public float gpuMs() {
+        return gpuMsLast;
     }
 }
