@@ -44,7 +44,7 @@ public final class Bench {
             }
             return true;
         }
-        return false;
+        return dev.apex.terrain.TerrainStats.command(s);
     }
 
     public static boolean active() {

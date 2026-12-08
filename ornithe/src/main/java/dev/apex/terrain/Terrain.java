@@ -2502,6 +2502,7 @@ public final class Terrain {
     }
 
     private void drawIndirectAt(int l, int n, long countAt) {
+        TerrainStats.count(n, (long) n * tupMaxQuads * 6L);
         if (indexed) {
             Indexed.ensure(tupMaxQuads);
         }
