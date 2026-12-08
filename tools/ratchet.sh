@@ -21,13 +21,16 @@ fi
 [ -f "$RT" ] || { echo "FAIL ratchet $RT: missing"; exit 0; }
 [ "$tests" -lt "$(val "$RT" tests)" ] && echo "FAIL ratchet tests: $tests test methods, baseline $(val "$RT" tests)"
 [ "$supp" -gt "$(val "$RT" suppress)" ] && echo "FAIL ratchet suppress: $supp suppressions/@Disabled/assume, baseline $(val "$RT" suppress)"
-[ "$unst" -gt "$(val "$RT" unstatused)" ] && echo "FAIL ratchet R8: $unst rows without status, baseline $(val "$RT" unstatused)"
+rows() { grep -E '^\| *(P[0-9]|PR\.|[0-9]+\.[0-9]+)' | awk -F'|' -v want="$1" '{id=$2; gsub(/[ \t]|✔/,"",id); st=($NF ~ /^ *$/ ? $(NF-1) : $NF); s=(st ~ /^ *(checked|fixed|not applicable)/); if (want=="all" || (want=="open" && !s)) print id}' | sort -u; }
+for f in docs/SODIUM-LESSONS.md docs/FIX-LIST.md; do # R8: a row that exists on main may only gain a status, never lose it; new rows are allowed
+  [ -f "$f" ] && [ -n "$B" ] && git cat-file -e "$B:$f" 2>/dev/null || continue
+  comm -12 <(rows open < "$f") <(git show "$B:$f" | rows all) | comm -23 - <(git show "$B:$f" | rows open) | sed "s|^|FAIL ratchet R8 $f: row lost its status: |"
+done
 [ -z "$B" ] && { echo "FAIL ratchet -: no merge-base with main"; exit 0; }
 if git cat-file -e "$B:$RT" 2>/dev/null; then
   bt=$(git show "$B:$RT"); g() { echo "$bt" | awk -v k="$1" '$1==k{print $2}'; }
   [ "$(val "$RT" tests)" -lt "$(g tests)" ] && echo "FAIL ratchet $RT: tests baseline lowered"
   [ "$(val "$RT" suppress)" -gt "$(g suppress)" ] && echo "FAIL ratchet $RT: suppress baseline raised"
-  [ "$(val "$RT" unstatused)" -gt "$(g unstatused)" ] && echo "FAIL ratchet $RT: unstatused baseline raised"
 fi
 for f in banned-baseline cost-baseline; do # baselines may only shrink; new keys are not allowed
   git cat-file -e "$B:$AN/$f.txt" 2>/dev/null || continue

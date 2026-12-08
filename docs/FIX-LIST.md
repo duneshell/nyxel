@@ -3,6 +3,11 @@
 Source audited: nyxel-source-322.252-min22. Paths are relative to `ornithe/src/main/java/dev/apex/`. Row numbers refer to `SODIUM-LESSONS.md`.
 ✔ = confirmed by reading the code a second time. Unmarked = found by one reviewer; confirm it before fixing, and if the code does not do what the item says, write "not reproduced" in the PR and skip it.
 
+## Status on main (2026-12-08)
+
+- Merged: Stage 0b gates (#2), Stage 0c tests (#3), P0.1-P0.5 + PR.2 + P0.2 step 1 (#4), ratchet tests baseline (#5), P1.3-P1.6 + shader-failure ordering (#6), GPL-3.0-or-later (#7). P1.1 and P1.2 were not reproduced (already fixed in min29).
+- Open next: P1.22-P1.26, then the parity harness, then PR.1-PR.10 (see the plan's "Order of work").
+
 ## Status after min29 (checked against the min29 source)
 
 - **Fixed in min23–29:** P1.1 (stained glass back in translucent), P1.2 (glass faces drawn as vanilla), P1.7 (OIT removed, sections drawn back to front; per-section GPU sort kept), P1.19 (stale builds now installed, then rebuilt), Investigate 5 (client light engine and sky-column mixins removed, vanilla lighting), Investigate 10 (fog start/end no longer rounded).
@@ -56,6 +61,11 @@ Source audited: nyxel-source-322.252-min22. Paths are relative to `ornithe/src/m
 | P1.19 | terrain/Terrain.java:958-966, 603-640 | A section re-dirtied faster than its build time never gets a new mesh (finished meshes with an old version are discarded). Only sections within 12 blocks escape. | Install the newest finished mesh even if newer changes are pending, then rebuild again. | 8.9 |
 | P1.20 | terrain/Mesh.java:75-83, terrain/GpuMesher.java (`enc`) | Positions packed into [-4, 28) with a silent clamp; oversized modded/tessellator geometry is distorted. | If any vertex is outside the range, keep that section's geometry in full floats (or split it). | 4.17, 4.2 |
 | P1.21 | terrain/Merge.java:15-17, terrain/Shaders.java:47-48 | Translucent vertex alpha cut to 16 levels by truncation. | Keep full 8-bit alpha, or round; only matters for non-vanilla geometry but is cheap. | 5.56, 4.45 |
+| P1.22 ✔ | misc/Legion.java:660-672, ApexConfig.java (`legionLodBlocks = 40`, `playerLayerLodDistance = 48`, `playerOverlayLodDistance = 14`, `npcMid = 48`) | Distance LODs on entities, on by default: Legion zeroes model parts beyond 40 blocks; player armour, held item and cape layers are dropped beyond 48; player overlay beyond 14. Vanilla draws all of them at any distance. | Remove every entity LOD. If a distance saving is wanted, it must be exact (e.g. sub-pixel parts proven invisible by projected size and tested with `/nyxelshot`). | 12 (parity), rule "vanilla is the oracle" |
+| P1.23 | misc/FirstSight.java | New entities are withheld from drawing under a per-frame budget, so they appear later than in vanilla. | Never withhold drawing; budget only work that does not change the frame (e.g. preparing a cached path while vanilla's path draws the entity). | 12 |
+| P1.24 | misc/Tableau.java, docs/APEX-ornithe.md:706-743 | Pose-and-replay keeps records and re-poses them with Nyxel's own maths for up to 8-12 s, skipping vanilla's model walk and other mods' render hooks. | Vanilla's own render code runs for every entity every frame; Nyxel may only record and replay its output for that same frame, or reuse it when the inputs are bit-identical. Fall back to vanilla for any entity class whose render methods another mod transforms (with P3.3). | 12, 7.21 |
+| P1.25 | cull/CullEngine.java (visibility from 2-3 frames ago) | A cached "occluded" result is used after the camera has moved, so an entity can stay hidden while it is already visible. | Trust a cached result only while the camera and the entity box stay within what the test measured; otherwise draw it this frame. | 1.10, 1.9 |
+| P1.26 | cull/CullEngine.java, mc/Renderer.java (`entityVisible`), cull/NameTag.java (after PR #6) | PR #6 stops culling any entity whose name tag vanilla draws, so the whole model is drawn behind walls although only the tag is visible there (vanilla draws tags see-through). | Cull the model as before, but still draw the name tag of a culled entity exactly as vanilla's `renderNameTag` would. Replace the P1.4/P1.5 exemption with this. Test the decision (model hidden, tag drawn) as a pure function; parity harness: hologram and named mob behind a wall. | 1.10 |
 
 ## P2: leaks (all ✔ confirmed)
 
