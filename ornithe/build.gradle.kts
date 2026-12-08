@@ -52,6 +52,10 @@ dependencies {
     implementation("it.unimi.dsi:fastutil:8.5.15")
     compileOnly("io.github.llamalad7:mixinextras-common:${rootProject.property("mixinextras")}")
     annotationProcessor("io.github.llamalad7:mixinextras-common:${rootProject.property("mixinextras")}")
+    testImplementation(platform("org.junit:junit-bom:5.12.2"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testImplementation("net.jqwik:jqwik:1.9.3")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     // OpenGL comes from the game's own LWJGL 2 jars: the code is written against that API, and Pylon serves it on LWJGL 3 at run time.
 }
 
@@ -63,6 +67,10 @@ tasks.processResources {
     filesMatching("fabric.mod.json") {
         expand(mapOf("mod_version" to modVersion))
     }
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 tasks.named("validateAccessWidener") {
