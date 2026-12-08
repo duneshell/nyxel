@@ -163,6 +163,11 @@ public abstract class TerrainMixin {
                 }
             }
             this.globalEntityCount++;
+            final boolean nyxel$lane = dev.apex.misc.Tableau.lane(this.entityRenderDispatcher, entity, tickDelta, ox, oy, oz);
+            if (nyxel$lane) {
+                dev.apex.misc.Tableau.leak(entity);
+                continue;
+            }
             this.entityRenderDispatcher.renderSecondPass(entity, tickDelta);
             dev.apex.misc.Tableau.leak(entity);
             dev.apex.misc.Quiet.flag(4);
