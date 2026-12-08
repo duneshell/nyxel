@@ -28,8 +28,8 @@ public abstract class BlockEntityMixin implements Cullable, dev.apex.cull.BeLigh
     @Override
     public boolean apex$isCulled() {
         final dev.apex.cull.CullEngine c = dev.apex.cull.CullEngine.I;
-        return this.apex$culled && dev.apex.cull.CullTrust.same(this.apex$tx, this.apex$ty, this.apex$tz, this.apex$tt,
-                c.camX(), c.camY(), c.camZ(), dev.apex.Apex.tick);
+        return this.apex$culled && dev.apex.cull.CullTrust.within(this.apex$tx, this.apex$ty, this.apex$tz, this.apex$tt,
+                c.camX(), c.camY(), c.camZ(), dev.apex.Apex.tick, 0.0);
     }
 
     @Override

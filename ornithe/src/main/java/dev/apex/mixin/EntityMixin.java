@@ -75,11 +75,27 @@ public abstract class EntityMixin implements Cullable {
         this.apex$tt = tick;
     }
 
+    @Unique
+    private final double[] apex$tb = new double[6];
+
+    @Override
+    public void apex$testedBox(double[] box, int o) {
+        System.arraycopy(box, o, this.apex$tb, 0, 6);
+    }
+
     @Override
     public boolean apex$isCulled() {
+        if (!this.apex$culled) {
+            return false;
+        }
         final dev.apex.cull.CullEngine c = dev.apex.cull.CullEngine.I;
-        return this.apex$culled && dev.apex.cull.CullTrust.same(this.apex$tx, this.apex$ty, this.apex$tz, this.apex$tt,
-                c.camX(), c.camY(), c.camZ(), dev.apex.Apex.tick);
+        final net.minecraft.util.math.Box b = ((net.minecraft.entity.Entity) (Object) this).getShape();
+        final double[] t = this.apex$tb;
+        final double shift = b == null ? Double.POSITIVE_INFINITY : Math.max(Math.max(
+                Math.max(Math.abs(b.minX - t[0]), Math.abs(b.minY - t[1])), Math.max(Math.abs(b.minZ - t[2]), Math.abs(b.maxX - t[3]))),
+                Math.max(Math.abs(b.maxY - t[4]), Math.abs(b.maxZ - t[5])));
+        return dev.apex.cull.CullTrust.within(this.apex$tx, this.apex$ty, this.apex$tz, this.apex$tt,
+                c.camX(), c.camY(), c.camZ(), dev.apex.Apex.tick, shift);
     }
 
     @Override
