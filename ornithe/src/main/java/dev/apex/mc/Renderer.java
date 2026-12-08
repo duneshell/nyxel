@@ -31,6 +31,10 @@ public final class Renderer {
         return terrain;
     }
 
+    public static boolean nyxelOwnsLayer() {
+        return LayerGate.nyxelOwns(terrainFailed());
+    }
+
     public static boolean terrainFailed() {
         final Terrain t = terrain;
         return t != null && t.failed();
