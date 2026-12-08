@@ -299,14 +299,10 @@ public final class Tableau {
             }
             final boolean hurt = e.hurtTime != 0;
             final boolean moving = e.handSwingAmount != 0.0F || e.prevHandSwingAmount != 0.0F;
-            final boolean swinging = e.handSwinging || e.handSwingProgress != 0.0F || e.lastHandSwingProgress != 0.0F;
-            final boolean turning = e.bodyYaw != e.prevBodyYaw || e.headYaw != e.prevHeadYaw || e.pitch != e.prevPitch;
-            if (!posed) {
-                if (hurt || moving || swinging || turning) {
-                    forget(r);
-                    return shadowOrSkip(e, r, x, y, z, pt, 1.0F, true);
-                }
-            } else if (moving && capeShown(e)) {
+            if (!posed && !stillRecordExact()) {
+                forget(r);
+                return shadowOrSkip(e, r, x, y, z, pt, 1.0F, true);
+            } else if (posed && moving && capeShown(e)) {
                 forget(r);
                 return shadowOrSkip(e, r, x, y, z, pt, 1.0F, true);
             }
@@ -707,6 +703,15 @@ public final class Tableau {
             }
             return true;
         }
+        return false;
+    }
+
+    /**
+     * A record without a pose is a still picture of the capture frame. A humanoid's arms sway with the entity's age
+     * ({@code sin(age * 0.067) * 0.05}, {@code cos(age * 0.09) * 0.05 + 0.05}), so the output vanilla computes changes every frame even for an
+     * entity that stands still: a still record is exact for no frame but the one it was captured on (FIX P1.24).
+     */
+    static boolean stillRecordExact() {
         return false;
     }
 
