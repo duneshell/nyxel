@@ -12,6 +12,7 @@ Done: Stage 0b (gates, #2), Stage 0c (tests, #3), fix-list P0 (#4), ratchet base
 3. PR.5–PR.10 (need the in-game bench).
 4. Remaining P1 items.
 5. P1.24 rest (open rows P1.24.1–P1.24.6, P1.27.1) and the picture parity harness.
+6. Stage 8b, OneClient compatibility, is the first compatibility target; then Stage 9 (after Stage 8), where 9a (the Forge build) comes after 8b. Closed clients stay out of scope.
 
 ## Principle: vanilla is the reference
 
@@ -316,6 +317,23 @@ Rule for this stage: **existing findings are recorded, new findings fail the bui
 
 - **Courtesy upstream:** offer the platform fixes from Stage 2d back to the original Pylon project as small pull requests, each saying it was written by Claude under the owner's review. Nyxel does not wait for or depend on the answer.
 - **Release process:** version numbers (SemVer), `CHANGELOG.md` entry per release, release notes listing known differences from vanilla, a crash-report section in README (where logs are, what to attach), release builds only from tagged commits on `main` through CI.
+
+### 8b: OneClient compatibility (first distribution target)
+
+OneClient (Polyfrost, GPLv3, open source) is Nyxel's first distribution target.
+- Target: OneClient's 1.8.9 Ornithe instance with its default bundles. Source: github.com/Polyfrost/OneLauncher; bundle metadata comes from data-v2.polyfrost.org (`META_URL_BASE` in `packages/oneclient_common/src/constants.rs`).
+- Reconstruct the exact 1.8.9 Ornithe bundle mod list and configs. If the proxy blocks that host, record it as an open row; the owner will provide the mod list from an installed instance.
+- Compatibility test: launch that bundle plus Nyxel in the dev run. No crash, no mixin conflicts, no visible difference (parity rule). Any conflict found is a fix-list row.
+- Benchmark against Argentum in the same bundle: average fps, 1% lows, frame-time spikes, and picture parity against vanilla. Report the numbers as measured. No claims without numbers.
+- Release: Modrinth (Ornithe 1.8.9) first, so OneClient users can add Nyxel themselves. A bundle proposal to Polyfrost only after Nyxel measurably beats Argentum there and passes parity.
+
+## Stage 9 — OptiFine replacement (after Stage 5 and the first release)
+
+- Scope: Nyxel replaces OptiFine for PvP players. OptiFine must not be installed alongside Nyxel.
+- Out of scope, permanently: closed clients (Lunar, Badlion, Feather, etc.) and coexisting with OptiFine. They change the game in undeclared ways that cannot be tested. Do not spend time on them.
+- 9a: Forge 1.8.9 build sharing the Stage 5 core with the Ornithe build; only the hooking layer differs. Decide 9a by measured demand: compare download counts of Forge 1.8.9 and Ornithe 1.8.9 performance mods before starting. It comes after 8b.
+- 9b: OptiFine resource-pack features, one PR each, in order: CIT, CTM, custom sky, emissive textures, zoom. Then the rest by demand.
+- Proof: vanilla features are proven against vanilla (Rule 2, unchanged). Each pack feature gets a parity test against OptiFine's rendered output on the same pack and scene, with the same noise-floor rule.
 
 ## Final report (in PROGRESS.md and as your last message)
 
