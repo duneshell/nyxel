@@ -7,7 +7,7 @@ SRC=${GATE_SRC:-ornithe/src}
 AN=${GATE_ANALYSIS:-analysis}
 COST_RE='glDraw\w*|glMultiDraw\w*|glDispatch\w*|glBufferStorage|glBufferData|glNamedBufferStorage|glNamedBufferData|new Thread\(|Executors\.'
 PROTECTED='docs/RULES.md docs/RULES-ENFORCED.md tools .github .githooks .claude analysis CODEOWNERS'
-CHECKS="banned costs protected coverage compile tests ratchet redgreen selftest"
+CHECKS="banned costs protected coverage compile tests oracle ratchet redgreen selftest"
 
 base() { git merge-base HEAD origin/main 2>/dev/null || git merge-base HEAD main 2>/dev/null; }
 val() { awk -v k="$2" '$1==k{print $NF}' "$1" 2>/dev/null; }
@@ -51,6 +51,7 @@ c_coverage() { # every "## Rule N" in RULES.md is named by a row of RULES-ENFORC
 gr() { ./gradlew --console=plain -q ${GATE_GRADLE_ARGS:-} "$@" 2>&1 | tail -30 | sed 's/^/  /' >&2; return "${PIPESTATUS[0]}"; }
 c_compile() { gr :ornithe:1.8.9:compileJava || echo "FAIL compile ornithe: build failed"; }
 c_tests() { gr :ornithe:1.8.9:test || echo "FAIL tests ornithe: tests failed"; }
+c_oracle() { gr :ornithe:1.8.9:oracle || echo "FAIL oracle: vanilla oracle tests failed"; }
 c_ratchet() { tools/ratchet.sh; }
 c_redgreen() { tools/red-green.sh; }
 c_selftest() { tools/gate-tests/run.sh; }
@@ -71,7 +72,7 @@ run() { local out; out=$("c_$1"); [ -n "$out" ] && { echo "$out"; fails=$((fails
 fails=0
 case "${1:-}" in
   fast) for c in banned costs protected coverage compile; do run $c; done ;;
-  full) for c in banned costs protected coverage compile tests ratchet redgreen selftest; do run $c; done ;;
+  full) for c in banned costs protected coverage compile tests oracle ratchet redgreen selftest; do run $c; done ;;
   baseline) c_baseline; exit 0 ;;
   *) case " $CHECKS " in *" ${1:-} "*) run "$1" ;; *) echo "usage: tools/gate.sh fast|full|baseline|$CHECKS" >&2; exit 2 ;; esac ;;
 esac
