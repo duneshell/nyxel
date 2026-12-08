@@ -32,6 +32,11 @@ public final class Renderer {
         return terrain;
     }
 
+    public static boolean terrainFailed() {
+        final Terrain t = terrain;
+        return t != null && t.failed();
+    }
+
     public static void setWorld(World w, int viewDistance) {
         if (terrain != null) {
             terrain.close();
